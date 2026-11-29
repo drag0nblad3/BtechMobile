@@ -212,6 +212,15 @@ def arm_parts(st, sheet, side):
               *_pauldron(sx, sy, pad),
               shell([sx - 1 - uw * 2 + 1, sy - ul, -uw], [sx - 2, sy - 1, uw - 1], "armor", "frame"),
           ]}
+    reach = a.get("reach", 0)
+    if reach:
+        # Upper arm angled forward: stepped slabs, each one cell further out
+        # front, so the elbow (and the weapon) sits ahead of the shoulder.
+        up["shapes"].pop()
+        n = reach + 1
+        for i in range(n):
+            ya, yb = sy - 1 - (ul * i) // n, sy - (ul * (i + 1)) // n
+            up["shapes"].append(box([sx - 1 - uw * 2 + 1, yb, -uw - i], [sx - 2, ya, uw - 1 - i], "armor"))
     ex = sx - uw - 1
     ey = sy - ul
     fore_shapes = [box([ex - 1, ey - 1, -1], [ex + 1, ey, 1], "joint")]
@@ -229,7 +238,8 @@ def arm_parts(st, sheet, side):
         fore_shapes += [shell([x0, y0, -pl + 3], [x1, y1, 3], "armor", "frame"),
                         box([x0 + 1, y1 + 1, -pl + 5], [x1 - 1, y1 + 1, 1], "plate")]
         if a.get("cluster"):
-            gun_shapes, muzzle = cluster_face(x0, x1, y0, y1, -pl + 3)
+            gun_shapes, muzzle = cluster_face(x0, x1, y0, y1, -pl + 3, a.get("cluster_len", 3),
+                                              a.get("cluster_mat", "gun"))
         else:
             gun_shapes, muzzle = gun_face(guns, x0, x1, y0, y1, -pl + 3)
         gun_shapes = _mount(x0, x1, y0, y1, -pl + 3) + gun_shapes
@@ -273,22 +283,44 @@ def arm_parts(st, sheet, side):
         else:  # hatchet / club / mace: a head on the forearm
             fore_shapes += [box([mx, y0 - 3, -fw - 1], [mx, y1 - 1, -fw - 1], "frame"),
                             box([mx, y0 - 3, -fw - 5], [mx, y0 + 1, -fw - 2], "trim")]
-    fore = {"name": "la_fore", "loc": "LA", "parent": "la", "pivot": [ex, ey, 0], "shapes": fore_shapes}
+    if reach:
+        fore_shapes, gun_shapes = _shift_z(fore_shapes, -reach), _shift_z(gun_shapes, -reach)
+        if muzzle:
+            muzzle = [muzzle[0], muzzle[1], muzzle[2] - reach]
+    fore = {"name": "la_fore", "loc": "LA", "parent": "la", "pivot": [ex, ey, -reach], "shapes": fore_shapes}
     parts = [up, fore]
     if gun_shapes:  # the weapon cluster is its own sub-assembly
-        parts.append({"name": "la_guns", "loc": "LA", "parent": "la_fore", "pivot": [ex, ey, 0],
+        parts.append({"name": "la_guns", "loc": "LA", "parent": "la_fore", "pivot": [ex, ey, -reach],
                       "shapes": gun_shapes})
     if side == "r":
         parts = [{"name": "ra", "loc": "RA", "parent": "rt", "pivot": [-up["pivot"][0], sy, 0],
                   "joint": "shoulder", "shapes": mirror_shapes(up["shapes"])},
-                 {"name": "ra_fore", "loc": "RA", "parent": "ra", "pivot": [-ex, ey, 0],
+                 {"name": "ra_fore", "loc": "RA", "parent": "ra", "pivot": [-ex, ey, -reach],
                   "shapes": mirror_shapes(fore_shapes)}]
         if gun_shapes:
-            parts.append({"name": "ra_guns", "loc": "RA", "parent": "ra_fore", "pivot": [-ex, ey, 0],
+            parts.append({"name": "ra_guns", "loc": "RA", "parent": "ra_fore", "pivot": [-ex, ey, -reach],
                           "shapes": mirror_shapes(gun_shapes)})
         if muzzle:
             muzzle = [-muzzle[0], muzzle[1], muzzle[2]]
     return parts, muzzle
+
+
+def _shift_z(shapes, dz):
+    """Move shapes fore (-z) or aft along z."""
+    out = []
+    for s in shapes:
+        s = dict(s)
+        for k in ("box", "shell", "erase"):
+            if k in s:
+                s[k] = [[c[0], c[1], c[2] + dz] for c in s[k]]
+        if "loft" in s:
+            ax = s["loft"]["axis"]
+            s["loft"] = {"axis": ax, "sections": [
+                {"at": sec["at"] + (dz if ax == "z" else 0),
+                 "polygon": [[u, v + dz] if ax == "y" else [u, v] for u, v in sec["polygon"]]}
+                for sec in s["loft"]["sections"]]}
+        out.append(s)
+    return out
 
 
 def _mount(x0, x1, y0, y1, zface):
@@ -336,9 +368,9 @@ def _flank_pod(st, sheet, side, sx, sy, guns):
     return parts, ([-muzzle[0], muzzle[1], muzzle[2]] if muzzle else None)
 
 
-def cluster_face(x0, x1, y0, y1, zface, length=3):
+def cluster_face(x0, x1, y0, y1, zface, length=3, mat="gun"):
     """A face packed with 2x2 barrels (Clan multi-gun pods); returns shapes
-    and the first muzzle point."""
+    and the first muzzle point. Each bore is drilled two cells deep."""
     shapes, muzzle = [], None
     cols, rows = max(1, (x1 - x0 + 2) // 3), max(1, (y1 - y0 + 2) // 3)
     ox = x0 + (x1 - x0 + 1 - (cols * 3 - 1)) // 2
@@ -346,10 +378,13 @@ def cluster_face(x0, x1, y0, y1, zface, length=3):
     for r in range(rows):
         for c in range(cols):
             bx, by = ox + c * 3, oy + r * 3
-            shapes += [box([bx, by, zface - length], [bx + 1, by + 1, zface - 1], "gun"),
-                       erase([bx, by, zface - length], [bx, by, zface - length])]
+            # Bore on the barrel's outer corner so the cluster reads as a ring.
+            cx = bx + (1 if c * 2 >= cols else 0) if cols > 1 else bx
+            cy = by + (1 if r * 2 >= rows else 0) if rows > 1 else by
+            shapes += [box([bx, by, zface - length], [bx + 1, by + 1, zface - 1], mat),
+                       erase([cx, cy, zface - length], [cx, cy, zface - length + max(0, min(1, length - 2))])]
             if muzzle is None:
-                muzzle = [bx + 0.5, by + 0.5, zface - length]
+                muzzle = [cx + 0.5, cy + 0.5, zface - length]
     return shapes, muzzle
 
 
@@ -397,9 +432,9 @@ def gun_face(guns, x0, x1, y0, y1, zface, under=False):
             for k in range(g["rings"]):  # coil collars near the base, not at the tip
                 rz = zface - 2 - 2 * k
                 shapes.append(box([bx - 1, by - 1, rz], [bx + s, by + s, rz], "glow"))
-        if g.get("brake"):
-            shapes.append(box([bx - 1, by, z0], [bx + s, by + s - 1, z0 + 1], "gun"))
-        shapes.append(erase([bx, by, z0], [bx + s - 1, by + s - 1, z0]))
+        if g.get("brake"):  # full collar, so the bore leaves a ring, not a fork
+            shapes.append(box([bx - 1, by - 1, z0], [bx + s, by + s, z0 + 1], "plate"))
+        shapes.append(erase([bx, by, z0], [bx + s - 1, by + s - 1, z0 + (2 if g.get("brake") else 0)]))
         if muzzle is None:
             muzzle = [bx + s / 2.0, by + s / 2.0, z0]
         cx = bx + s + 1
@@ -535,9 +570,9 @@ def torso_mount_parts(st, sheet):
                        box([bx, by, z0], [bx + s - 1, by + s - 1, zf], "gun")]
             if g.get("rings"):
                 shapes.append(box([bx - 1, by - 1, z0 + 1], [bx + s, by + s, z0 + 1], "glow"))
-            if g.get("brake"):
-                shapes.append(box([bx - 1, by, z0], [bx + s, by + s - 1, z0 + 1], "gun"))
-            shapes.append(erase([bx, by, z0], [bx + s - 1, by + s - 1, z0]))
+            if g.get("brake"):  # full collar, so the bore leaves a ring, not a fork
+                shapes.append(box([bx - 1, by - 1, z0], [bx + s, by + s, z0 + 1], "plate"))
+            shapes.append(erase([bx, by, z0], [bx + s - 1, by + s - 1, z0 + (2 if g.get("brake") else 0)]))
             if m is None:
                 m = [bx + s / 2.0, by + s / 2.0, z0]
         if rack:
