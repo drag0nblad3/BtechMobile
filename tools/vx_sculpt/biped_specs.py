@@ -100,11 +100,11 @@ SPECS = [
           ct_rack={"y": 4, "z": -2}, extras=BLOOD_ASP_EXTRAS,
           signature="hunched Clan assault: Gauss rifles in sleeves over each shoulder, low snouted cockpit, "
                     "long arms ending in twin-barrel clusters"),
-    biped("hellstar", "hellstar", 95,
-          torso={"w": 10, "front": 6, "rear": 5, "profile": BOXY},
-          head={"style": "dome", "w": 3, "h": 4, "d": 5},
-          arms={"type": "pod", "pod_len": 12, "pod_h": 4, "fore_w": 3},
-          legs={"x": 5, "thigh": 4, "shin": 3, "foot": 6},
+    biped("hellstar", "hellstar", 95, leg_scale=1.35, proportions={"legs": 0.55},  # TRO art
+          torso={"w": 10, "front": 6, "rear": 5, "profile": BOXY, "lean": 2},
+          head={"style": "box", "w": 3, "h": 3, "d": 5, "sink": 1, "z": -2},
+          arms={"type": "pod", "pod_len": 12, "pod_h": 4, "fore_w": 3, "reach": 3, "gun_len": 5},
+          legs={"x": 5, "thigh": 3, "shin": 3, "foot": 6, "kneecap": True},
           signature="broad PPC carrier: ER PPC gun-pod arms and two chest PPC barrels"),
     biped("naga", "naga", 80, hip_y=15, racks="chest",
           torso={"w": 9, "front": 6, "rear": 5, "lean": 1, "ct_half": 3,
@@ -160,8 +160,9 @@ SPECS = [
           arms={"upper": 5, "fore": 6, "w": 2, "fore_w": 3},
           legs={"x": 6, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 8},
           signature="squat assault built around two heavy Gauss rifles in the chest, short arms with hands"),
-    biped("grand_crusader", "grand_crusader_grnd01", 80, stacks={"h": 7},
-          torso={"w": 10, "front": 7, "rear": 5, "profile": CHESTY, "ct_half": 4},
+    biped("grand_crusader", "grand_crusader_grnd01", 80, stacks={"h": 7}, leg_scale=1.0,
+          proportions={"legs": 0.4},  # TRO art: barrel body on short legs
+          torso={"w": 10, "front": 7, "rear": 5, "profile": CHESTY, "ct_half": 4, "round": True},
           head={"style": "dome", "w": 3, "h": 3, "d": 5, "antenna": True},
           arms={"type": "pod", "pod_len": 10, "pod_h": 4},
           signature="barrel-chested heavy with smokestack sensor pylons on its back and LRM 20 racks on the shoulders",
@@ -192,7 +193,7 @@ SPECS = [
           head={"style": "skull", "w": 3, "h": 3, "d": 4},
           arms={"type_r": "pod", "pod_len": 10, "pod_h": 6, "fore_w": 3},
           signature="stocky heavy with a laser fist on the left and an Arrow IV launcher arm on the right"),
-    biped("bombardier", "bombardier_bmb05a", 65,
+    biped("bombardier", "bombardier_bmb05a", 65, leg_scale=1.35, proportions={"legs": 0.6},  # TRO art
           torso={"w": 9, "front": 5, "rear": 5, "profile": BOXY},
           head={"style": "box", "w": 3, "h": 3, "d": 4},
           arms={"type": "pod", "pod_len": 10, "pod_h": 6, "fore_w": 4},
