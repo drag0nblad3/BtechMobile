@@ -55,7 +55,7 @@ func _initialize() -> void:
 				printerr("VOXELIZE_ERROR|invalid asset %s" % IDS[i])
 				quit(1)
 				return
-			node.scale = Vector3.ONE * 1.6
+			node.scale = Vector3.ONE * 3.0
 			print("VOXELIZED|%s" % IDS[i])
 		else:
 			var mech := VxMech.from_file(file)
@@ -119,7 +119,7 @@ func _process(_delta: float) -> bool:
 			tile.resize(tile_w, tile_h, Image.INTERPOLATE_LANCZOS)
 			sheet.blit_rect(tile, Rect2i(0, 0, tile_w, tile_h),
 					Vector2i(0, i * tile_h))
-		var path := output_dir.path_join("_".join(PackedStringArray(IDS)) + ".png")
+		var path := output_dir.path_join("_".join(PackedStringArray(IDS)).replace("/", "-").left(120) + ".png")
 		if sheet.save_png(path) != OK:
 			printerr("VOXELIZE_ERROR|image write failed: " + path)
 			quit(1)
