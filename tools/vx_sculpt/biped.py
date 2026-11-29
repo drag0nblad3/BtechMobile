@@ -534,7 +534,7 @@ def torso_mount_parts(st, sheet):
                 fr, m = mirror_shapes(fr), [-m[0], m[1], m[2]]
             rack += fr
         elif missiles and loc != "CT":
-            cols = min(n, 2 if n <= 4 else 3 if n <= 6 else 4)
+            cols = st.get("rack_cols") or min(n, 2 if n <= 4 else 3 if n <= 6 else 4)
             rows = max(1, (n + cols - 1) // cols)
             bw, bh = cols * 2 + 1, rows * 2 + 1
             if style == "shoulder":

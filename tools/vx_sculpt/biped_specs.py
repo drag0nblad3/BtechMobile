@@ -52,6 +52,14 @@ REGENT_EXTRAS = [
 ]
 
 
+FLAMBERGE_EXTRAS = [
+    # Swept wing blades rising out from behind each shoulder, with a fin.
+    {"name": "lt_wing", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-6, 33, 1],
+     "shapes": [box([-8, 31, -1], [-5, 34, 2], "armor"), box([-6, 35, 1], [-6, 38, 2], "plate")]
+             + [box([-9 - 2 * k, 34 + k, -2 + k // 3], [-7 - 2 * k, 34 + k, 2], "plate") for k in range(7)]},
+]
+
+
 def biped(id_, unit, tons, **kw):
     """Defaults scale with weight class; keyword overrides are merged per key."""
     light, medium, heavy = tons <= 35, tons <= 55, tons <= 75
@@ -127,10 +135,11 @@ SPECS = [
           arms={"type_r": "pod", "pod_len": 10, "pod_h": 6},
           signature="missile boat with a big LRM box on the left shoulder and an Arrow IV launcher arm",
           variants=["bowman_4"]),
-    biped("flamberge", "flamberge", 70, hip_y=18,
+    biped("flamberge", "flamberge", 70, hip_y=18, racks="chest", leg_scale=1.1, extras=FLAMBERGE_EXTRAS,
+          proportions={"legs": 0.55},  # measured off the TRO line art
           torso={"w": 8, "front": 6, "rear": 4, "profile": TAPER, "lean": 2},
           head={"style": "wedge", "w": 2, "h": 3, "d": 6, "sink": 2},
-          arms={"type": "pod", "pod_len": 9, "pod_h": 3, "upper": 6, "fore_w": 2},
+          arms={"type": "claw", "upper": 6, "fore_w": 2, "claw_h": 6, "reach": 2},
           legs={"x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 10},
           signature="forward-leaning Clan omni: forward-leaning, beaked cockpit, missile racks on the shoulders"),
     biped("fire_falcon", "fire_falcon_prime", 25, hip_y=17, proportions={"legs": 0.57, "shin": 0.18},
@@ -204,11 +213,12 @@ SPECS = [
           head={"style": "box", "w": 3, "h": 3, "d": 4, "sink": 2},
           arms={"type_r": "pod", "pod_len": 11, "pod_h": 4},
           signature="wide brawler with a Gauss rifle arm, a laser fist and a low, sunken cockpit"),
-    biped("anubis", "anubis_abs3l", 30, hip_y=17,
-          torso={"w": 6, "front": 5, "rear": 3, "profile": TAPER, "ct_half": 3},
-          head={"style": "wedge", "w": 2, "h": 3, "d": 5},
-          arms={"type": "pod", "pod_len": 6, "pod_h": 3, "upper": 5, "fore_w": 2, "pad": [3, 2, 3]},
-          legs={"x": 4, "thigh": 2, "shin": 2, "foot": 4, "knee_y": 9},
+    biped("anubis", "anubis_abs3l", 30, hip_y=17, rack_cols=2, leg_scale=1.4,
+          proportions={"legs": 0.6},  # measured off the TRO line art
+          torso={"w": 6, "front": 5, "rear": 3, "profile": TAPER, "ct_half": 3, "round": True},
+          head={"style": "dome", "w": 2, "h": 3, "d": 4},
+          arms={"type": "pod", "pod_len": 7, "pod_h": 4, "upper": 5, "fore_w": 2, "pad": [3, 2, 3], "reach": 2},
+          legs={"x": 4, "thigh": 2, "shin": 2, "foot": 6, "knee_y": 9, "kneecap": True},
           signature="slim stealthy light 'Mech with two LRM 5 shoulder boxes and a pointed head"),
     biped("osiris", "osiris_osr3d", 30, hip_y=17, racks="chest",
           torso={"w": 6, "front": 5, "rear": 3, "profile": TAPER, "ct_half": 3, "lean": 2},
