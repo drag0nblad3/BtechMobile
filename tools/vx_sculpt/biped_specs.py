@@ -81,10 +81,10 @@ def biped(id_, unit, tons, **kw):
 
 SPECS = [
     biped("blood_asp", "blood_asp_prime", 90, barrels="dorsal", barrel_x="outer", barrel_raise=1, sleeve=10, barrel_len=3,
-          assemblies=["lt_barrel", "rt_barrel", "la_guns", "ra_guns"],
+          assemblies=["lt_barrel", "rt_barrel", "la_fore", "la_guns", "ra_guns"],
           torso={"w": 9, "front": 6, "rear": 5, "profile": CHESTY, "ct_half": 4, "lean": 2},
           head={"style": "skull", "w": 3, "h": 4, "d": 5, "sink": 4, "z": -2},
-          arms={"type": "pod", "pod_len": 11, "pod_h": 5, "fore_w": 3, "upper": 7, "cluster": True, "w": 2, "pad": [3, 3, 4], "drop": 1, "reach": 3, "cluster_len": 2, "cluster_mat": "armor"},
+          arms={"type": "pod", "pod_len": 11, "pod_h": 5, "fore_w": 3, "upper": 7, "cluster": True, "w": 2, "pad": [3, 3, 4], "drop": 1, "reach": 3, "cluster_len": 2, "cluster_mat": "plate", "round_pod": True, "cluster_n": 3},
           legs={"thigh": 3, "shin": 2, "foot": 7, "knee_y": 10, "claws": True, "kneecap": True,
                 "hip_gap": 3, "splay": 2, "x": 4}, leg_scale=1.25,
           # Measured off the Jaded Falconer front three-quarter photo.

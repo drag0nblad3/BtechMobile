@@ -237,14 +237,32 @@ def arm_parts(st, sheet, side):
         pl = a.get("pod_len", 10)
         y1, y0 = ey - 1, ey - 1 - a.get("pod_h", 4) + 1
         x1, x0 = ex + fw - 1, ex - fw + 1
-        fore_shapes += [shell([x0, y0, -pl + 3], [x1, y1, 3], "armor", "frame"),
-                        box([x0 + 1, y1 + 1, -pl + 5], [x1 - 1, y1 + 1, 1], "plate")]
+        if a.get("round_pod"):
+            # Cylindrical housing (Clan gun arms): octagonal loft along z,
+            # flared into a collar at the muzzle end.
+            hw, hh = (x1 - x0 + 1) / 2.0, (y1 - y0 + 1) / 2.0
+            cx, cy = (x0 + x1 + 1) / 2.0, (y0 + y1 + 1) / 2.0
+            def ring(d):
+                return [(u, v + cy) for u, v in rrect(hw + d, hh + d, hh + d, min(hw, hh) * 0.7, cx)]
+            zf = -pl + 3
+            fore_shapes += [loft("z", [(zf, ring(0.1)), (zf + 2, ring(0.1)), (zf + 3, ring(-0.4)),
+                                       (2, ring(-0.4)), (3, ring(-1.0))], "armor"),
+                            box([x0 + 1, y0 + 1, zf + 1], [x1 - 1, y1 - 1, 2], "frame"),
+                            box([x0 + 1, y1 + 1, zf + 4], [x1 - 1, y1 + 1, 0], "plate")]
+        else:
+            fore_shapes += [shell([x0, y0, -pl + 3], [x1, y1, 3], "armor", "frame"),
+                            box([x0 + 1, y1 + 1, -pl + 5], [x1 - 1, y1 + 1, 1], "plate")]
         if a.get("cluster"):
             gun_shapes, muzzle = cluster_face(x0, x1, y0, y1, -pl + 3, a.get("cluster_len", 3),
-                                              a.get("cluster_mat", "gun"))
+                                              a.get("cluster_mat", "gun"), a.get("cluster_n"))
         else:
             gun_shapes, muzzle = gun_face(guns, x0, x1, y0, y1, -pl + 3)
-        gun_shapes = _mount(x0, x1, y0, y1, -pl + 3) + gun_shapes
+        mount = _mount(x0, x1, y0, y1, -pl + 3)
+        if a.get("round_pod"):  # round the mantlet's corners to match
+            for ex_ in (x0, x1):
+                for ey_ in (y0, y1):
+                    mount.append(erase([ex_, ey_, -pl + 3], [ex_, ey_, -pl + 3]))
+        gun_shapes = mount + gun_shapes
     elif kind == "claw":
         # Crab claw: a heavy wrist and two jaws reaching forward, the gun
         # sitting in the gap between them.
@@ -370,23 +388,24 @@ def _flank_pod(st, sheet, side, sx, sy, guns):
     return parts, ([-muzzle[0], muzzle[1], muzzle[2]] if muzzle else None)
 
 
-def cluster_face(x0, x1, y0, y1, zface, length=3, mat="gun"):
+def cluster_face(x0, x1, y0, y1, zface, length=3, mat="gun", n=None):
     """A face packed with 2x2 barrels (Clan multi-gun pods); returns shapes
     and the first muzzle point. Each bore is drilled two cells deep."""
     shapes, muzzle = [], None
     cols, rows = max(1, (x1 - x0 + 2) // 3), max(1, (y1 - y0 + 2) // 3)
     ox = x0 + (x1 - x0 + 1 - (cols * 3 - 1)) // 2
     oy = y0 + (y1 - y0 + 1 - (rows * 3 - 1)) // 2
-    for r in range(rows):
-        for c in range(cols):
-            bx, by = ox + c * 3, oy + r * 3
-            # Bore on the barrel's outer corner so the cluster reads as a ring.
-            cx = bx + (1 if c * 2 >= cols else 0) if cols > 1 else bx
-            cy = by + (1 if r * 2 >= rows else 0) if rows > 1 else by
-            shapes += [box([bx, by, zface - length], [bx + 1, by + 1, zface - 1], mat),
-                       erase([cx, cy, zface - length], [cx, cy, zface - length + max(0, min(1, length - 2))])]
-            if muzzle is None:
-                muzzle = [cx + 0.5, cy + 0.5, zface - length]
+    slots = [(ox + c * 3, oy + r * 3, c, r) for r in range(rows) for c in range(cols)]
+    if n == 3 and cols == 2 and rows == 2:  # triangle: two below, one centred above
+        slots = slots[:2] + [(ox + 1, oy + 3, 1, 1)]
+    for bx, by, c, r in slots:
+        # Bore on the barrel's outer corner so the cluster reads as a ring.
+        cx = bx + (1 if c * 2 >= cols else 0) if cols > 1 else bx
+        cy = by + (1 if r * 2 >= rows else 0) if rows > 1 else by
+        shapes += [box([bx, by, zface - length], [bx + 1, by + 1, zface - 1], mat),
+                   erase([cx, cy, zface - length], [cx, cy, zface - length + max(0, min(1, length - 2))])]
+        if muzzle is None:
+            muzzle = [cx + 0.5, cy + 0.5, zface - length]
     return shapes, muzzle
 
 
