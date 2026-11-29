@@ -85,7 +85,7 @@ SPECS = [
           torso={"w": 9, "front": 6, "rear": 5, "profile": CHESTY, "ct_half": 4, "lean": 2},
           head={"style": "skull", "w": 3, "h": 4, "d": 5, "sink": 4, "z": -2},
           arms={"type": "pod", "pod_len": 11, "pod_h": 5, "fore_w": 3, "upper": 7, "cluster": True, "w": 2, "pad": [3, 3, 4], "drop": 1, "reach": 3, "cluster_len": 2, "cluster_mat": "plate", "round_pod": True, "cluster_n": 3},
-          legs={"thigh": 3, "shin": 2, "foot": 7, "knee_y": 10, "claws": True, "kneecap": True,
+          legs={"type": "digitigrade", "thigh": 3, "shin": 2, "foot": 7, "knee_y": 12, "hock_y": 6, "claws": True, "kneecap": True,
                 "hip_gap": 3, "splay": 2, "x": 4}, leg_scale=1.25,
           # Measured off the Jaded Falconer front three-quarter photo.
           proportions={"legs": 0.5, "shin": 0.23, "forearm": 0.26},
