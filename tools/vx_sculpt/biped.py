@@ -352,8 +352,8 @@ def _flank_pod(st, sheet, side, sx, sy, guns):
         body = [shell([x0, y0, z0], [x1, y1, zr], "armor", "frame")]
     up = {"name": "la", "loc": "LA", "parent": "lt", "pivot": [sx, sy, 0], "joint": "shoulder",
           "shapes": body + [box([x0 - 1, y0 + 1, z0 + 2], [x0 - 1, y1 - 1, zr - 1], "plate")]}
-    if a.get("cluster"):
-        g, muzzle = cluster_face(x0, x1, y0, y1, z0)
+    if a.get("cluster_" + side, a.get("cluster")):  # per-side: pods may differ
+        g, muzzle = cluster_face(x0, x1, y0, y1, z0, a.get("cluster_len", 3), a.get("cluster_mat", "gun"))
     else:
         g, muzzle = gun_face(guns, x0 + 1, x1 - 1, y0 + 1, y1 - 1, z0)
     fore = {"name": "la_fore", "loc": "LA", "parent": "la", "pivot": [sx, sy, 0],

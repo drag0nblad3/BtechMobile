@@ -122,7 +122,7 @@ SPECS = [
                              (9, 0.95, 0.9, 0.95), (11, 0.6, 0.6, 0.7)]},
           head={"style": "wedge", "w": 3, "h": 3, "d": 5, "sink": 8, "z": -2},
           arms={"type": "none", "pod_h": 6, "pod_w": 6, "pod_y": 3, "pod_fwd": 4, "pod_len": 9,
-                "round": True, "cluster": True}, racks="flank", extras=FIRE_FALCON_EXTRAS,
+                "round": True, "cluster": True, "cluster_l": False, "cluster_mat": "armor"}, racks="flank", extras=FIRE_FALCON_EXTRAS,
           legs={"type": "digitigrade", "x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 12, "hock_y": 7,
                 "claws": True, "kneecap": True},
           signature="egg-bodied Clan scout leaning forward on long bird legs: grinning cockpit low on the nose, "
