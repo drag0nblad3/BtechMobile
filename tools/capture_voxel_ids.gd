@@ -9,7 +9,7 @@ const SPACING := 2.85
 var output_dir := "/tmp/full-voxel-renders"
 var stage: Node3D
 var camera: Camera3D
-var mechs: Array[VxMech] = []
+var mechs: Array[Node3D] = []
 var views := ["three_quarter", "front", "side", "top"]
 var captures: Array[Image] = []
 var step := 0
@@ -48,15 +48,26 @@ func _initialize() -> void:
 	stage.add_child(ground)
 	for i in IDS.size():
 		var file := "res://data/voxels/%s.json" % IDS[i]
-		var mech := VxMech.from_file(file)
-		if not mech.model.errors.is_empty():
-			printerr("VOXELIZE_ERROR|invalid model %s" % IDS[i])
-			quit(1)
-			return
-		mech.position.x = (float(i) - (IDS.size() - 1) / 2.0) * SPACING
-		stage.add_child(mech)
-		mechs.append(mech)
-		print("VOXELIZED|%s|%d|%d" % [IDS[i], mech.voxel_count(), mech.triangle_count()])
+		var node: Node3D
+		if String(IDS[i]).contains("/"):  # vehicles/<id>, battle_armor/<id>
+			node = VoxelAsset._build_file(file, 0)
+			if node == null:
+				printerr("VOXELIZE_ERROR|invalid asset %s" % IDS[i])
+				quit(1)
+				return
+			node.scale = Vector3.ONE * 1.6
+			print("VOXELIZED|%s" % IDS[i])
+		else:
+			var mech := VxMech.from_file(file)
+			if not mech.model.errors.is_empty():
+				printerr("VOXELIZE_ERROR|invalid model %s" % IDS[i])
+				quit(1)
+				return
+			print("VOXELIZED|%s|%d|%d" % [IDS[i], mech.voxel_count(), mech.triangle_count()])
+			node = mech
+		node.position.x = (float(i) - (IDS.size() - 1) / 2.0) * SPACING
+		stage.add_child(node)
+		mechs.append(node)
 	camera = Camera3D.new()
 	camera.fov = 43
 	camera.current = true
@@ -66,7 +77,7 @@ func _initialize() -> void:
 
 func _set_view() -> void:
 	var view: String = views[step]
-	for mech: VxMech in mechs:
+	for mech: Node3D in mechs:
 		mech.rotation.y = PI / 2.0 if view == "side" else 0.0
 	var center := Vector3(0, 1.0, 0)
 	var zoom := 1.0 if IDS.size() > 1 else 0.45
