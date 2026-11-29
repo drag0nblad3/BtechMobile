@@ -289,3 +289,9 @@ parts; `ct_rack` puts a round launcher on the chest and `racks: "flank"`
 lets the side-torso launcher into the flank with tube mouths facing out.
 Spec `extras` (vents, breech caps, backpacks, grills) overlap their parent
 two cells deep so the joint audit passes; tube mouths must stay real holes.
+Legs can hang below a visible hip joint (`legs.hip_gap`) and angle out
+from a narrow pelvis (`legs.splay`). Check proportions against the
+miniature with `godot --headless -s tools/voxel_proportions.gd -- <id>`:
+it prints leg length, shin and forearm width (as fractions of the model
+and torso) and marks each OFF when it is more than 15% from the spec's
+`proportions`, which are measured off a miniature photo.

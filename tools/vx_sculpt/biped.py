@@ -621,18 +621,28 @@ def jet_parts(st, sheet):
 
 def leg_parts(st):
     lg = st["legs"]
-    hx, hy = -lg["x"], st["hip_y"]
+    hy = st["hip_y"]
+    # splay: hips close under a narrow pelvis, thighs angling out so knees
+    # and feet sit wider (an A-frame stance, as on many Clan miniatures).
+    px = -lg["x"]
+    hx = px - lg.get("splay", 0)
     ky = lg.get("knee_y", hy // 2 + 1)
     t = lg["thigh"]
     s = lg["shin"]
     fl = lg.get("foot", 5)
     digi = lg.get("type") == "digitigrade"
-    thigh = {"name": "ll", "loc": "LL", "pivot": [hx, hy, 0], "joint": "hip", "shapes": [
-        box([hx - 1, hy - 1, -1], [hx + 1, hy + 1, 1], "joint"),
+    # hip_gap: the thigh hangs below a visible hip joint instead of running
+    # up into the torso (most miniatures show a ball joint under the hip).
+    gap = lg.get("hip_gap", 0)
+    ty = hy - 2 - gap
+    thigh = {"name": "ll", "loc": "LL", "pivot": [px, hy, 0], "joint": "hip", "shapes": [
+        box([px - 1, ty if gap else hy - 1, -1], [px + 1, hy + 1, 1], "joint"),
         loft("y", [(ky + 1, rrect(t - 1, t - 1, t - 1, 1.0, hx)),
-                   (hy - 2, rrect(t, t, t, 1.2, hx))], "armor"),
-        box([hx - t - 1, ky + 3, -t + 2], [hx - t - 1, hy - 3, t - 2], "plate"),
+                   (ty, rrect(t, t, t, 1.2, px))], "armor"),
+        box([hx - t - 1, ky + 3, -t + 2], [hx - t - 1, (ky + ty) // 2 if px != hx else ty - 1, t - 2], "plate"),
     ]}
+    if gap:  # ball at the top of the thigh, wider than the stem
+        thigh["shapes"].insert(1, box([px - 2, ty - 1, -2], [px + 1, ty + 2, 1], "joint"))
     hk = lg.get("hock_y", 5) if digi else 3
     shin = {"name": "ll_shin", "loc": "LL", "parent": "ll", "pivot": [hx, ky, 0], "joint": "knee", "shapes": [
         box([hx - 1, ky - 1, -1], [hx + 1, ky, 1], "joint"),
@@ -769,6 +779,8 @@ def recipe(st, sheet, high):
     }
     if jets:
         out["jets"] = jets
+    if st.get("proportions"):  # targets read off miniature photos
+        out["proportions"] = st["proportions"]
     return out
 
 

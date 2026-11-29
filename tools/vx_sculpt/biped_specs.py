@@ -84,8 +84,11 @@ SPECS = [
           assemblies=["lt_barrel", "rt_barrel", "la_guns", "ra_guns"],
           torso={"w": 9, "front": 6, "rear": 5, "profile": CHESTY, "ct_half": 4, "lean": 2},
           head={"style": "skull", "w": 3, "h": 4, "d": 5, "sink": 4, "z": -2},
-          arms={"type": "pod", "pod_len": 11, "pod_h": 5, "fore_w": 3, "upper": 7, "cluster": True, "w": 2, "pad": [4, 4, 4], "drop": 1, "reach": 3, "cluster_len": 2, "cluster_mat": "armor"},
-          legs={"x": 5, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 9, "claws": True, "kneecap": True},
+          arms={"type": "pod", "pod_len": 11, "pod_h": 5, "fore_w": 3, "upper": 7, "cluster": True, "w": 2, "pad": [3, 3, 4], "drop": 1, "reach": 3, "cluster_len": 2, "cluster_mat": "armor"},
+          legs={"thigh": 3, "shin": 2, "foot": 7, "knee_y": 10, "claws": True, "kneecap": True,
+                "hip_gap": 3, "splay": 2, "x": 4}, leg_scale=1.25,
+          # Measured off the Jaded Falconer front three-quarter photo.
+          proportions={"legs": 0.5, "shin": 0.23, "forearm": 0.26},
           ct_rack={"y": 4, "z": -2}, extras=BLOOD_ASP_EXTRAS,
           signature="hunched Clan assault: Gauss rifles in sleeves over each shoulder, low snouted cockpit, "
                     "long arms ending in twin-barrel clusters"),
@@ -129,7 +132,7 @@ SPECS = [
           arms={"type": "pod", "pod_len": 9, "pod_h": 3, "upper": 6, "fore_w": 2},
           legs={"x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 10},
           signature="forward-leaning Clan omni: forward-leaning, beaked cockpit, missile racks on the shoulders"),
-    biped("fire_falcon", "fire_falcon_prime", 25, hip_y=17,
+    biped("fire_falcon", "fire_falcon_prime", 25, hip_y=17, proportions={"legs": 0.57, "shin": 0.18},
           assemblies=["la", "ra", "la_fore", "ra_fore", "lt_rack"],
           torso={"w": 8, "front": 9, "rear": 5, "ct_half": 3, "lean": 4, "round": True, "beak": 0.3,
                  "profile": [(0, 0.5, 0.55, 0.6), (2, 0.85, 0.9, 0.9), (5, 1.0, 1.0, 1.0),
