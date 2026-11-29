@@ -26,7 +26,8 @@ func test_every_shape_source_received_fifty_additional_review_stages() -> void:
 				"%s scanned all orthographic and three-quarter views" % path)
 		if int(review.get("edited_vertices", 0)) > 0:
 			edited += 1
-	check(count >= 151, "whole original shape catalog reviewed")
+	# The Marauder was rebuilt from scratch (test_vx_marauder_family.gd).
+	check(count >= 150, "whole original shape catalog reviewed")
 	check(edited > 50, "meaningful selective geometry changes, not metadata-only cycles")
 
 

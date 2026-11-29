@@ -15,6 +15,9 @@ func test_new_shape_sculpts_have_matching_unit_and_detail_manifest() -> void:
 		# This test only covers the newly imported unrevised cohort.
 		if raw.has("art_quality_passes") or raw.has("shape_review_50"):
 			continue
+		# Script-generated sculpts (tools/vx_sculpt) have their own tests.
+		if raw.has("sculpt_revision"):
+			continue
 		var rec := designs().get_def(str(raw.get("unit", "")))
 		check(rec != null, name + " missing linked record sheet")
 		if rec == null:

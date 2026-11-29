@@ -224,3 +224,19 @@ between units on the same team, and the base voxel meshes remain shared in
 Tests: `godot --headless -s tests/run_tests.gd -- vx_livery`, full suite and
 the battle/UI smoke tests. Inspect torso markings at phone resolution with the
 normal visual capture tools; no Android build unless requested.
+
+## Marauder family (script-generated sculpts)
+
+The Marauder MAD-3R, Marauder II and Marauder IIC were rebuilt from scratch
+by `tools/vx_sculpt/marauder_family.py` (numbers in `marauder_specs.py`,
+shape helpers in `vx_shapes.py`). One parameter set per chassis gives the
+wide clamshell hull with a seam line, the low cockpit beak, long level gun
+pods, the dorsal gun and reverse-jointed legs. The script writes
+`<id>_shape.json` (subdivide 1) and `<id>.json` (subdivide 3) with
+identical shapes, plus one overlay per official variant (`<unit id>.json`)
+that redraws the gun pods and dorsal gun for that record sheet and adds jump
+jet nozzles where the design has them. To change a Marauder, edit the specs,
+run the script into a folder, copy its files into `data/voxels/`, run
+`pack_voxel_catalog.py repack`, copy the staged catalog over
+`data/voxels/_catalog/` and delete the loose files. Check the result with
+`tools/capture_voxel_ids.gd` and `tests/unit/test_vx_marauder_family.gd`.

@@ -8,7 +8,7 @@ const MECHS := [
 	"galahad", "gladiator", "glass_spider", "grand_dragon", "griffin_iic",
 	"gunsmith", "hermes", "highlander_iic", "huntsman", "jackalope",
 	"jenner_iic", "jinggau", "kingfisher", "locust_iic", "mad_cat_mk_ii",
-	"marauder_ii", "peacekeeper", "raptor", "rattlesnake_ii",
+	"peacekeeper", "raptor", "rattlesnake_ii",
 	"rattlesnake", "shadow_hawk_iic", "shiro", "stealth", "sunder",
 	"tempest", "templar", "thunder", "thunderbolt_iic", "tian_zong",
 	"tiburon", "toro", "uziel",
