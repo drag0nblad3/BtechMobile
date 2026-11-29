@@ -282,3 +282,10 @@ rear, then each sub-assembly alone. Compare against miniature photos first and
 official art second; silhouette scores are only a coarse proportion check.
 Torsos can be elliptical (`torso.round`, `beak`) and armless flank pods
 rounded (`arms.round`, `pod_len`).
+Isolated parts are tilted 30 degrees toward the camera so flat ones (toes,
+vents) show their outline. Leg options `claws` (splayed three-toed
+`ll_toes` with a heel spur) and `kneecap` (`ll_kneecap`) add their own
+parts; `ct_rack` puts a round launcher on the chest and `racks: "flank"`
+lets the side-torso launcher into the flank with tube mouths facing out.
+Spec `extras` (vents, breech caps, backpacks, grills) overlap their parent
+two cells deep so the joint audit passes; tube mouths must stay real holes.

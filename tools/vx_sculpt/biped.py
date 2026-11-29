@@ -408,6 +408,28 @@ def gun_face(guns, x0, x1, y0, y1, zface, under=False):
 
 # --- Torso weapons --------------------------------------------------------
 
+def _flank_rack(st, n):
+    """Left-side launcher let into the flank of the torso: two rows of round
+    tube mouths running fore and aft on the outer face (Fire Falcon)."""
+    t, fl = st["torso"], st.get("flank_rack", {})
+    w = int(t["w"])
+    cols = (n + 1) // 2
+    y0 = st["hip_y"] + fl.get("y", 1)
+    z0 = -t["front"] + fl.get("z", 2)
+    x0 = -w - fl.get("out", 2)
+    zl = z0 + cols * 2
+    shapes = [box([x0 + 1, y0, z0], [-w + 1, y0 + 4, zl], "armor"),
+              box([x0, y0 + 1, z0 + 1], [x0, y0 + 3, zl - 1], "armor")]
+    m = None
+    for r in range(2):
+        for c in range(cols):
+            tz, ty = z0 + 1 + c * 2, y0 + 1 + r * 2
+            shapes.append(erase([x0, ty, tz], [x0, ty, tz]))
+            if m is None:
+                m = [x0 + 0.5, ty + 0.5, tz + 0.5]
+    return shapes, m
+
+
 def torso_mount_parts(st, sheet):
     """Shoulder missile boxes and dorsal/chest barrels from the sheet."""
     t = st["torso"]
@@ -433,10 +455,29 @@ def torso_mount_parts(st, sheet):
                           "pivot": [0, top, 0], "shapes": _mount(lo[0], hi[0], lo[1], hi[1], lo[2]) + g})
             muzzles[loc] = m
             continue
+        if missiles and loc == "CT" and st.get("ct_rack"):
+            # Round chest launcher under the cockpit.
+            n = min(8, sum(g["tubes"] for g in missiles))
+            yc = st["hip_y"] + st["ct_rack"].get("y", 4)
+            zf = -int(t["front"] + t.get("lean", 0) * st["ct_rack"].get("y", 4) / t["profile"][-1][0]) \
+                + st["ct_rack"].get("z", 0)
+            rack += [box([-3, yc - 2, zf - 1], [2, yc + 3, zf + 3], "armor"),
+                     erase([-3, yc - 2, zf - 1], [-3, yc - 2, zf + 3]), erase([2, yc - 2, zf - 1], [2, yc - 2, zf + 3]),
+                     erase([-3, yc + 3, zf - 1], [-3, yc + 3, zf + 3]), erase([2, yc + 3, zf - 1], [2, yc + 3, zf + 3])]
+            ring = [(-2, yc - 1), (0, yc - 1), (1, yc + 1), (0, yc + 2), (-2, yc + 2), (-3 + 1, yc + 1)][:max(n, 1)]
+            for tx, ty in ring:
+                rack.append(erase([tx, ty, zf - 1], [tx, ty, zf - 1]))
+            m = [ring[0][0] + 0.5, ring[0][1] + 0.5, zf - 1]
         if missiles and loc != "CT":
             # Ports stand for the launcher's tubes: up to 8, in a low wide box.
             n = min(8, sum(g["tubes"] for g in missiles))
             style = st.get("racks", "shoulder")
+        if missiles and loc != "CT" and style == "flank":
+            fr, m = _flank_rack(st, n)
+            if sign > 0:
+                fr, m = mirror_shapes(fr), [-m[0], m[1], m[2]]
+            rack += fr
+        elif missiles and loc != "CT":
             cols = min(n, 2 if n <= 4 else 3 if n <= 6 else 4)
             rows = max(1, (n + cols - 1) // cols)
             bw, bh = cols * 2 + 1, rows * 2 + 1
@@ -568,7 +609,34 @@ def leg_parts(st):
         foot["shapes"] += [box([hx - s - 2, 0, -fl - 2], [hx - s, 1, -fl + 1], "armor"),
                            box([hx + s - 1, 0, -fl - 2], [hx + s, 1, -fl + 1], "armor"),
                            box([hx - 1, 0, s + 1], [hx + 1, 0, s + 3], "frame")]
-    parts.append(foot)
+    if lg.get("claws"):
+        # Splayed three-toed claw with a rear spur: heel pad on the foot,
+        # toes as their own sub-assembly bolted into its front.
+        foot["shapes"] = [box([hx - 1, py, -1], [hx + 1, py, 1], "joint"),
+                          loft("y", [(0, rrect(s + 1, 2, s + 1, 1.2, hx)),
+                                     (2, rrect(s, 1, s, 1.2, hx))], "armor"),
+                          box([hx - 1, 0, s + 1], [hx, 1, s + 3], "frame")]
+        # Root block, a long centre toe, then side toes that step out on the
+        # diagonal (outer toe longer, inner one short so the feet never meet).
+        toes = [box([hx - 2, 0, -3], [hx + 1, 1, -1], "armor"),
+                box([hx - 1, 0, -fl - 1], [hx, 1, -3], "armor"),
+                box([hx - 1, 0, -fl - 2], [hx, 0, -fl - 2], "trim")]
+        for d, n in ((-1, 3), (1, 2 if abs(hx) >= 5 else 1)):
+            base = hx - 2 if d < 0 else hx + 1
+            for k in range(n):
+                xk, z = base + d * (k + 1), -3 - k
+                toes.append(box([min(xk, xk - d), 0, z - 1], [max(xk, xk - d), 1, z], "armor"))
+            toes.append(box([xk, 0, z - 2], [xk, 0, z - 2], "trim"))
+        parts.append(foot)
+        parts.append({"name": "ll_toes", "loc": "LL", "parent": "ll_foot", "pivot": [hx, py, 0],
+                      "shapes": toes})
+    else:
+        parts.append(foot)
+    if lg.get("kneecap"):
+        parts.append({"name": "ll_kneecap", "loc": "LL", "parent": "ll_shin", "pivot": [hx, ky, 0],
+                      "shapes": [box([hx - s, ky - 3, -s - 2], [hx + s - 1, ky, -s - 1], "plate"),
+                                 box([hx - s + 1, ky + 1, -s - 2], [hx + s - 2, ky + 1, -s - 1], "plate"),
+                                 box([hx - s + 1, ky - 4, -s - 2], [hx + s - 2, ky - 4, -s - 1], "trim")]})
     right = []
     for p in parts:
         q = {"name": p["name"].replace("ll", "rl", 1), "loc": "RL",
@@ -583,7 +651,7 @@ def leg_parts(st):
 
 # --- Assembly -------------------------------------------------------------
 
-SUB_SUFFIXES = ("_guns", "_rack", "_barrel", "_hunch_gun", "_jets")
+SUB_SUFFIXES = ("_guns", "_rack", "_barrel", "_hunch_gun", "_jets", "_toes", "_kneecap")
 
 
 def extra_parts(st):

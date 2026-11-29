@@ -28,25 +28,38 @@ func _initialize() -> void:
 	_light(stage)
 	var cells: Array = []
 	for v: Array in VIEWS:
-		cells.append({"label": v[0], "yaw": v[1], "only": ""})
+		cells.append({"label": v[0], "yaw": v[1], "pitch": 0.0, "only": ""})
 	for n: String in names:
-		cells.append({"label": n, "yaw": -35.0, "only": n})
+		# Isolated parts are seen from above as well, so flat ones (toes,
+		# vents, caps) show their outline.
+		cells.append({"label": n, "yaw": -35.0, "pitch": -30.0, "only": n})
 	var rows := ceili(cells.size() / float(COLS))
 	for i in cells.size():
 		var c: Dictionary = cells[i]
+		var holder := Node3D.new()
+		stage.add_child(holder)
+		holder.rotation.x = deg_to_rad(c["pitch"])
 		var m := VxMech.from_file(path)
-		stage.add_child(m)
+		holder.add_child(m)
 		m.rotation.y = deg_to_rad(c["yaw"])
 		var center := Vector3((i % COLS - (COLS - 1) / 2.0) * -CELL, -(i / COLS) * CELL, 0)
 		var box := AABB()
 		var first := true
 		var size: float = m.model.voxel_size
-		var basis := Basis(Vector3.UP, deg_to_rad(c["yaw"]))
-		for pn: String in m.parts:
+		var basis := Basis(Vector3.RIGHT, deg_to_rad(c["pitch"])) * Basis(Vector3.UP, deg_to_rad(c["yaw"]))
+		var chain := _chain(m, c["only"])
+		for pn: String in m.parts.keys():
 			var part: VxPart = m.parts[pn]
 			var keep: bool = c["only"] == "" or pn == c["only"]
-			part.visible = keep
 			if not keep:
+				# Free unused parts: each holds shader instance slots, and a
+				# sheet of whole 'Mechs runs out of them.
+				if pn in chain:
+					part.mesh = null
+				elif is_instance_valid(part):
+					part.free()
+				if pn not in chain:
+					m.parts.erase(pn)
 				continue
 			# Bounds straight from the grid: a cell sits at cell * voxel_size
 			# in body space, whatever state the meshes are in.
@@ -64,7 +77,7 @@ func _initialize() -> void:
 			scale = clampf(fit, 0.5, 4.0)
 		m.scale = Vector3.ONE * scale
 		var mid := (box.get_center() if not first else Vector3(0, 1, 0)) * scale
-		m.position = center - mid
+		holder.position = center - mid
 		var l := Label3D.new()
 		l.text = c["label"]
 		l.font_size = 40
@@ -80,6 +93,16 @@ func _initialize() -> void:
 	stage.add_child(cam)
 	var mid_y := -(rows - 1) * CELL / 2.0
 	cam.look_at_from_position(Vector3(0, mid_y + 1.2, -40), Vector3(0, mid_y, 0))
+
+
+## The isolated part and its parent parts, which carry it.
+func _chain(m: VxMech, only: String) -> Array:
+	var out := []
+	var n := only
+	while n != "":
+		out.append(n)
+		n = m.model.part(n).get("parent", "")
+	return out
 
 
 func _light(stage: Node3D) -> void:

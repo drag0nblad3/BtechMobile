@@ -4,9 +4,40 @@ from __future__ import annotations
 
 import copy
 
+from vx_shapes import box, erase
+
 BOXY = [(0, 0.78, 0.85, 0.85), (3, 0.95, 1.0, 1.0), (7, 1.0, 1.0, 1.0), (10, 0.96, 0.95, 0.95), (11, 0.86, 0.85, 0.85)]
 CHESTY = [(0, 0.62, 0.6, 0.8), (3, 0.82, 0.85, 0.95), (6, 1.0, 1.08, 1.0), (9, 1.02, 1.05, 0.95), (11, 0.9, 0.9, 0.85)]
 TAPER = [(0, 0.55, 0.6, 0.8), (3, 0.78, 0.9, 0.95), (6, 0.98, 1.05, 1.0), (8, 1.0, 1.0, 0.95), (10, 0.84, 0.85, 0.8)]
+
+
+# Parts read off the miniature, authored on the left (-x) and mirrored.
+BLOOD_ASP_EXTRAS = [
+    # Ribbed vent panel on the outer face of each side torso.
+    {"name": "lt_vents", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-9, 28, 0],
+     "shapes": [box([-9, 26, -6], [-9, 29, 1], "frame")]
+             + [box([-10, 26, z], [-10, 29, z + 1], "plate") for z in (-6, -3, 0)]},
+    # Round breech cap closing the back of each Gauss sleeve.
+    {"name": "lt_gauss_cap", "loc": "LT", "parent": "lt_barrel", "mirror": True, "pivot": [-6, 33, 2],
+     "shapes": [box([-8, 32, 1], [-5, 35, 4], "armor"), box([-7, 31, 1], [-6, 36, 4], "armor"),
+                erase([-8, 35, 3], [-5, 35, 4]), box([-7, 33, 5], [-6, 34, 5], "frame")]},
+    # Backpack with two cooling louvres.
+    {"name": "ct_pack", "loc": "CT", "parent": "ct", "pivot": [0, 25, 4],
+     "shapes": [box([-3, 21, 3], [2, 28, 6], "armor"), erase([-3, 28, 6], [2, 28, 6]),
+                box([-2, 23, 7], [1, 23, 7], "frame"), box([-2, 26, 7], [1, 26, 7], "frame")]},
+]
+
+
+FIRE_FALCON_EXTRAS = [
+    # The "grin": a dark grill with armour teeth under the cockpit.
+    {"name": "ct_grill", "loc": "CT", "parent": "ct", "pivot": [0, 21, -9],
+     "shapes": [box([-3, 20, -9], [2, 22, -8], "frame")]
+             + [box([x, 20, -10], [x, 22, -10], "plate") for x in (-3, -1, 0, 2)]},
+    # Round armour cap on the outside of each thigh.
+    {"name": "ll_thigh_cap", "loc": "LL", "parent": "ll", "mirror": True, "pivot": [-8, 18, 0],
+     "shapes": [box([-9, 16, -2], [-8, 20, 1], "armor"), box([-10, 17, -1], [-10, 19, 0], "plate"),
+                erase([-9, 16, -2], [-9, 16, 1]), erase([-9, 20, -2], [-9, 20, 1])]},
+]
 
 
 def biped(id_, unit, tons, **kw):
@@ -42,7 +73,8 @@ SPECS = [
           torso={"w": 9, "front": 6, "rear": 5, "profile": CHESTY, "ct_half": 4, "lean": 2},
           head={"style": "skull", "w": 3, "h": 4, "d": 5, "sink": 4, "z": -2},
           arms={"type": "pod", "pod_len": 8, "pod_h": 5, "fore_w": 3, "upper": 7, "cluster": True, "w": 2, "pad": [4, 4, 4], "drop": 1},
-          legs={"x": 5, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 9},
+          legs={"x": 5, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 9, "claws": True, "kneecap": True},
+          ct_rack={"y": 4, "z": -2}, extras=BLOOD_ASP_EXTRAS,
           signature="hunched Clan assault: Gauss rifles in sleeves over each shoulder, low snouted cockpit, "
                     "long arms ending in twin-barrel clusters"),
     biped("hellstar", "hellstar", 95,
@@ -90,8 +122,9 @@ SPECS = [
                              (9, 0.95, 0.9, 0.95), (11, 0.6, 0.6, 0.7)]},
           head={"style": "wedge", "w": 3, "h": 3, "d": 5, "sink": 8, "z": -2},
           arms={"type": "none", "pod_h": 6, "pod_w": 6, "pod_y": 3, "pod_fwd": 4, "pod_len": 9,
-                "round": True, "cluster": True}, racks="chest", rack_depth=10,
-          legs={"type": "digitigrade", "x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 12, "hock_y": 7},
+                "round": True, "cluster": True}, racks="flank", extras=FIRE_FALCON_EXTRAS,
+          legs={"type": "digitigrade", "x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 12, "hock_y": 7,
+                "claws": True, "kneecap": True},
           signature="egg-bodied Clan scout leaning forward on long bird legs: grinning cockpit low on the nose, "
                     "big multi-barrel pods high on each flank"),
     biped("fafnir", "fafnir_fnr5", 100, hip_y=14,
