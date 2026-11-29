@@ -192,13 +192,15 @@ def _pauldron(sx, sy, pad):
 
 def arm_parts(st, sheet, side):
     """Shoulder pad, upper arm, forearm with fist or guns, for one side."""
-    a = st["arms"]
+    a = {**st["arms"], **st["arms"].get("side_" + side, {})}  # per-side overrides
     t = st["torso"]
     y_top = st["hip_y"] + t["profile"][-1][0]
     sy = y_top - a.get("drop", 2)
     sx = -int(t["w"]) - 1
     loc = "LA" if side == "l" else "RA"
     guns = sheet["arms"][loc]
+    if a.get("gun_len"):  # barrels reaching well past the housing
+        guns = [{**g, "length": g["length"] + a["gun_len"]} for g in guns]
     hand = sheet["hands"][loc]
     uw = a.get("w", 2)
     ul = a.get("upper", 6)
@@ -558,6 +560,18 @@ def torso_mount_parts(st, sheet):
                 sl = st.get("sleeve", 0)
                 if sl:  # armoured housing round the rear of the barrel
                     shapes.append(shell([bx - 1, by - 1, zf - sl], [bx + s, by + s, zf + 4], "plate", "frame"))
+            elif st.get("barrels") == "turret":
+                # Ball mount low on the outer corner of the side torso.
+                tt = st.get("turret", {})
+                inner = int(t["w"]) - s - tt.get("in", 3)
+                bx = inner if sign > 0 else -inner - s
+                by = st["hip_y"] + tt.get("y", 2)
+                zf = -t["front"] + tt.get("z", 2)
+                shapes.append(box([bx - 1, by - 1, zf - 2], [bx + s, by + s, zf + 1], "plate"))
+                for ex_ in (bx - 1, bx + s):
+                    for ey_ in (by - 1, by + s):
+                        shapes.append(erase([ex_, ey_, zf - 2], [ex_, ey_, zf - 2]))
+                zf -= 2
             else:
                 inner = t["ct_half"] + 1
                 bx = inner if sign > 0 else -inner - s
@@ -566,9 +580,11 @@ def torso_mount_parts(st, sheet):
             if st.get("barrels") == "dorsal" and loc != "CT":
                 L += 4 + st.get("barrel_len", 0)
             z0 = zf - L
-            shapes += [box([bx - 1, by - 1, zf - 1], [bx + s, by + s, zf], "recess"),
-                       box([bx, by, z0], [bx + s - 1, by + s - 1, zf], "gun")]
-            if g.get("rings"):
+            turret = st.get("barrels") == "turret" and loc != "CT"
+            if not turret:  # a ball mount is its own collar
+                shapes.append(box([bx - 1, by - 1, zf - 1], [bx + s, by + s, zf], "recess"))
+            shapes.append(box([bx, by, z0], [bx + s - 1, by + s - 1, zf], "gun"))
+            if g.get("rings") and not turret:
                 shapes.append(box([bx - 1, by - 1, z0 + 1], [bx + s, by + s, z0 + 1], "glow"))
             if g.get("brake"):  # full collar, so the bore leaves a ring, not a fork
                 shapes.append(box([bx - 1, by - 1, z0], [bx + s, by + s, z0 + 1], "plate"))

@@ -40,6 +40,18 @@ FIRE_FALCON_EXTRAS = [
 ]
 
 
+REGENT_EXTRAS = [
+    # Crotch armour hanging in front of the narrow waist.
+    {"name": "ct_skirt", "loc": "CT", "parent": "ct", "pivot": [0, 21, -2],
+     "shapes": [box([-3, 18, -4], [2, 22, -1], "armor"), box([-2, 18, -5], [1, 21, -5], "plate"),
+                erase([-3, 18, -4], [-3, 18, -1]), erase([2, 18, -4], [2, 18, -1])]},
+    # Two chest plates either side of a centre seam.
+    {"name": "ct_chest", "loc": "CT", "parent": "ct", "pivot": [0, 29, -6],
+     "shapes": [box([-4, 26, -7], [-2, 31, -6], "plate"), box([1, 26, -7], [3, 31, -6], "plate"),
+                box([-4, 25, -7], [-2, 25, -7], "trim"), box([1, 25, -7], [3, 25, -7], "trim")]},
+]
+
+
 def biped(id_, unit, tons, **kw):
     """Defaults scale with weight class; keyword overrides are merged per key."""
     light, medium, heavy = tons <= 35, tons <= 55, tons <= 75
@@ -91,17 +103,19 @@ SPECS = [
           arms={"type": "none", "pod_h": 8, "pod_w": 5, "pod_y": 2, "pod_fwd": 2},
           legs={"x": 5, "thigh": 3, "shin": 3, "foot": 6, "knee_y": 8},
           signature="armless artillery 'Mech: cobra-hood torso flaring out over two huge Arrow IV flank launchers"),
-    biped("regent", "regent_prime", 90, hip_y=18,
+    biped("regent", "regent_prime", 90, hip_y=18, barrels="turret", turret={"in": 1, "y": 3}, extras=REGENT_EXTRAS,
           torso={"w": 10, "front": 6, "rear": 5, "profile": BOXY, "ct_half": 4},
-          head={"style": "box", "w": 2, "h": 3, "d": 4, "antenna": True},
-          arms={"type_r": "pod", "pod_len": 10, "pod_h": 8, "fore_w": 4, "upper": 5, "pad": [4, 3, 4]},
-          legs={"x": 5, "thigh": 3, "shin": 3, "foot": 6, "knee_y": 10},
+          head={"style": "dome", "w": 3, "h": 3, "d": 4, "sink": 1},
+          arms={"type": "pod", "pod_len": 10, "pod_h": 6, "fore_w": 3, "upper": 5, "pad": [4, 5, 5],
+                "reach": 3, "side_l": {"pod_h": 4, "fore_w": 2, "pod_len": 8}},
+          legs={"x": 5, "thigh": 3, "shin": 3, "foot": 6, "knee_y": 10, "kneecap": True},
           signature="tall Awesome-like block of a 'Mech: big boxy gun-pod right arm, left hand, slab torso"),
-    biped("stone_rhino", "stone_rhino", 100, hip_y=13, barrels="dorsal",
+    biped("stone_rhino", "stone_rhino", 100, hip_y=13, barrels="dorsal", barrel_len=6,
           torso={"w": 10, "front": 7, "rear": 6, "profile": CHESTY, "ct_half": 4, "lean": 4},
           head={"style": "wedge", "w": 3, "h": 3, "d": 5, "sink": 1, "y": 1},
-          arms={"type": "pod", "pod_len": 15, "pod_h": 5, "fore_w": 3, "upper": 4, "pad": [4, 3, 4]},
-          legs={"x": 6, "thigh": 4, "shin": 3, "foot": 6, "knee_y": 7},
+          arms={"type": "pod", "pod_len": 15, "pod_h": 5, "fore_w": 3, "upper": 4, "pad": [4, 3, 4], "reach": 2,
+                "gun_len": 8},
+          legs={"x": 6, "thigh": 4, "shin": 3, "foot": 6, "knee_y": 7, "claws": True, "kneecap": True},
           signature="hunched Behemoth on short legs: long cowled gun arms and two Gauss barrels over the shoulders"),
     biped("bowman", "bowman", 70, racks="shoulder",
           torso={"w": 9, "front": 5, "rear": 5},
@@ -152,10 +166,12 @@ SPECS = [
           arms={"type": "none", "pod_h": 8, "pod_w": 5, "pod_y": 2, "pod_fwd": 2},
           legs={"x": 5, "thigh": 3, "shin": 3, "foot": 6, "knee_y": 8},
           signature="armless Naga-based artillery 'Mech with two Arrow IV flank launchers and chest lasers"),
-    biped("viking", "viking_vkg3a", 90,
-          torso={"w": 10, "front": 6, "rear": 5, "profile": BOXY},
+    biped("viking", "viking_vkg3a", 90, barrels="turret", turret={"in": 4, "y": 4},
+          torso={"w": 9, "front": 7, "rear": 5, "round": True, "beak": 0.2,
+                 "profile": [(0, 0.6, 0.6, 0.7), (3, 0.9, 0.9, 0.9), (6, 1.0, 1.0, 1.0),
+                             (9, 0.95, 0.95, 0.95), (11, 0.7, 0.7, 0.75)]},
           head={"style": "wedge", "w": 3, "h": 3, "d": 6, "sink": 2},
-          arms={"type": "none", "pod_h": 7, "pod_w": 5, "pod_y": 1},
+          arms={"type": "none", "pod_h": 9, "pod_w": 7, "pod_y": 3, "pod_fwd": 1, "pod_len": 7},
           legs={"type": "digitigrade", "x": 5, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 10, "hock_y": 6},
           signature="armless missile assault: launcher pods on both flanks and a rack on the left shoulder"),
     biped("anvil", "anvil_anv8m", 60,
