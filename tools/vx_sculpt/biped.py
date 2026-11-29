@@ -224,7 +224,10 @@ def arm_parts(st, sheet, side):
         x1, x0 = ex + fw - 1, ex - fw + 1
         fore_shapes += [shell([x0, y0, -pl + 3], [x1, y1, 3], "armor", "frame"),
                         box([x0 + 1, y1 + 1, -pl + 5], [x1 - 1, y1 + 1, 1], "plate")]
-        fore_shapes2, muzzle = gun_face(guns, x0, x1, y0, y1, -pl + 3)
+        if a.get("cluster"):
+            fore_shapes2, muzzle = cluster_face(x0, x1, y0, y1, -pl + 3)
+        else:
+            fore_shapes2, muzzle = gun_face(guns, x0, x1, y0, y1, -pl + 3)
         fore_shapes += fore_shapes2
     elif kind == "claw":
         # Crab claw: a heavy wrist and two jaws reaching forward, the gun
@@ -289,9 +292,12 @@ def _flank_pod(st, sheet, side, sx, sy, guns):
     up = {"name": "la", "loc": "LA", "parent": "lt", "pivot": [sx, sy, 0], "joint": "shoulder",
           "shapes": [shell([x0, y0, z0], [x1, y1, t["rear"] - 1], "armor", "frame"),
                      box([x0 - 1, y0 + 1, z0 + 2], [x0 - 1, y1 - 1, t["rear"] - 2], "plate")]}
-    g, muzzle = gun_face(guns, x0 + 1, x1 - 1, y0 + 1, y1 - 1, z0)
+    if a.get("cluster"):
+        g, muzzle = cluster_face(x0, x1, y0, y1, z0)
+    else:
+        g, muzzle = gun_face(guns, x0 + 1, x1 - 1, y0 + 1, y1 - 1, z0)
     fore = {"name": "la_fore", "loc": "LA", "parent": "la", "pivot": [sx, sy, 0],
-            "shapes": [box([x0 + 1, y0 + 1, z0 - 1], [x1 - 1, y1 - 1, z0 + 1], "plate")] + g
+            "shapes": [box([x0 + 1, y0 - 1, z0 - 1], [x1 - 1, y1 - 1, z0 + 1], "plate")] + g
             + [box([x0, y0 - 1, z0 + 1], [x1, y0 - 1, z0 + 3], "recess")]}
     if side == "l":
         return [up, fore], muzzle
@@ -300,6 +306,23 @@ def _flank_pod(st, sheet, side, sx, sy, guns):
              {"name": "ra_fore", "loc": "RA", "parent": "ra", "pivot": [-sx, sy, 0],
               "shapes": mirror_shapes(fore["shapes"])}]
     return parts, ([-muzzle[0], muzzle[1], muzzle[2]] if muzzle else None)
+
+
+def cluster_face(x0, x1, y0, y1, zface, length=3):
+    """A face packed with 2x2 barrels (Clan multi-gun pods); returns shapes
+    and the first muzzle point."""
+    shapes, muzzle = [], None
+    cols, rows = max(1, (x1 - x0 + 2) // 3), max(1, (y1 - y0 + 2) // 3)
+    ox = x0 + (x1 - x0 + 1 - (cols * 3 - 1)) // 2
+    oy = y0 + (y1 - y0 + 1 - (rows * 3 - 1)) // 2
+    for r in range(rows):
+        for c in range(cols):
+            bx, by = ox + c * 3, oy + r * 3
+            shapes += [box([bx, by, zface - length], [bx + 1, by + 1, zface - 1], "gun"),
+                       erase([bx, by, zface - length], [bx, by, zface - length])]
+            if muzzle is None:
+                muzzle = [bx + 0.5, by + 0.5, zface - length]
+    return shapes, muzzle
 
 
 def gun_face(guns, x0, x1, y0, y1, zface, under=False):
@@ -420,18 +443,23 @@ def torso_mount_parts(st, sheet):
             elif st.get("barrels") == "dorsal":
                 # Long barrels riding on top of the shoulders, over any rack.
                 inner = t["ct_half"] + 1
+                if st.get("barrel_x") == "outer":  # over the shoulder joint
+                    inner = int(t["w"]) - s - 2
                 bx = inner if sign > 0 else -inner - s
                 raise_ = (rows * 2 + 1) if missiles and st.get("racks", "shoulder") == "shoulder" else 0
-                by = top + 2 + raise_
+                by = top + 2 + raise_ + st.get("barrel_raise", 0)
                 zf = -t["front"] + 4
                 shapes.append(box([bx, top, zf - 1], [bx + s - 1, by - 1, zf + 3], "frame"))
+                sl = st.get("sleeve", 0)
+                if sl:  # armoured housing round the rear of the barrel
+                    shapes.append(shell([bx - 1, by - 1, zf - sl], [bx + s, by + s, zf + 4], "plate", "frame"))
             else:
                 inner = t["ct_half"] + 1
                 bx = inner if sign > 0 else -inner - s
                 by = top - s - 2 - (6 if missiles and st.get("racks", "shoulder") != "shoulder" else 0)
                 zf = -t["front"] - int(t.get("lean", 0) * 0.7)
             if st.get("barrels") == "dorsal" and loc != "CT":
-                L += 4
+                L += 4 + st.get("barrel_len", 0)
             z0 = zf - L
             shapes += [box([bx - 1, by - 1, zf - 1], [bx + s, by + s, zf], "recess"),
                        box([bx, by, z0], [bx + s - 1, by + s - 1, zf], "gun")]

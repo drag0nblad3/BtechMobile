@@ -43,7 +43,7 @@ SPECS = [
           torso={"w": 9, "front": 6, "rear": 4, "profile": TAPER, "lean": 2, "ct_half": 4},
           head={"style": "wedge", "w": 3, "h": 3, "d": 6, "sink": 2},
           arms={"type": "pod", "pod_len": 11, "pod_h": 4, "fore_w": 3, "upper": 5},
-          legs={"type": "digitigrade", "x": 5, "thigh": 3, "shin": 3, "foot": 6, "knee_y": 10},
+          legs={"x": 5, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 9},
           rack_depth=8, drum=True,
           signature="forward-leaning Clan heavy with a missile box on its left shoulder and a PPC gun arm"),
 ]
