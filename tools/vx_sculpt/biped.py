@@ -292,7 +292,7 @@ def torso_mount_parts(st, sheet):
             rows = max(1, (n + cols - 1) // cols)
             bw, bh = cols * 2 + 1, rows * 2 + 1
             if style == "shoulder":
-                bx0 = -int(t["w"]) - 2
+                bx0 = min(-int(t["w"]) - 2, -bw - 1)  # never cross the centerline
                 by0, zf = top + 1, -t["front"] - int(t.get("lean", 0)) + 2
             else:  # chest / side-torso face
                 bx0 = -t["ct_half"] - bw - 1
