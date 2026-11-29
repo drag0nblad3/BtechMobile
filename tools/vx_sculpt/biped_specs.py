@@ -37,7 +37,8 @@ def biped(id_, unit, tons, **kw):
 
 
 SPECS = [
-    biped("blood_asp", "blood_asp_prime", 90, barrels="dorsal", barrel_x="outer", barrel_raise=1, sleeve=6, barrel_len=4,
+    biped("blood_asp", "blood_asp_prime", 90, barrels="dorsal", barrel_x="outer", barrel_raise=1, sleeve=11, barrel_len=3,
+          assemblies=["lt_barrel", "rt_barrel", "la_guns", "ra_guns"],
           torso={"w": 9, "front": 6, "rear": 5, "profile": CHESTY, "ct_half": 4, "lean": 2},
           head={"style": "skull", "w": 3, "h": 4, "d": 5, "sink": 4, "z": -2},
           arms={"type": "pod", "pod_len": 8, "pod_h": 5, "fore_w": 3, "upper": 7, "cluster": True, "w": 2, "pad": [4, 4, 4], "drop": 1},
@@ -82,12 +83,14 @@ SPECS = [
           arms={"type": "pod", "pod_len": 9, "pod_h": 3, "upper": 6, "fore_w": 2},
           legs={"x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 10},
           signature="forward-leaning Clan omni: forward-leaning, beaked cockpit, missile racks on the shoulders"),
-    biped("fire_falcon", "fire_falcon_prime", 25, hip_y=18,
-          torso={"w": 6, "front": 7, "rear": 4, "ct_half": 3, "lean": 3, "chamfer": 3.0,
-                 "profile": [(0, 0.55, 0.55, 0.7), (2, 0.9, 0.9, 0.95), (5, 1.0, 1.05, 1.0),
-                             (8, 0.95, 0.95, 0.9), (10, 0.65, 0.7, 0.7)]},
-          head={"style": "wedge", "w": 3, "h": 3, "d": 5, "sink": 7, "z": -1},
-          arms={"type": "none", "pod_h": 6, "pod_w": 5, "pod_y": 4, "pod_fwd": 3, "cluster": True}, racks="chest",
+    biped("fire_falcon", "fire_falcon_prime", 25, hip_y=17,
+          assemblies=["la", "ra", "la_fore", "ra_fore", "lt_rack"],
+          torso={"w": 8, "front": 9, "rear": 5, "ct_half": 3, "lean": 4, "round": True, "beak": 0.3,
+                 "profile": [(0, 0.5, 0.55, 0.6), (2, 0.85, 0.9, 0.9), (5, 1.0, 1.0, 1.0),
+                             (9, 0.95, 0.9, 0.95), (11, 0.6, 0.6, 0.7)]},
+          head={"style": "wedge", "w": 3, "h": 3, "d": 5, "sink": 8, "z": -2},
+          arms={"type": "none", "pod_h": 6, "pod_w": 6, "pod_y": 3, "pod_fwd": 4, "pod_len": 9,
+                "round": True, "cluster": True}, racks="chest", rack_depth=10,
           legs={"type": "digitigrade", "x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 12, "hock_y": 7},
           signature="egg-bodied Clan scout leaning forward on long bird legs: grinning cockpit low on the nose, "
                     "big multi-barrel pods high on each flank"),

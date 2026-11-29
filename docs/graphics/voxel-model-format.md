@@ -262,3 +262,23 @@ the sheet mounts them:
 All write loose recipes into a folder; copy them into `data/voxels/`,
 `repack`, copy the catalog over and delete the loose files, as above. Tests:
 `test_vx_record_sheet_bipeds.gd`, `test_vx_record_sheet_support.gd`.
+
+### Sub-assemblies and review
+
+Generated bipeds split every weapon cluster, missile rack, dorsal barrel and
+hand-drawn feature into its own named part (`la_guns`, `lt_rack`,
+`lt_barrel`, `rt_hunch_gun`, spec `extras`), bolted to its housing through a
+two-layer mantlet so it passes the solid-joint audit. Each recipe lists them
+under `assemblies`; a spec's own `assemblies` names what its references show
+and the generator fails if one is missing. Review a chassis part by part:
+
+```sh
+xvfb-run -a godot --rendering-method gl_compatibility --resolution 1600x1000 \
+  -s tools/capture_assemblies.gd -- /tmp/blood_asp.png blood_asp
+```
+
+The sheet shows the whole model from front, side, eye-level three-quarter and
+rear, then each sub-assembly alone. Compare against miniature photos first and
+official art second; silhouette scores are only a coarse proportion check.
+Torsos can be elliptical (`torso.round`, `beak`) and armless flank pods
+rounded (`arms.round`, `pod_len`).

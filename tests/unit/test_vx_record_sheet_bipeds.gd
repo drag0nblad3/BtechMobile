@@ -59,3 +59,18 @@ func test_detailed_bipeds_stay_within_budget() -> void:
 	for id: String in BIPEDS:
 		var m := VxModel.load_file("res://data/voxels/%s.json" % id)
 		check(m.cell_count() < 200000, "%s voxel budget: %d" % [id, m.cell_count()])
+
+
+func test_named_sub_assemblies_are_attached_parts() -> void:
+	# Weapon clusters, racks, barrels and hand-drawn extras are separate
+	# parts, so tools/capture_assemblies.gd can review each one on its own.
+	for id: String in BIPEDS:
+		var path := "res://data/voxels/%s_shape.json" % id
+		var raw: Dictionary = VxRecipeStore.read(path)
+		var names: Array = raw.get("assemblies", [])
+		check(not names.is_empty(), id + " lists its sub-assemblies")
+		var m := VxModel.load_file(path)
+		for n: String in names:
+			var part: Dictionary = m.part(n)
+			check(not part.is_empty() and not part["cells"].is_empty(), "%s/%s has cells" % [id, n])
+			check(not String(part.get("parent", "")).is_empty(), "%s/%s is attached" % [id, n])
