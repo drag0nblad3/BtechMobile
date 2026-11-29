@@ -240,3 +240,25 @@ run the script into a folder, copy its files into `data/voxels/`, run
 `pack_voxel_catalog.py repack`, copy the staged catalog over
 `data/voxels/_catalog/` and delete the loose files. Check the result with
 `tools/capture_voxel_ids.gd` and `tests/unit/test_vx_marauder_family.gd`.
+
+## Record-sheet sculpts (missing models and rebuilt classics)
+
+Designs that had no model get one generated from their own record sheet
+(`data/units`, `data/vehicles`, `data/battle_armor`), so weapons sit where
+the sheet mounts them:
+
+- `tools/vx_sculpt/biped.py` + `biped_specs.py`: 'Mechs. The spec shapes the
+  body (torso profile, head style, arm type `fist`/`pod`/`claw`, legs,
+  optional `hunch` housing over one shoulder); `vx_weapons.py` turns the
+  sheet's equipment into barrels and missile boxes. Variants become overlays.
+- `tools/vx_sculpt/classic_specs.py`: classics whose old model lost their
+  defining feature (Hunchback, UrbanMech, King Crab, Summoner), same generator.
+- `tools/vx_sculpt/aliases.py`: designs that look like an existing chassis
+  reuse its sculpt through a small `source` manifest.
+- `tools/vx_sculpt/vehicle.py` and `battle_armor.py`: combat vehicles
+  (`data/voxels/vehicles/<id>.json`) and squads (`battle_armor/<id>.json`),
+  regenerated only for records carrying their own `sculpt_revision`.
+
+All write loose recipes into a folder; copy them into `data/voxels/`,
+`repack`, copy the catalog over and delete the loose files, as above. Tests:
+`test_vx_record_sheet_bipeds.gd`, `test_vx_record_sheet_support.gd`.

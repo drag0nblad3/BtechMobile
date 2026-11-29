@@ -88,6 +88,11 @@ def torso_parts(st, sheet):
         # Collar plate behind the cockpit.
         box([-half + 1, y1 - 1, -1], [half - 2, y1 + 1, t["rear"] - 2], "plate"),
     ]}
+    stk = st.get("stacks")
+    if stk:
+        for sx_ in (-half + 1, half - 3):
+            ct["shapes"] += [box([sx_, y1 - 3, t["rear"] - 2], [sx_ + 1, y1 + stk["h"], t["rear"] - 1], "frame"),
+                             box([sx_, y1 + stk["h"] + 1, t["rear"] - 2], [sx_ + 1, y1 + stk["h"] + 1, t["rear"] - 1], "recess")]
     if t.get("vents", True):
         for i in range(3):
             ct["shapes"].append(box([-half + 2, y0 + 3 + 2 * i, t["rear"] - 1],
@@ -98,7 +103,30 @@ def torso_parts(st, sheet):
     ]}
     rt = {"name": "rt", "loc": "RT", "parent": "ct", "pivot": [0, y0, 0],
           "shapes": mirror_shapes(lt["shapes"])}
+    hb = hunch_box(st)
+    if hb:
+        lo, hi, side = hb
+        (rt if side == "RT" else lt)["shapes"] += [
+            shell(lo, hi, "armor", "frame"),
+            box([lo[0] + 1, hi[1] + 1, lo[2] + 3], [hi[0] - 1, hi[1] + 1, hi[2] - 2], "plate"),
+            box([lo[0], lo[1] + 2, hi[2]], [hi[0], hi[1] - 2, hi[2]], "recess")]
     return [ct, lt, rt]
+
+
+def hunch_box(st):
+    """The housing a hunch-backed chassis carries its big gun in: a tall box
+    over one shoulder, reaching back past the torso. Returns (lo, hi, loc)."""
+    hn = st.get("hunch")
+    if not hn:
+        return None
+    t = st["torso"]
+    top = st["hip_y"] + t["profile"][-1][0]
+    x0 = t["ct_half"] - 1
+    lo = [x0, top - hn.get("sink", 4), -t["front"] + hn.get("z", 1)]
+    hi = [x0 + hn["w"] - 1, top + hn["h"] - hn.get("sink", 4), t["rear"] + hn.get("back", 3)]
+    if hn.get("loc", "RT") == "LT":
+        lo, hi = [-hi[0] - 1, lo[1], lo[2]], [-lo[0] - 1, hi[1], hi[2]]
+    return lo, hi, hn.get("loc", "RT")
 
 
 # --- Head -----------------------------------------------------------------
@@ -111,7 +139,7 @@ def head_parts(st):
     y0 = top - h["h"] // 2 - h.get("sink", 1) + 1 + h.get("y", 0)
     y1 = y0 + h["h"]
     zf = -t["front"] - int(t.get("lean", 0)) - 1 + h.get("z", 0)
-    hw, d = h["w"], h["d"]
+    hw, d = h["w"] + h.get("grow", 1), h["d"] + h.get("grow", 1)
     style = h.get("style", "dome")
     f, r = -zf, zf + d  # rrect distances: front edge at z=-f, rear at z=+r
     if style == "wedge":
@@ -137,12 +165,27 @@ def head_parts(st):
     if style == "skull":
         shapes += surface_band(band_poly, gy - 1, "recess", int(zf))
     if h.get("antenna"):
-        shapes.append(box([hw - 1, y1 + 1, int(zf) + d - 2], [hw - 1, y1 + 3, int(zf) + d - 2], "frame"))
+        ax, az = hw - 2, int(zf) + d - 3
+        shapes.append(box([ax, y1, az], [ax, y1 + 3, az], "frame"))
+        if h["antenna"] == 2:
+            shapes.append(box([-ax - 1, y1, az], [-ax - 1, y1 + 3, az], "frame"))
     return [{"name": "hd", "loc": "HD", "parent": "ct", "pivot": [0, y0, int(zf) + d // 2],
              "shapes": shapes}]
 
 
 # --- Arms -----------------------------------------------------------------
+
+def _pauldron(sx, sy, pad):
+    """Rounded shoulder armour that slopes up toward the torso, not a cube."""
+    hw = pad[0] / 2.0 + 0.5
+    cx = sx - 1 - hw + 0.5
+    f, r = pad[2] + 0.5, pad[2] - 0.5
+    y0, y1 = sy - 1, sy + pad[1] - 1
+    secs = [(y0, rrect(hw, f, r, 1.2, cx)), (y1, rrect(hw - 1.0, f - 1.0, r - 1.0, 1.2, cx + 0.8))]
+    if pad[1] >= 3:
+        secs.insert(1, (y0 + 1, rrect(hw, f, r, 1.2, cx)))
+    return [loft("y", secs, "plate"), box([sx - 2, sy - 1, -1], [sx - 1, sy, 0], "frame")]
+
 
 def arm_parts(st, sheet, side):
     """Shoulder pad, upper arm, forearm with fist or guns, for one side."""
@@ -158,10 +201,12 @@ def arm_parts(st, sheet, side):
     ul = a.get("upper", 6)
     fl = a.get("fore", 7)
     pad = a.get("pad", [4, 3, 4])
+    if a.get("type_" + side, a.get("type")) == "none":
+        return _flank_pod(st, sheet, side, sx, sy, guns)
     up = {"name": "la", "loc": "LA", "parent": "lt", "pivot": [sx, sy, 0], "joint": "shoulder",
           "shapes": [
               box([sx - 1, sy - 1, -1], [sx, sy + 1, 1], "joint"),
-              shell([sx - pad[0] - 1, sy - 1, -pad[2]], [sx - 1, sy + pad[1] - 1, pad[2] - 1], "plate", "frame"),
+              *_pauldron(sx, sy, pad),
               shell([sx - 1 - uw * 2 + 1, sy - ul, -uw], [sx - 2, sy - 1, uw - 1], "armor", "frame"),
           ]}
     ex = sx - uw - 1
@@ -181,6 +226,24 @@ def arm_parts(st, sheet, side):
                         box([x0 + 1, y1 + 1, -pl + 5], [x1 - 1, y1 + 1, 1], "plate")]
         fore_shapes2, muzzle = gun_face(guns, x0, x1, y0, y1, -pl + 3)
         fore_shapes += fore_shapes2
+    elif kind == "claw":
+        # Crab claw: a heavy wrist and two jaws reaching forward, the gun
+        # sitting in the gap between them.
+        ch = a.get("claw_h", 7)
+        y1, y0 = ey - 1, ey - ch
+        x1, x0 = ex + fw - 1, ex - fw + 1
+        gl = max([g.get("length", 3) for g in guns] or [3])
+        cl = a.get("claw_len", gl + 3)
+        gy0, gy1 = y0 + 2, y1 - 2
+        fore_shapes += [shell([x0, y0, -4], [x1, y1, 3], "armor", "frame"),
+                        box([x0, gy1 + 1, -4 - cl], [x1, y1, -5], "armor"),
+                        box([x0, y0, -4 - cl], [x1, gy0 - 1, -5], "armor"),
+                        box([x0 + 1, y1 + 1, -cl], [x1 - 1, y1 + 1, -6], "plate"),
+                        box([x0, gy1, -4 - cl], [x1, gy1, -3 - cl], "trim"),
+                        box([x0, gy0, -4 - cl], [x1, gy0, -3 - cl], "trim")]
+        if guns:
+            g, muzzle = gun_face(guns, x0, x1, gy0 + 1 if gy1 - gy0 > 3 else gy0, gy1, -4)
+            fore_shapes += g
     else:
         y1, y0 = ey - 1, ey - fl
         x1, x0 = ex + fw - 1, ex - fw + 1
@@ -213,6 +276,30 @@ def arm_parts(st, sheet, side):
         if muzzle:
             muzzle = [-muzzle[0], muzzle[1], muzzle[2]]
     return parts, muzzle
+
+
+def _flank_pod(st, sheet, side, sx, sy, guns):
+    """Armless chassis: the arm location is a weapon pod on the torso flank."""
+    a, t = st["arms"], st["torso"]
+    ph, pw = a.get("pod_h", 4), a.get("pod_w", 3)
+    y1 = sy + a.get("pod_y", 1)
+    y0 = y1 - ph + 1
+    x1, x0 = sx + 1, sx - pw + 2
+    z0 = -t["front"] - a.get("pod_fwd", 1)
+    up = {"name": "la", "loc": "LA", "parent": "lt", "pivot": [sx, sy, 0], "joint": "shoulder",
+          "shapes": [shell([x0, y0, z0], [x1, y1, t["rear"] - 1], "armor", "frame"),
+                     box([x0 - 1, y0 + 1, z0 + 2], [x0 - 1, y1 - 1, t["rear"] - 2], "plate")]}
+    g, muzzle = gun_face(guns, x0 + 1, x1 - 1, y0 + 1, y1 - 1, z0)
+    fore = {"name": "la_fore", "loc": "LA", "parent": "la", "pivot": [sx, sy, 0],
+            "shapes": [box([x0 + 1, y0 + 1, z0 - 1], [x1 - 1, y1 - 1, z0 + 1], "plate")] + g
+            + [box([x0, y0 - 1, z0 + 1], [x1, y0 - 1, z0 + 3], "recess")]}
+    if side == "l":
+        return [up, fore], muzzle
+    parts = [{"name": "ra", "loc": "RA", "parent": "rt", "pivot": [-sx, sy, 0], "joint": "shoulder",
+              "shapes": mirror_shapes(up["shapes"])},
+             {"name": "ra_fore", "loc": "RA", "parent": "ra", "pivot": [-sx, sy, 0],
+              "shapes": mirror_shapes(fore["shapes"])}]
+    return parts, ([-muzzle[0], muzzle[1], muzzle[2]] if muzzle else None)
 
 
 def gun_face(guns, x0, x1, y0, y1, zface, under=False):
@@ -256,8 +343,9 @@ def gun_face(guns, x0, x1, y0, y1, zface, under=False):
         z0 = zface - L
         shapes.append(box([bx, by, z0], [bx + s - 1, by + s - 1, zface - 1], "gun"))
         if g.get("rings"):
-            for k in range(g["rings"]):
-                shapes.append(box([bx - 1, by - 1, z0 + 1 + 2 * k], [bx + s, by + s, z0 + 1 + 2 * k], "glow"))
+            for k in range(g["rings"]):  # coil collars near the base, not at the tip
+                rz = zface - 2 - 2 * k
+                shapes.append(box([bx - 1, by - 1, rz], [bx + s, by + s, rz], "glow"))
         if g.get("brake"):
             shapes.append(box([bx - 1, by, z0], [bx + s, by + s - 1, z0 + 1], "gun"))
         shapes.append(erase([bx, by, z0], [bx + s - 1, by + s - 1, z0]))
@@ -284,6 +372,15 @@ def torso_mount_parts(st, sheet):
         sign = -1 if loc == "LT" else 1
         shapes = []
         m = None
+        rows = 0
+        hb = hunch_box(st)
+        if hb and hb[2] == loc:
+            lo, hi, _ = hb
+            g, m = gun_face(guns, lo[0] + 1, hi[0] - 1, lo[1] + 1, hi[1] - 1, lo[2])
+            parts.append({"name": loc.lower() + "_weapon", "loc": loc, "parent": loc.lower(),
+                          "pivot": [0, top, 0], "shapes": g})
+            muzzles[loc] = m
+            continue
         if missiles and loc != "CT":
             # Ports stand for the launcher's tubes: up to 8, in a low wide box.
             n = min(8, sum(g["tubes"] for g in missiles))
@@ -301,6 +398,10 @@ def torso_mount_parts(st, sheet):
                 bx0 = -(bx0 + bw - 1) - 1
             depth = st.get("rack_depth", 6)
             shapes.append(shell([bx0, by0, zf - 1], [bx0 + bw - 1, by0 + bh - 1, zf + depth], "armor", "frame"))
+            if st.get("drum"):  # round launcher: knock the long edges off
+                for ex_ in (bx0, bx0 + bw - 1):
+                    for ey_ in (by0, by0 + bh - 1):
+                        shapes.append(erase([ex_, ey_, zf - 1], [ex_, ey_, zf + depth]))
             k = 0
             for r in range(rows):
                 for c in range(cols):
@@ -316,11 +417,21 @@ def torso_mount_parts(st, sheet):
             s, L = g["size"], g["length"]
             if loc == "CT":
                 bx, by, zf = -1, st["hip_y"] + 3, -t["front"]
+            elif st.get("barrels") == "dorsal":
+                # Long barrels riding on top of the shoulders, over any rack.
+                inner = t["ct_half"] + 1
+                bx = inner if sign > 0 else -inner - s
+                raise_ = (rows * 2 + 1) if missiles and st.get("racks", "shoulder") == "shoulder" else 0
+                by = top + 2 + raise_
+                zf = -t["front"] + 4
+                shapes.append(box([bx, top, zf - 1], [bx + s - 1, by - 1, zf + 3], "frame"))
             else:
                 inner = t["ct_half"] + 1
                 bx = inner if sign > 0 else -inner - s
                 by = top - s - 2 - (6 if missiles and st.get("racks", "shoulder") != "shoulder" else 0)
                 zf = -t["front"] - int(t.get("lean", 0) * 0.7)
+            if st.get("barrels") == "dorsal" and loc != "CT":
+                L += 4
             z0 = zf - L
             shapes += [box([bx - 1, by - 1, zf - 1], [bx + s, by + s, zf], "recess"),
                        box([bx, by, z0], [bx + s - 1, by + s - 1, zf], "gun")]
@@ -386,13 +497,15 @@ def leg_parts(st):
         parent, py = "ll_tarsus", 2
     foot = {"name": "ll_foot", "loc": "LL", "parent": parent, "pivot": [hx, py, 0], "joint": "ankle", "shapes": [
         box([hx - 1, py, -1], [hx + 1, py, 1], "joint"),
-        box([hx - s - 1, 0, -fl], [hx + s + 1, 1, s], "armor"),
-        box([hx - s, 2, -fl + 2], [hx + s, 2, s - 1], "plate"),
-        box([hx - s, 0, -fl - 1], [hx + s, 0, -fl - 1], "armor"),
+        # Rounded sole that tapers up into the ankle, split into two toes.
+        loft("y", [(0, rrect(s + 1, fl + 1, s, 1.5, hx)), (1, rrect(s + 1, fl + 1, s, 1.5, hx)),
+                   (2, rrect(s, fl - 1, s - 1, 1.5, hx))], "armor"),
+        box([hx - s + 1, 3, -2], [hx + s - 1, 3, s - 2], "plate"),
+        erase([hx, 0, -fl - 1], [hx, 1, -fl + 1]),
     ]}
     if digi:
-        foot["shapes"] += [box([hx - s - 2, 0, -fl - 2], [hx - s - 1, 1, -fl], "armor"),
-                           box([hx + s + 1, 0, -fl - 2], [hx + s + 2, 1, -fl], "armor"),
+        foot["shapes"] += [box([hx - s - 2, 0, -fl - 2], [hx - s, 1, -fl + 1], "armor"),
+                           box([hx + s - 1, 0, -fl - 2], [hx + s, 1, -fl + 1], "armor"),
                            box([hx - 1, 0, s + 1], [hx + 1, 0, s + 3], "frame")]
     parts.append(foot)
     right = []
@@ -427,7 +540,7 @@ def recipe(st, sheet, high):
         "name": sheet["name"] if high else sheet["name"] + " - silhouette",
         "unit": sheet["unit"],
         "voxel_size": st["voxel_size"],
-        "subdivide": 3 if high else 1,
+        "subdivide": st.get("subdivide", 3) if high else 1,
         "legs": st["legs"].get("type", "plantigrade"),
         "punch": bool(sheet["hands"]["LA"] or sheet["hands"]["RA"]),
         "exclusive_parts": True,

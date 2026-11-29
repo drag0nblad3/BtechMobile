@@ -7,6 +7,8 @@ const BIPEDS := [
 	"fire_falcon", "fafnir", "grand_crusader", "naginata", "o_bakemono", "viking",
 	"anvil", "bombardier", "no_dachi", "patriot", "war_dog", "anubis", "osiris",
 	"huron_warrior", "komodo", "men_shen",
+	# Classics rebuilt from tools/vx_sculpt/classic_specs.py.
+	"hunchback", "urbanmech", "king_crab", "summoner",
 ]
 
 
