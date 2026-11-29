@@ -47,6 +47,9 @@ static func measure(m: VxModel) -> Dictionary:
 	var torso := _box(m, ["ct", "lt", "rt"])
 	var shin := _box(m, ["ll_shin"])
 	var fore := _box(m, ["la_fore"])
+	var rfore := _box(m, ["ra_fore"])
+	if rfore.size.x > fore.size.x:  # arms can differ: measure the bigger gun
+		fore = rfore
 	var hip := 0.0
 	for pd: Dictionary in m.parts:
 		if pd["name"] == "ll":

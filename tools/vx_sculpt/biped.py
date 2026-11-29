@@ -586,11 +586,15 @@ def torso_mount_parts(st, sheet):
                 bx = inner if sign > 0 else -inner - s
                 by = st["hip_y"] + tt.get("y", 2)
                 zf = -t["front"] + tt.get("z", 2)
-                shapes.append(box([bx - 1, by - 1, zf - 2], [bx + s, by + s, zf + 1], "plate"))
-                for ex_ in (bx - 1, bx + s):
-                    for ey_ in (by - 1, by + s):
-                        shapes.append(erase([ex_, ey_, zf - 2], [ex_, ey_, zf - 2]))
-                zf -= 2
+                ln = tt.get("len", 2)  # longer = a round housing, not a ball
+                r = tt.get("r", 1)     # wall round the barrel
+                shapes.append(box([bx - r, by - r, zf - ln], [bx + s + r - 1, by + s + r - 1, zf + 1], "plate"))
+                for ex_ in (bx - r, bx + s + r - 1):
+                    for ey_ in (by - r, by + s + r - 1):
+                        shapes.append(erase([ex_, ey_, zf - ln], [ex_, ey_, zf - (ln if ln <= 2 else 0)]))
+                if r > 1:  # dark muzzle face recessed into the housing
+                    shapes.append(box([bx - r + 1, by - r + 1, zf - ln], [bx + s + r - 2, by + s + r - 2, zf - ln], "recess"))
+                zf -= ln
             else:
                 inner = t["ct_half"] + 1
                 bx = inner if sign > 0 else -inner - s
