@@ -76,6 +76,14 @@ def _crown(top, z0, z1, r=8):
 HURON_EXTRAS = [{"name": "ct_crown", "loc": "CT", "parent": "ct", "pivot": [0, 33, 1],
                  "shapes": _crown(33, 0, 3, 7)}]
 
+NAGINATA_EXTRAS = [
+    # Flat swept fin rising behind each shoulder (newer art), one plate thick.
+    {"name": "lt_fin", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-6, 26, 3],
+     "shapes": [box([-8, 24, 2], [-5, 27, 5], "armor")]
+             + [box([-7, 28, 1], [-7, 35, 7], "plate"),       # broad flat panel, no steps
+                erase([-7, 34, 1], [-7, 35, 3]), erase([-7, 35, 4], [-7, 35, 5])]},
+]
+
 MEN_SHEN_EXTRAS = [
     # The painted "shark mouth": dark slot with armour teeth under the nose.
     {"name": "ct_teeth", "loc": "CT", "parent": "ct", "pivot": [0, 22, -7],
@@ -193,11 +201,14 @@ SPECS = [
           arms={"type": "pod", "pod_len": 10, "pod_h": 4},
           signature="barrel-chested heavy with smokestack sensor pylons on its back and LRM 20 racks on the shoulders",
           variants=["grand_crusader_grnd02", "grand_crusader_grnd02b"]),
-    biped("naginata", "naginata_ngc3a", 95, hip_y=18,
-          torso={"w": 10, "front": 6, "rear": 5},
-          head={"style": "wedge", "w": 3, "h": 4, "d": 5},
-          arms={"type_l": "pod", "pod_len": 10, "pod_h": 4},
-          signature="tall assault with LRM boxes on both shoulders, an LRM forearm and an ER PPC gun arm"),
+    biped("naginata", "naginata_ngc3a", 95, hip_y=18, leg_scale=0.85, rack_cols=3, rack_depth=2,
+          extras=NAGINATA_EXTRAS, assemblies=["lt_fin"],
+          proportions={"legs": 0.45},  # newer PLOG art: blocky, short thick legs
+          torso={"w": 9, "front": 6, "rear": 5, "profile": BOXY, "ct_half": 3},
+          head={"style": "dome", "w": 3, "h": 3, "d": 4, "sink": 2},
+          arms={"type": "pod", "pod_len": 9, "pod_h": 6, "fore_w": 4, "upper": 6, "pad": [5, 4, 5], "drop": 1},
+          legs={"type": "plantigrade", "x": 6, "thigh": 4, "shin": 4, "foot": 8, "knee_y": 9, "kneecap": True},
+          signature="blocky assault: LRM boxes on both shoulders and the right forearm, ER PPC left arm, swept back fins"),
     biped("o_bakemono", "o_bakemono_obkm10", 80, hip_y=15,
           torso={"w": 9, "front": 6, "rear": 5, "lean": 1, "ct_half": 3,
                  "profile": [(0, 0.55, 0.7, 0.8), (4, 0.8, 0.9, 0.95), (7, 1.05, 1.0, 1.0),

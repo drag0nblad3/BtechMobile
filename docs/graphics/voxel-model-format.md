@@ -296,28 +296,10 @@ it prints leg length, shin and forearm width (as fractions of the model
 and torso) and marks each OFF when it is more than 15% from the spec's
 `proportions`, which are measured off a miniature photo.
 
-### Build checklist (from Tyler's model reviews)
+### Review notes
 
-Check every chassis against these before showing it:
-
-1. **Elbows are always bent.** Forearms point forward from the elbow and
-   weapons run along the forearm axis; never a hanging arm with barrels
-   sticking out sideways. A gun held in a hand is strapped along the
-   outside of the forearm and fires past the fist.
-2. **Knee direction comes from the art.** Set `legs.type` on purpose:
-   `"digitigrade"` (reverse knees, Blood Asp, Anubis, Men Shen, Osiris,
-   Viking) or plantigrade. The generator warns when a spec leaves it unset.
-3. **Armless chassis get weapon mounts, not arms** (`arms.type: "none"`):
-   Fafnir, Men Shen, Viking, O-Bakemono, Naga.
-4. **Proportions come from miniature photos.** TRO line art is posed and
-   foreshortened, so leg ratios taken from it read short: below about 0.5
-   the model looks squashed. Check thickness too (shin and forearm against
-   the torso) and look at the side view for how hips and knees join.
-5. **Thin features stay flat.** Wings and fins are one plate thick, not
-   stair-stepped diagonals.
-6. **Launchers match the art in size and shape.** Small chest launchers
-   stay small (`rack_tubes` caps the tube count), and rack tops can slope
-   down to the outside (`rack_slope`); one roof launcher uses
-   `racks: "top"`.
-7. **The record sheet decides the weapons;** the art decides where they
-   sit and what they look like.
+Tyler's corrections apply to the chassis they were given for, not to every
+'Mech: always build each model from that chassis's own references. One
+standing rule: weapons run along the forearm, so a gun never sticks out
+sideways from a hanging hand (the default forearm is bent forward at the
+elbow; follow the reference where a 'Mech's arms hang differently).

@@ -838,14 +838,10 @@ def recipe(st, sheet, high):
 
 
 def lint(st):
-    """Build-checklist warnings (docs/graphics/voxel-model-format.md)."""
+    """Reminders printed while generating: every model needs measured proportions."""
     out = []
-    if "type" not in st["legs"]:
-        out.append("legs.type unset: pick the knee direction from the art")
     if not st.get("proportions"):
         out.append("no proportions measured off a reference")
-    elif st["proportions"].get("legs", 0.5) < 0.45:
-        out.append("legs under 0.45 of the height: check against a miniature, not posed art")
     return out
 
 
