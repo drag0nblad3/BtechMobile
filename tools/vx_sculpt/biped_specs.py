@@ -28,18 +28,6 @@ BLOOD_ASP_EXTRAS = [
 ]
 
 
-FIRE_FALCON_EXTRAS = [
-    # The "grin": a dark grill with armour teeth under the cockpit.
-    {"name": "ct_grill", "loc": "CT", "parent": "ct", "pivot": [0, 21, -9],
-     "shapes": [box([-3, 20, -9], [2, 22, -8], "frame")]
-             + [box([x, 20, -10], [x, 22, -10], "plate") for x in (-3, -1, 0, 2)]},
-    # Round armour cap on the outside of each thigh.
-    {"name": "ll_thigh_cap", "loc": "LL", "parent": "ll", "mirror": True, "pivot": [-8, 18, 0],
-     "shapes": [box([-9, 16, -2], [-8, 20, 1], "armor"), box([-10, 17, -1], [-10, 19, 0], "plate"),
-                erase([-9, 16, -2], [-9, 16, 1]), erase([-9, 20, -2], [-9, 20, 1])]},
-]
-
-
 REGENT_EXTRAS = [
     # Crotch armour hanging in front of the narrow waist.
     {"name": "ct_skirt", "loc": "CT", "parent": "ct", "pivot": [0, 21, -2],
@@ -151,12 +139,7 @@ SPECS = [
           ct_rack={"y": 4, "z": -2}, extras=BLOOD_ASP_EXTRAS,
           signature="hunched Clan assault: Gauss rifles in sleeves over each shoulder, low snouted cockpit, "
                     "long arms ending in twin-barrel clusters"),
-    biped("hellstar", "hellstar", 95, leg_scale=1.35, proportions={"legs": 0.55},  # TRO art
-          torso={"w": 10, "front": 6, "rear": 5, "profile": BOXY, "lean": 2},
-          head={"style": "box", "w": 3, "h": 3, "d": 5, "sink": 1, "z": -2},
-          arms={"type": "pod", "pod_len": 12, "pod_h": 4, "fore_w": 3, "reach": 3, "gun_len": 5},
-          legs={"x": 5, "thigh": 3, "shin": 3, "foot": 6, "kneecap": True},
-          signature="broad PPC carrier: ER PPC gun-pod arms and two chest PPC barrels"),
+    # hellstar is sculpted by hand: tools/vx_sculpt/chassis/hellstar.py
     biped("naga", "naga", 80, hip_y=15, racks="chest",
           torso={"w": 9, "front": 6, "rear": 5, "lean": 1, "ct_half": 3,
                  "profile": [(0, 0.55, 0.7, 0.8), (4, 0.8, 0.9, 0.95), (7, 1.05, 1.0, 1.0),
@@ -197,18 +180,7 @@ SPECS = [
           arms={"type": "claw", "upper": 6, "fore_w": 3, "claw_h": 8, "claw_len": 9, "reach": 2},  # Tyler: big claws
           legs={"x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 10},
           signature="forward-leaning Clan omni: forward-leaning, beaked cockpit, missile racks on the shoulders"),
-    biped("fire_falcon", "fire_falcon_prime", 25, hip_y=17, proportions={"legs": 0.57, "shin": 0.18},
-          assemblies=["la", "ra", "la_fore", "ra_fore", "lt_rack"],
-          torso={"w": 8, "front": 9, "rear": 5, "ct_half": 3, "lean": 4, "round": True, "beak": 0.3,
-                 "profile": [(0, 0.5, 0.55, 0.6), (2, 0.85, 0.9, 0.9), (5, 1.0, 1.0, 1.0),
-                             (9, 0.95, 0.9, 0.95), (11, 0.6, 0.6, 0.7)]},
-          head={"style": "wedge", "w": 3, "h": 3, "d": 5, "sink": 8, "z": -2},
-          arms={"type": "none", "pod_h": 6, "pod_w": 6, "pod_y": 3, "pod_fwd": 4, "pod_len": 9,
-                "round": True, "cluster": True, "cluster_l": False, "cluster_mat": "armor"}, racks="flank", extras=FIRE_FALCON_EXTRAS,
-          legs={"type": "digitigrade", "x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 12, "hock_y": 7,
-                "claws": True, "kneecap": True},
-          signature="egg-bodied Clan scout leaning forward on long bird legs: grinning cockpit low on the nose, "
-                    "big multi-barrel pods high on each flank"),
+    # fire_falcon is sculpted by hand: tools/vx_sculpt/chassis/fire_falcon.py
     biped("fafnir", "fafnir_fnr5", 100, hip_y=14, barrels="turret", turret={"in": 4, "y": 7, "len": 7, "r": 2},
           torso={"w": 11, "front": 7, "rear": 6, "profile": BOXY, "ct_half": 4},
           head={"style": "box", "w": 3, "h": 3, "d": 4, "sink": 2},
@@ -216,22 +188,9 @@ SPECS = [
           arms={"type": "none", "pod_h": 5, "pod_w": 4, "pod_y": 1, "pod_fwd": 1, "pod_len": 8, "round": True},
           legs={"x": 6, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 8},
           signature="squat armless assault: two heavy Gauss rifles in the chest and laser mounts on the flanks"),
-    biped("grand_crusader", "grand_crusader_grnd01", 80, stacks={"h": 7}, leg_scale=1.0,
-          proportions={"legs": 0.4},  # TRO art: barrel body on short legs
-          torso={"w": 10, "front": 7, "rear": 5, "profile": CHESTY, "ct_half": 4, "round": True},
-          head={"style": "dome", "w": 3, "h": 3, "d": 5, "antenna": True},
-          arms={"type": "pod", "pod_len": 10, "pod_h": 4},
-          signature="barrel-chested heavy with smokestack sensor pylons on its back and LRM 20 racks on the shoulders",
-          variants=["grand_crusader_grnd02", "grand_crusader_grnd02b"]),
+    # grand_crusader is sculpted by hand: tools/vx_sculpt/chassis/grand_crusader.py
     # naginata is sculpted by hand: tools/vx_sculpt/chassis/naginata.py
-    biped("o_bakemono", "o_bakemono_obkm10", 80, hip_y=15,
-          torso={"w": 9, "front": 6, "rear": 5, "lean": 1, "ct_half": 3,
-                 "profile": [(0, 0.55, 0.7, 0.8), (4, 0.8, 0.9, 0.95), (7, 1.05, 1.0, 1.0),
-                             (10, 1.25, 0.95, 0.9), (12, 1.1, 0.8, 0.75)]},
-          head={"style": "box", "w": 3, "h": 3, "d": 4, "sink": 2},
-          arms={"type": "none", "pod_h": 8, "pod_w": 5, "pod_y": 2, "pod_fwd": 2},
-          legs={"x": 5, "thigh": 3, "shin": 3, "foot": 6, "knee_y": 8},
-          signature="armless Naga-based artillery 'Mech with two Arrow IV flank launchers and chest lasers"),
+    # o_bakemono is sculpted by hand: tools/vx_sculpt/chassis/o_bakemono.py
     biped("viking", "viking_vkg3a", 90, proportions={"legs": 0.57, "shin": 0.27}, barrels="turret", turret={"in": 4, "y": 4},
           torso={"w": 9, "front": 7, "rear": 5, "round": True, "beak": 0.2,
                  "profile": [(0, 0.6, 0.6, 0.7), (3, 0.9, 0.9, 0.9), (6, 1.0, 1.0, 1.0),
@@ -248,11 +207,7 @@ SPECS = [
           arms={"type": "auto", "hang": True, "upper": 8, "fore": 9, "w": 2, "fore_w": 2, "drop": 3},
           legs={"x": 4, "thigh": 2, "shin": 3, "foot": 5, "knee_y": 10},
           signature="egg-bodied heavy with two horn vents on top and long hanging arms: laser hand and Arrow IV arm"),
-    biped("bombardier", "bombardier_bmb05a", 65, leg_scale=1.35, proportions={"legs": 0.6},  # TRO art
-          torso={"w": 9, "front": 5, "rear": 5, "profile": BOXY},
-          head={"style": "box", "w": 3, "h": 3, "d": 4},
-          arms={"type": "pod", "pod_len": 10, "pod_h": 6, "fore_w": 4},
-          signature="boxy support 'Mech carrying an Arrow IV arm and a rocket-launcher arm"),
+    # bombardier is sculpted by hand: tools/vx_sculpt/chassis/bombardier.py
     biped("no_dachi", "no_dachi_nda1k", 70, hip_y=18, leg_scale=0.85, racks="pad", rack_tubes=6, rack_depth=3,
           proportions={"legs": 0.48},  # Tyler: proportioned like a human
           torso={"w": 7, "front": 5, "rear": 4, "profile": TAPER, "ct_half": 3},
@@ -261,11 +216,7 @@ SPECS = [
                 "sword": "up"},  # Tyler: sword held in the hand, not pointing forward
           legs={"x": 4, "thigh": 2, "shin": 2, "foot": 5, "knee_y": 10},
           signature="human-proportioned duelist: sword held upright in the right hand, ER PPC arm, MRM racks on the shoulders"),
-    biped("patriot", "patriot_pkm2c", 65,
-          torso={"w": 9, "front": 5, "rear": 4},
-          head={"style": "dome", "w": 3, "h": 4, "d": 4},
-          arms={"type": "pod", "pod_len": 10, "pod_h": 5},
-          signature="heavy with an Arrow IV launcher arm and a heavy PPC gun arm"),
+    # patriot is sculpted by hand: tools/vx_sculpt/chassis/patriot.py
     # war_dog is sculpted by hand: tools/vx_sculpt/chassis/war_dog.py
     biped("anubis", "anubis_abs3l", 30, hip_y=17, rack_cols=2, rack_slope=3, leg_scale=1.4,
           proportions={"legs": 0.6},  # measured off the TRO line art
@@ -276,13 +227,7 @@ SPECS = [
                 "gun_len": 2},  # Tyler: longer gun pods
           legs={"type": "digitigrade", "x": 4, "thigh": 2, "shin": 2, "foot": 6, "knee_y": 10, "hock_y": 6},
           signature="slim stealthy light 'Mech with two LRM 5 shoulder boxes and a pointed head"),
-    biped("osiris", "osiris_osr3d", 30, hip_y=17, racks="chest",
-          torso={"w": 6, "front": 5, "rear": 3, "profile": TAPER, "ct_half": 3, "lean": 2},
-          head={"style": "dome", "w": 2, "h": 3, "d": 4},
-          arms={"type": "pod", "pod_len": 7, "pod_h": 3, "upper": 5, "fore_w": 2, "pad": [3, 2, 3]},
-          legs={"type": "digitigrade", "x": 4, "thigh": 2, "shin": 2, "foot": 5, "knee_y": 10, "hock_y": 6},
-          signature="fast jumping light 'Mech on bird legs with an SRM arm, a laser arm and chest lasers",
-          variants=["osiris_osr4d", "osiris_osr5d"]),
+    # osiris is sculpted by hand: tools/vx_sculpt/chassis/osiris.py
     biped("huron_warrior", "huron_warrior_hurwor4l", 50, extras=HURON_EXTRAS, leg_scale=1.3,
           proportions={"legs": 0.55},  # Tyler: taller and thinner than the hunched TRO pose
           torso={"w": 6, "front": 5, "rear": 4, "lean": 1, "round": True, "ct_half": 3},
@@ -290,12 +235,7 @@ SPECS = [
           arms={"type_l": "pod", "pod_len": 9, "pod_h": 4, "upper": 6, "fore": 6, "w": 2, "fore_w": 2},
           legs={"x": 4, "thigh": 2, "shin": 2, "foot": 6, "knee_y": 10, "kneecap": True},
           signature="tall medium with a radial cooling crown, a Gauss rifle along the right forearm and an ER large laser arm"),
-    biped("komodo", "komodo_kim2", 45,
-          torso={"w": 8, "front": 6, "rear": 4, "profile": TAPER, "lean": 3},
-          head={"style": "wedge", "w": 2, "h": 3, "d": 6, "z": -2, "sink": 2},
-          arms={"fore": 8, "fore_w": 3},
-          signature="hunched, reptilian laser boat with five-laser forearms and a long low head",
-          variants=["komodo_kim2a", "komodo_kim2c", "komodo_kim3c"]),
+    # komodo is sculpted by hand: tools/vx_sculpt/chassis/komodo.py
     biped("men_shen", "men_shen_ms1o", 55, hip_y=17, leg_scale=1.25, racks="top", rack_cols=4,
           rack_depth=4, rack_z=4, extras=MEN_SHEN_EXTRAS,
           proportions={"legs": 0.58, "depth": 1.1},  # TRO art: pod body on long bird legs
@@ -308,4 +248,4 @@ SPECS = [
           signature="armless pod body on long bird legs: twin-barrel gun pods on the flanks, LRM box on the roof"),
 ]
 
-SPECS[4]["variants"] = ["stone_rhino_%d" % i for i in range(2, 8)]
+next(st for st in SPECS if st["id"] == "stone_rhino")["variants"] = ["stone_rhino_%d" % i for i in range(2, 8)]

@@ -15,14 +15,7 @@ from biped_specs import biped, BOXY, CHESTY, TAPER  # noqa: E402
 CAN = [(0, 0.92, 0.92, 0.92), (2, 1.0, 1.0, 1.0), (10, 1.0, 1.0, 1.0), (12, 0.88, 0.88, 0.88)]
 
 SPECS = [
-    biped("hunchback", "hunchback_hbk4g", 50, hip_y=15, subdivide=2,
-          torso={"w": 8, "front": 5, "rear": 4, "profile": CHESTY, "ct_half": 4},
-          head={"style": "dome", "w": 3, "h": 3, "d": 5, "sink": 2},
-          hunch={"loc": "RT", "w": 6, "h": 9, "sink": 3, "back": 4},
-          arms={"upper": 5, "fore": 6},
-          legs={"x": 5, "thigh": 3, "shin": 3, "foot": 5, "knee_y": 8},
-          variants=["hunchback_hbk5m", "hunchback_hbk5sg"],
-          signature="stocky medium with the huge AC/20 hunch over its right shoulder"),
+    # hunchback is sculpted by hand: tools/vx_sculpt/chassis/hunchback.py
     biped("urbanmech", "urbanmech_umr60", 30, hip_y=11, leg_scale=1.0,
           torso={"w": 7, "front": 6, "rear": 6, "profile": CAN, "ct_half": 3, "chamfer": 4.5, "vents": False},
           head={"style": "dome", "w": 5, "h": 2, "d": 9, "sink": 1, "antenna": 2, "grow": 0},

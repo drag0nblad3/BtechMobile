@@ -9,6 +9,7 @@ Each chassis lives in tools/vx_sculpt/chassis/<id>.py and defines
              sheet (tools/capture_assemblies.gd) prints them for checking
   LEGS       "plantigrade" or "digitigrade"
   REFERENCES paths of the images the sculpt was drawn from
+  VARIANTS   optional unit ids drawn as overlays from their own sheets
   parts(sheet) -> (parts, muzzles)
 There is no default body: the module draws torso, head, arms, legs and
 weapons itself. This file only supplies helpers and writes the recipe in the
@@ -30,7 +31,7 @@ from vx_shapes import box, erase, loft  # noqa: E402,F401
 from vx_weapons import load_sheet  # noqa: E402
 
 REVISION = "chassis-sculpt-20261130"
-CHASSIS = ["war_dog", "naginata"]
+CHASSIS = ["war_dog", "naginata", "hellstar", "fire_falcon", "grand_crusader", "o_bakemono", "bombardier", "patriot", "osiris", "komodo", "hunchback"]
 
 
 def part(name, loc, shapes, parent=None, pivot=(0, 0, 0), joint=None):
@@ -83,6 +84,50 @@ def ball(cx, cy, cz, r, mat="armor", squash=1.0):
     return loft("y", secs, mat)
 
 
+def yloft(mat, secs):
+    """secs: (y, cx, hw, front, rear, chamfer) -> y-loft of chamfered outlines."""
+    return loft("y", [(y, rrect(hw, f, r, c, cx)) for y, cx, hw, f, r, c in secs], mat)
+
+
+def zloft(mat, secs):
+    """secs: (z, cx, cy, hw, hh, chamfer) -> z-loft of chamfered outlines in (x, y)."""
+    return loft("z", [(z, [(u, v + cy) for u, v in rrect(hw, hh, hh, c, cx)])
+                      for z, cx, cy, hw, hh, c in secs], mat)
+
+
+def tube(cx, cy, z_back, z_front, r, mat="gun", bore=1):
+    """Round barrel along -z with an open bore at the muzzle; (shapes, muzzle).
+    The bore is the cell column at the centre, `bore` cells deep."""
+    shapes = [loft("z", [(z_front, ring(cx, cy, r)), (z_back, ring(cx, cy, r))], mat)]
+    bx, by = int(math.floor(cx)), int(math.floor(cy))
+    shapes.append(erase([bx, by, z_front], [bx, by, z_front + bore - 1]))
+    return shapes, [bx + 0.5, by + 0.5, float(z_front)]
+
+
+def tube_box(x0, y0, z_face, cols, rows, depth, mat="armor"):
+    """Launcher box with cols x rows open tubes on its front face, one-cell
+    walls between; (shapes, muzzle at the middle tube)."""
+    w, h = 2 * cols + 1, 2 * rows + 1
+    shapes = [box([x0, y0, z_face], [x0 + w - 1, y0 + h - 1, z_face + depth - 1], mat)]
+    for c in range(cols):
+        for r in range(rows):
+            x, y = x0 + 1 + 2 * c, y0 + 1 + 2 * r
+            shapes.append(erase([x, y, z_face], [x, y, z_face]))
+    return shapes, [x0 + 1.5 + 2 * (cols // 2), y0 + 1.5 + 2 * (rows // 2), float(z_face)]
+
+
+def xdrum(x0, x1, cy, cz, r, mat="armor"):
+    """Cylinder lying along x (hip drums, axles) from x0 to x1 (continuous)."""
+    lo, hi = int(math.floor(cy - r)), int(math.ceil(cy + r))
+    secs = []
+    for y in range(lo, hi + 1):
+        t = min(1.0, abs(y + 0.5 - cy) / r)
+        h = r * math.sqrt(max(0.0, 1 - t * t))
+        if h >= 0.8:
+            secs.append((y, [(x0, cz - h), (x1, cz - h), (x1, cz + h), (x0, cz + h)]))
+    return loft("y", secs, mat)
+
+
 def barrel(x0, y0, z_back, z_front, size, mat="gun"):
     """Straight barrel along -z with its bore drilled open at the muzzle;
     returns (shapes, muzzle point)."""
@@ -93,8 +138,40 @@ def barrel(x0, y0, z_back, z_front, size, mat="gun"):
     return shapes, [x0 + size / 2.0, y0 + size / 2.0, float(z_front)]
 
 
+def _strict(shape):
+    """Lofts with strictly ascending stations: a repeated station starts a
+    new loft, and a one-layer slab closes onto a point one layer up."""
+    if "loft" not in shape:
+        return [shape]
+    secs = sorted(shape["loft"]["sections"], key=lambda s: s["at"])
+    runs, cur = [], [secs[0]]
+    for sec in secs[1:]:
+        if sec["at"] == cur[-1]["at"]:
+            runs.append(cur)
+            cur = [sec]
+        else:
+            cur.append(sec)
+    runs.append(cur)
+    out = []
+    for run in runs:
+        if len(run) == 1:
+            poly = run[0]["polygon"]
+            cu = round(sum(q[0] for q in poly) / len(poly)) * 1.0
+            cv = round(sum(q[1] for q in poly) / len(poly)) * 1.0
+            run = run + [{"at": run[0]["at"] + 1, "polygon": [[cu, cv]] * len(poly)}]
+        out.append({**shape, "loft": {**shape["loft"], "sections": run}})
+    return out
+
+
+def strict_parts(parts):
+    for p in parts:
+        p["shapes"] = [q for s in p["shapes"] for q in _strict(s)]
+    return parts
+
+
 def recipe(mod, sheet, high):
     parts, muzzles = mod.parts(sheet)
+    parts = strict_parts(parts)
     sid = mod.__name__.split(".")[-1]
     names = [p["name"] for p in parts]
     assemblies = [n for n in getattr(mod, "ASSEMBLIES", []) if n in names]
@@ -120,6 +197,25 @@ def recipe(mod, sheet, high):
     }
 
 
+ERASE_ALL = erase([-80, -10, -80], [80, 90, 80])
+
+
+def variant(mod, base_sheet, sheet):
+    """Overlay that redraws the parts a variant's own sheet changes. The
+    module's parts(sheet) draws each weapon from the sheet it is given."""
+    base = {p["name"]: p for p in recipe(mod, base_sheet, True)["parts"]}
+    var = recipe(mod, sheet, True)
+    overlays = [{"part": p["name"], "shapes": [ERASE_ALL] + p["shapes"]}
+                for p in var["parts"] if p["name"] in base and p["shapes"] != base[p["name"]]["shapes"]]
+    names = {p["name"] for p in var["parts"]}
+    if names != set(base):
+        raise ValueError("%s: variant %s changes the part list" % (mod.__name__, sheet["unit"]))
+    sid = mod.__name__.split(".")[-1]
+    return {"source": "res://data/voxels/%s.json" % sid, "unit": sheet["unit"], "id": sheet["unit"],
+            "name": sheet["name"], "sculpt_revision": REVISION, "muzzles": var["muzzles"],
+            "weapons": sheet["weapons"], "punch": var["punch"], "part_overlays": overlays}
+
+
 def write(out_dir, only=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -132,6 +228,10 @@ def write(out_dir, only=None):
             r = recipe(mod, sheet, high)
             path = out_dir / ((sid if high else sid + "_shape") + ".json")
             path.write_text(json.dumps(r, indent=1) + "\n")
+            written.append(path)
+        for unit in getattr(mod, "VARIANTS", []):
+            path = out_dir / (unit + ".json")
+            path.write_text(json.dumps(variant(mod, sheet, load_sheet(unit)), indent=1) + "\n")
             written.append(path)
     return written
 
