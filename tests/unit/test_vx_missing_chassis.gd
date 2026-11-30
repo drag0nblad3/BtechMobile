@@ -17,6 +17,8 @@ func test_missing_chassis_have_official_records_and_fifty_geometric_passes() -> 
 		if not design.chassis.is_empty():
 			known[design.chassis] = true
 	for id: String in IDS:
+		if _raw(id, false).has("sculpt_revision"):
+			continue  # hand sculpts (tools/vx_sculpt/chassis) have their own tests
 		var lo := _raw(id, false)
 		var hi := _raw(id, true)
 		check(not lo.is_empty() and not hi.is_empty(), id + " both LOD recipes exist")
@@ -52,6 +54,8 @@ func test_missing_chassis_have_official_records_and_fifty_geometric_passes() -> 
 
 func test_missing_chassis_have_real_signature_weapon_apertures() -> void:
 	for id: String in IDS:
+		if _raw(id, false).has("sculpt_revision"):
+			continue
 		var d := _raw(id, true)
 		check(not d.get("weapons", []).is_empty(), id + " signature weapons")
 		var muzzle_count := 0

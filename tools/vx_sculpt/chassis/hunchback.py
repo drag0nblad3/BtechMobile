@@ -11,7 +11,7 @@ from sculpt import box, disc, erase, loft, mirrored, part, ring, tube, yloft, zl
 
 UNIT = "hunchback_hbk4g"
 VOXEL_SIZE = 0.056
-SUBDIVIDE = 3
+SUBDIVIDE = 2  # tests/unit/test_vx_model.gd uses this model as the format demo (20k-70k cells)
 LEGS = "plantigrade"
 REFERENCES = ["/mnt/project-files/voxel/references/hunchback/Inner_Sphere_Urban_Lance_-_Hunchback.jpg",
               "/mnt/project-files/voxel/references/hunchback/HBK-Hunchback.png"]
@@ -27,7 +27,7 @@ FEATURES = [
 ]
 PROPORTIONS = {"legs": 0.48}
 VARIANTS = ["hunchback_hbk5m", "hunchback_hbk5sg"]
-ASSEMBLIES = ["hd", "rt_hunch", "la_pad", "la_guns", "ra_guns"]
+ASSEMBLIES = ["hd", "la_pad", "la_guns", "ra_guns"]
 
 LX = -4
 
@@ -58,8 +58,7 @@ def sides(sheet):
         g, m = tube(6, 37, -5, -13, 1.2)
         hunch += g + [loft("z", [(-9, ring(6, 37, 1.8)), (-8, ring(6, 37, 1.8))], "frame")]
     return [part("lt", "LT", lt, parent="ct", pivot=(-5, 27, 0)),
-            part("rt", "RT", rt, parent="ct", pivot=(5, 27, 0)),
-            part("rt_hunch", "RT", hunch, parent="rt", pivot=(6, 33, 0))], m
+            part("rt", "RT", rt + hunch, parent="ct", pivot=(5, 27, 0))], m      # the hunch is RT armour
 
 
 def leg():
@@ -77,8 +76,8 @@ def arm(hand, side_x, pad):
     """Left-handed arm at -x (mirrored for the right)."""
     s = [yloft("armor", [(25, side_x, 2.2, 2.4, 2.4, 0.7), (31, side_x, 2.4, 2.6, 2.6, 0.8)]),
          box([-9, 28, -1], [-6, 30, 1], "joint")]
-    pads = [yloft("plate", [(30, side_x - 0.3, 2.5, 2.7, 2.7, 0.9), (33, side_x - 0.3, 2.2, 2.4, 2.4, 0.8)])]
-    for y in (31, 32):
+    pads = [yloft("plate", [(32, side_x - 0.3, 2.5, 2.7, 2.7, 0.9), (34, side_x - 0.3, 2.2, 2.4, 2.4, 0.8)])]
+    for y in (32, 33):
         pads.append(box([int(side_x) - 3, y, -2], [int(side_x) - 3, y, 2], "recess"))  # ribs
     fore = [yloft("armor", [(21, side_x, 2.3, 6, 2.6, 0.7), (25, side_x, 2.3, 6, 2.6, 0.7)])]
     if hand:

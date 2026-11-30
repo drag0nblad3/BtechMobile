@@ -4,6 +4,7 @@ extends TestCase
 
 func test_new_shape_sculpts_have_matching_unit_and_detail_manifest() -> void:
 	var checked := 0
+	var rebuilt := 0
 	for filename: String in VxRecipeStore.files("res://data/voxels"):
 		if not filename.ends_with("_shape.json"):
 			continue
@@ -17,6 +18,8 @@ func test_new_shape_sculpts_have_matching_unit_and_detail_manifest() -> void:
 			continue
 		# Script-generated sculpts (tools/vx_sculpt) have their own tests.
 		if raw.has("sculpt_revision"):
+			if str(raw["sculpt_revision"]).begins_with("chassis-sculpt"):
+				rebuilt += 1
 			continue
 		var rec := designs().get_def(str(raw.get("unit", "")))
 		check(rec != null, name + " missing linked record sheet")
@@ -38,7 +41,8 @@ func test_new_shape_sculpts_have_matching_unit_and_detail_manifest() -> void:
 				"res://data/voxels/" + filename, name + " incorrect source")
 		check(int(detail.get("subdivide", 0)) >= 2, name + " insufficient detail")
 		checked += 1
-	check_eq(checked, 88, "expected all 88 imported chassis sources and display manifests")
+	# Chassis rebuilt by hand (tools/vx_sculpt/chassis) leave the imported cohort.
+	check(checked <= 88 and checked + rebuilt >= 88, "expected all 88 imported chassis sources and display manifests")
 	check(VxRecipeStore.exists("res://data/voxels/wolf_trap_tora.json"),
 			"Wolf Trap source requires sprite-compatible manifest")
 
