@@ -95,16 +95,13 @@ def _ball(cx, y0, cz, r):
 
 
 WAR_DOG_EXTRAS = [
-    # Big sphere housing sitting on the left shoulder joint.
-    {"name": "la_dome", "loc": "LA", "parent": "la", "pivot": [-10, 28, 0],
-     "shapes": [_ball(-10.5, 27, 0, 4)]},
-    # Short fin standing on the right shoulder.
-    {"name": "rt_fin", "loc": "RT", "parent": "rt", "pivot": [5, 31, 1],
-     "shapes": [box([4, 29, 0], [6, 31, 3], "armor"), box([5, 32, 1], [5, 35, 2], "plate"),
-                box([5, 32, 3], [5, 33, 3], "plate")]},
-    # Chin plate under the sunken cockpit.
-    {"name": "ct_collar", "loc": "CT", "parent": "ct", "pivot": [0, 25, -7],
-     "shapes": [box([-4, 24, -8], [3, 25, -6], "plate")]},
+    # Big sphere housing on the outside of the left shoulder.
+    {"name": "la_dome", "loc": "LA", "parent": "la", "pivot": [-9, 28, 0],
+     "shapes": [_ball(-12.5, 27, 0, 4)]},
+    # Fins standing on top of both leg housings.
+    {"name": "lt_fin", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-8, 32, 0],
+     "shapes": [box([-9, 31, -1], [-7, 32, 2], "armor"), box([-8, 33, 0], [-8, 36, 1], "plate"),
+                box([-8, 33, 2], [-8, 34, 2], "plate")]},
 ]
 
 ANVIL_EXTRAS = [
@@ -112,6 +109,18 @@ ANVIL_EXTRAS = [
     {"name": "lt_horn", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-4, 34, 0],
      "shapes": [box([-5, 32, -1], [-3, 34, 1], "armor"), box([-5, 35, -1], [-4, 36, 0], "plate"),
                 box([-6, 37, -1], [-5, 38, 0], "plate"), erase([-6, 38, -1], [-6, 38, -1])]},
+]
+
+BOWMAN_EXTRAS = [
+    # Tyler: the head has a nose, a short cone jutting out under the visor.
+    {"name": "hd_nose", "loc": "HD", "parent": "hd", "pivot": [0, 25, -7],
+     "shapes": [box([-1, 24, -10], [0, 26, -6], "armor"), erase([-1, 26, -10], [0, 26, -9])]},
+    # Round pad on the outside of each knee.
+    {"name": "ll_kneepad", "loc": "LL", "parent": "ll_shin", "mirror": True, "pivot": [-8, 11, 0],
+     "shapes": [box([-9, 10, -2], [-7, 13, 1], "armor"),
+                erase([-9, 10, -2], [-9, 10, -2]), erase([-9, 10, 1], [-9, 10, 1]),
+                erase([-9, 13, -2], [-9, 13, -2]), erase([-9, 13, 1], [-9, 13, 1]),
+                box([-10, 11, -1], [-10, 12, 0], "trim")]},
 ]
 
 MEN_SHEN_EXTRAS = [
@@ -192,14 +201,14 @@ SPECS = [
                 "gun_len": 8},
           legs={"x": 6, "thigh": 4, "shin": 3, "foot": 6, "knee_y": 7, "claws": True, "kneecap": True},
           signature="hunched Behemoth on short legs: long cowled gun arms and two Gauss barrels over the shoulders"),
-    biped("bowman", "bowman", 70, racks="shoulder", rack_tubes=10, rack_cols=5, rack_depth=4, leg_scale=1.0,
+    biped("bowman", "bowman", 70, extras=BOWMAN_EXTRAS, assemblies=["ll_shin"], racks="pad", rack_y=-6, rack_tubes=10, rack_cols=5, rack_depth=4, leg_scale=0.85,
           proportions={"legs": 0.45},  # Tyler's TRO art: big domed body on thick legs
           torso={"w": 8, "front": 6, "rear": 6, "round": True, "ct_half": 3,
                  "profile": [(0, 0.7, 0.75, 0.8), (3, 0.95, 1.0, 1.0), (7, 1.05, 1.1, 1.05), (10, 0.95, 1.0, 0.95), (12, 0.6, 0.65, 0.6)]},
           head={"style": "box", "w": 3, "h": 2, "d": 3, "sink": 4},
           arms={"type_r": "pod", "upper": 4, "fore": 6, "w": 2, "fore_w": 3, "drop": 4,
                 "side_r": {"pod_len": 9, "pod_h": 11, "fore_w": 5, "pod_rise": 6, "upper": 4}},
-          legs={"x": 5, "thigh": 4, "shin": 4, "foot": 7, "knee_y": 9, "kneecap": True},
+          legs={"x": 5, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 11},
           signature="domed missile boat: huge Arrow IV box raised on the right arm, LRM 20 box on the left shoulder, triple-laser left hand",
           variants=["bowman_4"]),
     biped("flamberge", "flamberge", 70, hip_y=18, racks="chest", rack_tubes=4, rack_depth=4, leg_scale=1.1, extras=FLAMBERGE_EXTRAS,
@@ -236,12 +245,13 @@ SPECS = [
           signature="barrel-chested heavy with smokestack sensor pylons on its back and LRM 20 racks on the shoulders",
           variants=["grand_crusader_grnd02", "grand_crusader_grnd02b"]),
     biped("naginata", "naginata_ngc3a", 95, hip_y=18, leg_scale=0.85, rack_cols=3, rack_depth=2,
-          extras=NAGINATA_EXTRAS, assemblies=["lt_fin"],
+          extras=NAGINATA_EXTRAS, assemblies=["lt_fin", "ll_shin"],
           proportions={"legs": 0.45},  # newer PLOG art: blocky, short thick legs
           torso={"w": 9, "front": 6, "rear": 5, "profile": BOXY, "ct_half": 3},
           head={"style": "dome", "w": 3, "h": 3, "d": 4, "sink": 2},
           arms={"type": "pod", "pod_len": 9, "pod_h": 6, "fore_w": 4, "upper": 6, "pad": [5, 4, 5], "drop": 1},
-          legs={"type": "plantigrade", "x": 6, "thigh": 4, "shin": 4, "foot": 8, "knee_y": 9, "kneecap": True},
+          # Tyler: the lower legs were squashed; the art has tall straight shin pillars.
+          legs={"type": "plantigrade", "x": 6, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 12},
           signature="blocky assault: LRM boxes on both shoulders and the right forearm, ER PPC left arm, swept back fins"),
     biped("o_bakemono", "o_bakemono_obkm10", 80, hip_y=15,
           torso={"w": 9, "front": 6, "rear": 5, "lean": 1, "ct_half": 3,
@@ -286,13 +296,17 @@ SPECS = [
           arms={"type": "pod", "pod_len": 10, "pod_h": 5},
           signature="heavy with an Arrow IV launcher arm and a heavy PPC gun arm"),
     biped("war_dog", "war_dog_wrdg02fc", 75, leg_scale=1.1, extras=WAR_DOG_EXTRAS,
+          barrels="turret", turret={"in": -2, "y": 7, "z": 1},  # LT laser in the leg housing
           proportions={"legs": 0.5},  # Tyler's TRO art
-          torso={"w": 9, "front": 6, "rear": 5, "profile": BOXY, "lean": 2, "ct_half": 3},
-          head={"style": "dome", "w": 3, "h": 4, "d": 4, "sink": 3, "antenna": True},
+          # Tyler: the legs run up to the shoulders, mounted between the torso and the arms.
+          torso={"w": 5, "front": 6, "rear": 5, "lean": 2, "ct_half": 3, "round": True,
+                 "column": {"w": 4, "d": 5, "down": 5, "rise": 2},
+                 "profile": [(0, 0.8, 0.8, 0.8), (4, 1.0, 1.0, 1.0), (9, 1.0, 1.0, 0.95), (12, 0.8, 0.85, 0.8)]},
+          head={"style": "dome", "w": 3, "h": 4, "d": 4, "sink": 2, "antenna": True},
           arms={"type_r": "pod", "pod_len": 12, "pod_h": 5, "fore_w": 3, "round_pod": True, "gun_len": 3,
-                "upper": 6, "fore": 6, "w": 2, "pad": [4, 4, 4]},
-          legs={"x": 5, "thigh": 3, "shin": 3, "foot": 7, "knee_y": 10, "kneecap": True},
-          signature="hunched brawler: sphere on the left shoulder, long Gauss arm, laser in the left hand, collared cockpit"),
+                "upper": 7, "fore": 6, "w": 2, "pad": [3, 3, 3], "drop": 3},
+          legs={"x": 7, "thigh": 2, "shin": 3, "foot": 7, "knee_y": 10, "kneecap": True},
+          signature="narrow torso between leg housings that rise to the shoulders, arms outside them: sphere on the left arm, long Gauss arm"),
     biped("anubis", "anubis_abs3l", 30, hip_y=17, rack_cols=2, rack_slope=3, leg_scale=1.4,
           proportions={"legs": 0.6},  # measured off the TRO line art
           torso={"w": 6, "front": 5, "rear": 3, "ct_half": 3, "round": True,  # Tyler: shorter torso

@@ -104,6 +104,15 @@ def torso_parts(st, sheet):
         erase([-half, y0 - 2, -big], [big, y1 + 2, big]),
         box([-t["w"] + 1, y1 - 3, -t["front"] + 2], [-half - 2, y1 - 3, t["rear"] - 2], "plate"),
     ]}
+    col = t.get("column")
+    if col:  # leg housing rising up the flank to the shoulder (War Dog): arms hang outside it
+        cw, cd = col["w"], col["d"]
+        x0, x1 = -t["w"] - cw - 1, -t["w"] - 2  # a slot separates it from the torso
+        lt["shapes"] += [shell([x0, y0 - col.get("down", 3), -cd], [x1, y1 - 1, cd - 1], "armor", "frame"),
+                         erase([x0, y1 - 1, -cd], [x0, y1 - 1, cd - 1]),          # chamfered top edge
+                         box([x0 - 1, y0 + 1, -cd + 1], [x0 - 1, y1 - 3, cd - 2], "plate"),
+                         box([x1, y0 + 1, 0], [-t["w"] + 2, y1 - 2, cd - 1], "frame")]  # web behind the slot
+        lt["shapes"] += [box([x0 + 1, y1, -cd + 1], [x1, y1 + col.get("rise", 0), cd - 2], "armor")] if col.get("rise") else []
     rt = {"name": "rt", "loc": "RT", "parent": "ct", "pivot": [0, y0, 0],
           "shapes": mirror_shapes(lt["shapes"])}
     hb = hunch_box(st)
@@ -196,7 +205,7 @@ def arm_parts(st, sheet, side):
     t = st["torso"]
     y_top = st["hip_y"] + t["profile"][-1][0]
     sy = y_top - a.get("drop", 2)
-    sx = -int(t["w"]) - 1
+    sx = -int(t["w"]) - 1 - max(0, t.get("column", {}).get("w", 0) - 1)  # shoulder sunk into a leg housing
     loc = "LA" if side == "l" else "RA"
     guns = sheet["arms"][loc]
     if a.get("gun_len"):  # barrels reaching well past the housing
@@ -610,7 +619,7 @@ def torso_mount_parts(st, sheet):
             rows = max(1, (n + cols - 1) // cols)
             bw, bh = cols * 2 + 1, rows * 2 + 1
             if style == "pad":  # sitting on the shoulder, straddling the arm joint
-                bx0, by0 = -int(t["w"]) - bw // 2 - 1, top + 1
+                bx0, by0 = -int(t["w"]) - bw // 2 - 1, top + 1 + st.get("rack_y", 0)
                 zf = -bw // 2 + st.get("rack_z", 0)
             elif style == "top":  # one launcher centred on the torso roof
                 bx0, by0 = -(bw // 2), top + 1
