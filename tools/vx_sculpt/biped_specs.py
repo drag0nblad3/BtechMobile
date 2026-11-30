@@ -56,7 +56,32 @@ FLAMBERGE_EXTRAS = [
     # Swept wing blades rising out from behind each shoulder, with a fin.
     {"name": "lt_wing", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-6, 33, 1],
      "shapes": [box([-8, 31, -1], [-5, 34, 2], "armor"), box([-6, 35, 1], [-6, 38, 2], "plate")]
-             + [box([-9 - 2 * k, 34 + k, -2 + k // 3], [-7 - 2 * k, 34 + k, 2], "plate") for k in range(7)]},
+             # Tyler: the wings are flat blades, one plate thick, swept back.
+             + [box([-9 - 2 * k, 34, -2 + k // 2], [-7 - 2 * k, 34, 2], "plate") for k in range(7)]},
+]
+
+
+def _crown(top, z0, z1, r=8):
+    """Radial cooling fins ringed round the back of the head (Huron Warrior):
+    separate one-cell blades, tallest at the centre, outer ones further forward."""
+    shapes = [box([-6, top - 1, z0], [5, top, z1], "armor")]
+    for x in (-7, -5, -3, -1):
+        h = round((r * r - (x + 0.5) ** 2) ** 0.5 * 0.6)
+        zf = z0 - abs(x + 0.5) // 2
+        for bx in (x, -x - 1):
+            shapes.append(box([bx, top, zf], [bx, top + h, zf + 2], "plate"))
+    return shapes
+
+
+HURON_EXTRAS = [{"name": "ct_crown", "loc": "CT", "parent": "ct", "pivot": [0, 26, 1],
+                 "shapes": _crown(26, 0, 3)}]
+
+MEN_SHEN_EXTRAS = [
+    # The painted "shark mouth": dark slot with armour teeth under the nose.
+    {"name": "ct_teeth", "loc": "CT", "parent": "ct", "pivot": [0, 22, -7],
+     "shapes": [box([-3, 21, -7], [2, 23, -7], "frame")]
+             + [box([x, 22, -8], [x, 23, -8], "plate") for x in (-3, -1, 0, 2)]
+             + [box([x, 21, -8], [x, 21, -8], "plate") for x in (-2, 1)]},
 ]
 
 
@@ -135,11 +160,11 @@ SPECS = [
           arms={"type_r": "pod", "pod_len": 10, "pod_h": 6},
           signature="missile boat with a big LRM box on the left shoulder and an Arrow IV launcher arm",
           variants=["bowman_4"]),
-    biped("flamberge", "flamberge", 70, hip_y=18, racks="chest", leg_scale=1.1, extras=FLAMBERGE_EXTRAS,
+    biped("flamberge", "flamberge", 70, hip_y=18, racks="chest", rack_tubes=4, rack_depth=4, leg_scale=1.1, extras=FLAMBERGE_EXTRAS,
           proportions={"legs": 0.55},  # measured off the TRO line art
           torso={"w": 8, "front": 6, "rear": 4, "profile": TAPER, "lean": 2},
           head={"style": "wedge", "w": 2, "h": 3, "d": 6, "sink": 2},
-          arms={"type": "claw", "upper": 6, "fore_w": 2, "claw_h": 6, "reach": 2},
+          arms={"type": "claw", "upper": 6, "fore_w": 3, "claw_h": 8, "claw_len": 9, "reach": 2},  # Tyler: big claws
           legs={"x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 10},
           signature="forward-leaning Clan omni: forward-leaning, beaked cockpit, missile racks on the shoulders"),
     biped("fire_falcon", "fire_falcon_prime", 25, hip_y=17, proportions={"legs": 0.57, "shin": 0.18},
@@ -157,9 +182,10 @@ SPECS = [
     biped("fafnir", "fafnir_fnr5", 100, hip_y=14, barrels="turret", turret={"in": 4, "y": 7, "len": 7, "r": 2},
           torso={"w": 11, "front": 7, "rear": 6, "profile": BOXY, "ct_half": 4},
           head={"style": "box", "w": 3, "h": 3, "d": 4, "sink": 2},
-          arms={"upper": 5, "fore": 6, "w": 2, "fore_w": 3},
+          # Tyler: no arms, just weapon mounts: round laser pods on the shoulder flanks.
+          arms={"type": "none", "pod_h": 5, "pod_w": 4, "pod_y": 1, "pod_fwd": 1, "pod_len": 8, "round": True},
           legs={"x": 6, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 8},
-          signature="squat assault built around two heavy Gauss rifles in the chest, short arms with hands"),
+          signature="squat armless assault: two heavy Gauss rifles in the chest and laser mounts on the flanks"),
     biped("grand_crusader", "grand_crusader_grnd01", 80, stacks={"h": 7}, leg_scale=1.0,
           proportions={"legs": 0.4},  # TRO art: barrel body on short legs
           torso={"w": 10, "front": 7, "rear": 5, "profile": CHESTY, "ct_half": 4, "round": True},
@@ -214,12 +240,14 @@ SPECS = [
           head={"style": "box", "w": 3, "h": 3, "d": 4, "sink": 2},
           arms={"type_r": "pod", "pod_len": 11, "pod_h": 4},
           signature="wide brawler with a Gauss rifle arm, a laser fist and a low, sunken cockpit"),
-    biped("anubis", "anubis_abs3l", 30, hip_y=17, rack_cols=2, leg_scale=1.4,
+    biped("anubis", "anubis_abs3l", 30, hip_y=17, rack_cols=2, rack_slope=3, leg_scale=1.4,
           proportions={"legs": 0.6},  # measured off the TRO line art
-          torso={"w": 6, "front": 5, "rear": 3, "profile": TAPER, "ct_half": 3, "round": True},
+          torso={"w": 6, "front": 5, "rear": 3, "ct_half": 3, "round": True,  # Tyler: shorter torso
+                 "profile": [(0, 0.6, 0.65, 0.8), (2, 0.85, 0.95, 0.95), (5, 1.0, 1.0, 0.95), (7, 0.85, 0.85, 0.8)]},
           head={"style": "dome", "w": 2, "h": 3, "d": 4},
-          arms={"type": "pod", "pod_len": 7, "pod_h": 4, "upper": 5, "fore_w": 2, "pad": [3, 2, 3], "reach": 2},
-          legs={"x": 4, "thigh": 2, "shin": 2, "foot": 6, "knee_y": 9, "kneecap": True},
+          arms={"type": "pod", "pod_len": 10, "pod_h": 5, "upper": 5, "fore_w": 3, "pad": [3, 2, 3], "reach": 2,
+                "gun_len": 2},  # Tyler: longer gun pods
+          legs={"type": "digitigrade", "x": 4, "thigh": 2, "shin": 2, "foot": 6, "knee_y": 10, "hock_y": 6},
           signature="slim stealthy light 'Mech with two LRM 5 shoulder boxes and a pointed head"),
     biped("osiris", "osiris_osr3d", 30, hip_y=17, racks="chest",
           torso={"w": 6, "front": 5, "rear": 3, "profile": TAPER, "ct_half": 3, "lean": 2},
@@ -228,23 +256,28 @@ SPECS = [
           legs={"type": "digitigrade", "x": 4, "thigh": 2, "shin": 2, "foot": 5, "knee_y": 10, "hock_y": 6},
           signature="fast jumping light 'Mech on bird legs with an SRM arm, a laser arm and chest lasers",
           variants=["osiris_osr4d", "osiris_osr5d"]),
-    biped("huron_warrior", "huron_warrior_hurwor4l", 50,
-          torso={"w": 8, "front": 5, "rear": 4, "lean": 2},
-          head={"style": "dome", "w": 3, "h": 3, "d": 4, "antenna": True},
-          arms={"type_l": "pod", "pod_len": 9, "pod_h": 4},
-          signature="medium with a Gauss rifle in the right hand and an ER large laser gun arm"),
+    biped("huron_warrior", "huron_warrior_hurwor4l", 50, extras=HURON_EXTRAS, leg_scale=0.85,
+          proportions={"legs": 0.45},  # TRO art: hunched, long arms to the knees
+          torso={"w": 8, "front": 5, "rear": 5, "lean": 2, "round": True},
+          head={"style": "dome", "w": 3, "h": 3, "d": 4, "sink": 2},
+          arms={"type_l": "pod", "pod_len": 9, "pod_h": 4, "upper": 8, "fore": 9, "drop": 3, "reach": 1},
+          signature="hunched medium with a radial cooling crown, a Gauss rifle hand and an ER large laser arm"),
     biped("komodo", "komodo_kim2", 45,
           torso={"w": 8, "front": 6, "rear": 4, "profile": TAPER, "lean": 3},
           head={"style": "wedge", "w": 2, "h": 3, "d": 6, "z": -2, "sink": 2},
           arms={"fore": 8, "fore_w": 3},
           signature="hunched, reptilian laser boat with five-laser forearms and a long low head",
           variants=["komodo_kim2a", "komodo_kim2c", "komodo_kim3c"]),
-    biped("men_shen", "men_shen_ms1o", 55, hip_y=17,
-          torso={"w": 7, "front": 6, "rear": 4, "profile": TAPER, "lean": 3, "ct_half": 3},
-          head={"style": "wedge", "w": 2, "h": 3, "d": 6, "sink": 2},
-          arms={"type": "pod", "pod_len": 8, "pod_h": 3, "upper": 4, "fore_w": 2, "drop": 3},
-          legs={"type": "digitigrade", "x": 4, "thigh": 3, "shin": 2, "foot": 6, "knee_y": 10, "hock_y": 6},
-          signature="Raven-style omni: forward-hunched torso on bird legs, gun-pod arms, LRM box on the right"),
+    biped("men_shen", "men_shen_ms1o", 55, hip_y=17, leg_scale=1.25, racks="top", rack_cols=4,
+          rack_depth=4, rack_z=4, extras=MEN_SHEN_EXTRAS,
+          proportions={"legs": 0.58, "depth": 1.1},  # TRO art: pod body on long bird legs
+          torso={"w": 7, "front": 7, "rear": 6, "lean": 1, "ct_half": 3,
+                 "profile": [(0, 0.65, 0.7, 0.8), (3, 0.95, 1.0, 1.0), (7, 1.0, 1.0, 0.95), (10, 0.85, 0.85, 0.8)]},
+          head={"style": "wedge", "w": 2, "h": 2, "d": 5, "sink": 2},
+          arms={"type": "none", "pod_h": 5, "pod_w": 4, "pod_y": -1, "pod_fwd": 0, "pod_len": 8,
+                "round": True, "cluster": True, "cluster_len": 5},
+          legs={"type": "digitigrade", "x": 3, "thigh": 2, "shin": 1, "foot": 6, "knee_y": 11, "hock_y": 6},
+          signature="armless pod body on long bird legs: twin-barrel gun pods on the flanks, LRM box on the roof"),
 ]
 
 SPECS[4]["variants"] = ["stone_rhino_%d" % i for i in range(2, 8)]

@@ -526,7 +526,7 @@ def torso_mount_parts(st, sheet):
             m = [ring[0][0] + 0.5, ring[0][1] + 0.5, zf - 1]
         if missiles and loc != "CT":
             # Ports stand for the launcher's tubes: up to 8, in a low wide box.
-            n = min(8, sum(g["tubes"] for g in missiles))
+            n = min(st.get("rack_tubes", 8), sum(g["tubes"] for g in missiles))
             style = st.get("racks", "shoulder")
         if missiles and loc != "CT" and style == "flank":
             fr, m = _flank_rack(st, n)
@@ -537,16 +537,26 @@ def torso_mount_parts(st, sheet):
             cols = st.get("rack_cols") or min(n, 2 if n <= 4 else 3 if n <= 6 else 4)
             rows = max(1, (n + cols - 1) // cols)
             bw, bh = cols * 2 + 1, rows * 2 + 1
-            if style == "shoulder":
+            if style == "top":  # one launcher centred on the torso roof
+                bx0, by0 = -(bw // 2), top + 1
+                zf = -t["front"] - int(t.get("lean", 0)) + st.get("rack_z", 2)
+            elif style == "shoulder":
                 bx0 = min(-int(t["w"]) - 2, -bw - 1)  # never cross the centerline
                 by0, zf = top + 1, -t["front"] - int(t.get("lean", 0)) + 2
             else:  # chest / side-torso face
                 bx0 = -t["ct_half"] - bw - 1
                 by0, zf = top - bh - 2, -t["front"] - int(t.get("lean", 0))
-            if sign > 0:  # exact mirror of the left-side box
+            if sign > 0 and style != "top":  # exact mirror of the left-side box
                 bx0 = -(bx0 + bw - 1) - 1
             depth = st.get("rack_depth", 6)
             rack.append(shell([bx0, by0, zf - 1], [bx0 + bw - 1, by0 + bh - 1, zf + depth], "armor", "frame"))
+            if st.get("rack_slope"):  # top edge falls away toward the outer side
+                for c in range(1, bw):
+                    drop = (c * st["rack_slope"] + bw // 2) // bw
+                    if drop:
+                        cx_ = bx0 + c if sign > 0 else bx0 + bw - 1 - c  # inner edge stays full height
+                        rack += [erase([cx_, by0 + bh - drop, zf - 1], [cx_, by0 + bh - 1, zf + depth]),
+                                 box([cx_, by0 + bh - drop - 1, zf - 1], [cx_, by0 + bh - drop - 1, zf + depth], "armor")]
             if st.get("drum"):  # round launcher: knock the long edges off
                 for ex_ in (bx0, bx0 + bw - 1):
                     for ey_ in (by0, by0 + bh - 1):
@@ -660,7 +670,7 @@ def leg_parts(st):
     ty = hy - 2 - gap
     thigh = {"name": "ll", "loc": "LL", "pivot": [px, hy, 0], "joint": "hip", "shapes": [
         box([px - 1, ty if gap else hy - 1, -1], [px + 1, hy + 1, 1], "joint"),
-        loft("y", [(ky + 1, rrect(t - 1, t - 1, t - 1, 1.0, hx)),
+        loft("y", [(min(ky + 1, ty - 2), rrect(t - 1, t - 1, t - 1, 1.0, hx)),  # never a flat loft
                    (ty, rrect(t, t, t, 1.2, px))], "armor"),
         box([hx - t - 1, ky + 3, -t + 2], [hx - t - 1, (ky + ty) // 2 if px != hx else ty - 1, t - 2], "plate"),
     ]}
