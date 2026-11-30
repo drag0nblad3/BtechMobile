@@ -2,8 +2,9 @@
 Shattered Fortress painting.
 
 Read off the art (~38 cells tall):
-  a low hunched torso (22-31) pushed forward between the legs, the cockpit a
-  barred canopy on the top front with two antennae behind it; two long
+  a low hunched torso (22-31) pushed forward between the legs with a
+  fighter-style cockpit nose pod jutting from its front, a barred bubble
+  canopy on top of the nose and two antennae behind it; two long
   rounded housings run back over the top; small medium laser ports in each
   side torso front; slim arms from round shoulder joints, a thin ER PPC
   barrel along the left forearm and a fat Gauss barrel along the right;
@@ -19,11 +20,11 @@ LEGS = "plantigrade"
 REFERENCES = ["/mnt/project-files/voxel/references/falconer/FLC-Falconer.png",
               "/mnt/project-files/voxel/references/falconer/Falconer_S24.jpg",
               "/mnt/project-files/voxel/references/falconer/3055u_Falconer.jpg"]
-SIGNATURE = ("low hunched torso with a barred canopy and two long top housings, thin ER PPC and fat Gauss "
+SIGNATURE = ("low hunched torso with a fighter-style canopy nose and two long top housings, thin ER PPC and fat Gauss "
              "forearms, wide legs with tall angular blade shins rising past the knee")
 FEATURES = [
     "low hunched torso pushed forward between the legs",
-    "barred canopy on the top front, two antennae behind it",
+    "fighter-style cockpit nose pod jutting forward, barred bubble canopy on top, two antennae behind",
     "two long rounded housings running back over the top",
     "medium laser ports in each side torso front",
     "thin ER PPC barrel along the left forearm, fat Gauss barrel along the right",
@@ -40,16 +41,19 @@ def body():
     ct = [yloft("armor", [(17, 0, 2.6, 3, 3, 0.8), (21, 0, 3, 3.4, 3.4, 1.0)]),                    # pelvis
           yloft("armor", [(21, 0, 2.8, 4.5, 3.5, 1.2), (25, 0, 3.4, 6.5, 4, 1.6), (29, 0, 3.2, 7, 4.5, 1.6),
                           (31, 0, 2.4, 6, 4, 1.2)]),
-          xdrum(-7, 7, 19, 0, 1.6, "joint")]
-    hd = [yloft("armor", [(26, 0, 2.2, 7.5, 0, 1.0), (30, 0, 2.2, 7.5, 0, 1.0), (32, 0, 1.6, 6, 0, 0.6)]),
-          box([-2, 30, -7], [1, 31, -6], "glow")]
-    for x in (-1, 0):
-        hd.append(box([x, 30, -7], [x, 31, -7], "frame"))                    # canopy bars
+          xdrum(-7, 7, 19, 0, 1.6, "joint"),
+          erase([-3, 30, -7], [2, 31, 0])]                                   # seat for the nose pod
+    hd = [zloft("armor", [(-10, 0, 27.5, 1.4, 1.2, 0.5), (-8, 0, 28, 2.6, 2.2, 1.0), (-3, 0, 28.5, 3, 2.6, 1.2),
+                          (1, 0, 28.5, 2.6, 2.4, 1.0)]),                                         # cockpit nose pod
+          zloft("glow", [(-8, -0.5, 30, 1, 0.8, 0.3), (-6, -0.5, 31, 1.8, 1.2, 0.6), (-3, -0.5, 31.5, 2, 1.4, 0.7),
+                         (-2, -0.5, 31.2, 1.4, 1, 0.5)])]                                        # bubble canopy
+    for z in (-6, -4):
+        hd.append(box([-2, 31, z], [1, 31, z], "frame"))                     # canopy bars
     for x in (-2, 1):
-        hd.append(box([x, 33, 0], [x, 37, 0], "frame"))                      # antennae
+        hd.append(box([x, 30, 0], [x, 36, 0], "frame"))                      # antennae
     lt = [yloft("armor", [(22, -5, 2, 4, 3.5, 1.0), (28, -5.3, 2.4, 5, 4, 1.2), (30, -5, 2, 4.5, 3.6, 1.0)]),
-          zloft("armor", [(-4, -3.5, 32, 1.4, 1.4, 0.5), (-2, -3.5, 32, 2, 2, 0.7), (6, -3.5, 32, 2, 2, 0.7),
-                          (8, -3.5, 32, 1.4, 1.4, 0.4)])]                                       # top housing
+          zloft("armor", [(-3, -3.8, 32, 1.4, 1.4, 0.5), (-1, -3.8, 32.5, 2.4, 2.4, 0.9), (7, -3.8, 32.5, 2.4, 2.4, 0.9),
+                          (10, -3.8, 32, 1.6, 1.6, 0.5)])]                                       # top housing
     g = [box([-7, 24, -5], [-4, 26, -5], "plate")]
     for x in (-6, -5):
         g.append(erase([x, 25, -5], [x, 25, -5]))                            # medium laser ports
