@@ -1,87 +1,101 @@
-"""Komodo KIM-2, sculpted from the 3055 Upgrade line art and the KIM painting.
+"""Komodo KIM-2, sculpted from the 3055 Upgrade line art, the KIM painting
+and both CCG card paintings.
 
-Read off the references (~44 cells tall):
-  a wide flat-topped box torso (25-41) with a hooded cockpit window on the
-  upper front, a recessed vent bay below it and two antenna rods on the
-  back; ball shoulders on both upper corners; a round pelvis drum (21-25);
-  long legs with clawed feet. Each forearm is a thick block held forward
-  with a fist, three laser apertures in two rows on its front.
+Read off the references (~46 cells tall with the rods):
+  a wide, deep, hunched torso (26-37): a long flat deck that slopes down
+  into a jutting chest, a recessed bay low in the middle of the front, the
+  hooded cockpit window high on the left front, two rods leaning back from
+  the rear deck; a big flat drum under the torso; ball shoulders set back on
+  the top corners; short upper arms into thick forearms bent forward, fists
+  under a cluster of six ports (five lasers and the AMS); wide-set legs with
+  long shin blocks and splayed long-toed feet.
 """
-from sculpt import ball, box, disc, erase, loft, mirrored, part, tube, tube_box, yloft  # noqa: F401
+from sculpt import ball, box, disc, erase, loft, mirrored, part, tube, xdrum, yloft, zloft  # noqa: F401
 
 UNIT = "komodo_kim2"
 VOXEL_SIZE = 0.05
 SUBDIVIDE = 3
 LEGS = "plantigrade"
 REFERENCES = ["/mnt/project-files/voxel/references/komodo/3055u_Komodo.jpg",
-              "/mnt/project-files/voxel/references/komodo/KIM-Komodo.png"]
-SIGNATURE = ("wide flat box torso with a hooded cockpit, ball shoulders and a pelvis drum: laser-boat "
-             "forearms held forward with fists, three apertures in each")
+              "/mnt/project-files/voxel/references/komodo/KIM-Komodo.png",
+              "/mnt/project-files/voxel/references/komodo/CCG_Mechwarrior_Komodo.jpg"]
+SIGNATURE = ("wide hunched wedge torso over a big flat drum, ball shoulders set back, hooded cockpit high on "
+             "the left: thick bent forearms with fists under six-port laser clusters, splayed wide legs")
 FEATURES = [
-    "wide flat-topped box torso",
-    "hooded cockpit window on the upper front, recessed vent bay below it",
-    "two antenna rods on the back",
-    "ball shoulders on both upper corners",
-    "round pelvis drum under the torso",
-    "forearms held forward: thick blocks with fists, three laser apertures each",
-    "long legs with clawed feet",
+    "wide, deep, hunched torso: a long flat deck sloping down into a jutting chest",
+    "recessed bay low in the middle of the front",
+    "hooded cockpit window high on the left front",
+    "two rods leaning back from the rear deck",
+    "big flat drum under the torso",
+    "ball shoulders set back on the top corners",
+    "thick forearms bent forward, fists under a cluster of six ports",
+    "wide-set legs with long shin blocks and splayed long-toed feet",
 ]
-PROPORTIONS = {"legs": 0.52}
+PROPORTIONS = {"legs": 0.49}
 VARIANTS = ["komodo_kim2a", "komodo_kim2c", "komodo_kim3c"]
 ASSEMBLIES = ["hd", "ct_rods", "la_guns", "ra_guns"]
 
-LX = -5
+LX = -6.5
+PROFILE = [(26, 5, 5.5), (29, 7.5, 6.5), (33, 7.5, 7.5), (36, 5.5, 8), (37, 3.5, 7.5)]  # (y, front, rear)
 
 
 def torso():
-    ct = [yloft("armor", [(25, 0, 3, 5, 5, 1.0), (40, 0, 3, 6, 5, 1.0), (41, 0, 2.5, 5, 4.5, 0.8)]),
-          loft("y", [(21, disc(0, 0, 3.5)), (24, disc(0, 0, 4.2))], "frame"),   # pelvis drum
-          box([-2, 27, -6], [1, 32, -6], "recess")]                    # vent bay
-    for y in (28, 30):
-        ct.append(box([-2, y, -6], [1, y, -6], "frame"))
-    hd = [yloft("armor", [(33, -1.5, 3.2, 10, 0, 1.2), (38, -1.5, 3.2, 10, 0, 1.2), (40, -1.5, 2.5, 8, 0, 0.8)]),
-          box([-4, 34, -10], [0, 37, -10], "recess"), box([-3, 35, -10], [-1, 36, -10], "glow")]
-    rods = [box([-3, 42, 2], [-2, 42, 3], "frame"), box([-3, 43, 3], [-3, 49, 3], "frame"),
-            box([-1, 43, 3], [-1, 47, 3], "frame")]
-    return [part("ct", "CT", ct, pivot=(0, 32, 0)),
-            part("hd", "HD", hd, parent="ct", pivot=(-1, 36, -5)),
-            part("ct_rods", "CT", rods, parent="ct", pivot=(-2, 42, 3))]
+    ct = [yloft("armor", [(y, 0, 3.5, f, r, 1.0) for y, f, r in PROFILE]),
+          loft("y", [(21, disc(0, 0.5, 4.6)), (25, disc(0, 0.5, 5.4))], "frame"),   # flat drum
+          xdrum(-7, 7, 22, 0.5, 1.6, "joint"),
+          box([-2, 26, -8], [1, 30, -6], "recess")]                    # chest bay
+    for y in (27, 29):
+        ct.append(box([-2, y, -8], [1, y, -8], "frame"))
+    for x in (-4, 3):
+        ct.append(box([x, 31, -9], [x, 33, -8], "plate"))              # chest plate edges
+    hd = [yloft("armor", [(31, -4.5, 3, 10, 0, 1.2), (35, -4.5, 3, 10, 0, 1.2), (36, -4.5, 2.4, 8, 0, 0.8)]),
+          box([-7, 32, -10], [-3, 34, -10], "recess"), box([-6, 33, -10], [-4, 33, -10], "glow"),
+          box([-8, 35, -11], [-2, 35, -10], "plate")]                  # window, hood brow
+    rods = [box([0, 37, 2], [1, 37, 3], "frame"), box([5, 37, 2], [6, 37, 3], "frame")]
+    for k in range(9):
+        rods.append(box([1, 38 + k, 2 + k // 2], [1, 38 + k, 3 + k // 2], "frame"))
+        if k < 7:
+            rods.append(box([5, 38 + k, 2 + k // 2], [5, 38 + k, 3 + k // 2], "frame"))
+    return [part("ct", "CT", ct, pivot=(0, 31, 0)),
+            part("hd", "HD", hd, parent="ct", pivot=(-4.5, 33, -6)),
+            part("ct_rods", "CT", rods, parent="ct", pivot=(3, 37, 3))]
 
 
 def side_and_leg():
-    lt = [yloft("armor", [(25, -4.5, 1.5, 4, 4, 0.8), (32, -6.5, 3.5, 5.5, 5, 1.0), (40, -6.5, 3.5, 6, 5, 1.0),
-                          (41, -6.5, 3, 5, 4.5, 0.8)]),
-          box([-9, 34, -7], [-5, 34, -7], "plate"), box([-10, 33, -5], [-10, 38, 3], "plate")]
-    thigh = [yloft("armor", [(13, LX, 2.2, 3, 3, 0.8), (23, LX, 2.6, 3.5, 3, 1.0)])]
-    shin = [yloft("armor", [(3, LX, 2.4, 3, 3, 0.8), (13, LX, 2.6, 3.5, 3, 0.9)]),
-            box([-6, 6, -4], [-5, 10, -4], "recess")]
-    foot = [yloft("armor", [(0, LX, 3, 6, 3.5, 0.8), (2, LX, 2.8, 5, 3.5, 0.8)]),
-            erase([-6, 0, -6], [-6, 1, -4]), erase([-4, 0, -6], [-4, 1, -4]),
-            box([-6, 0, 4], [-5, 0, 5], "joint")]
-    return [part("lt", "LT", lt, parent="ct", pivot=(-6, 32, 0)),
-            part("ll", "LL", thigh, pivot=(LX, 23, 0), joint="hip"),
+    lt = [yloft("armor", [(y, -6.5, 3, f - 0.5, r - 0.5, 0.9) for y, f, r in PROFILE[:-1]] +
+                [(37, -6.5, 2.6, 4, 6.5, 0.7)]),
+          box([-9, 37, -3], [-5, 37, 2], "plate")]                     # deck plate
+    thigh = [yloft("armor", [(13, LX, 2.3, 3, 3, 0.8), (22, LX, 2.6, 3.4, 3.2, 0.9)])]
+    shin = [yloft("armor", [(3, LX, 2.6, 3.2, 3, 0.9), (13, LX, 2.8, 4, 3.4, 1.0)]),
+            box([-8, 7, -5], [-6, 12, -5], "plate")]                  # shin plate
+    foot = [yloft("armor", [(0, LX, 2.8, 4, 3, 0.7), (2, LX, 2.4, 3, 2.6, 0.6)]),
+            box([-10, 0, -8], [-9, 1, -3], "armor"), box([-8, 0, -9], [-6, 1, -3], "armor"),
+            box([-5, 0, -8], [-4, 1, -3], "armor"), box([-8, 0, 3], [-6, 1, 6], "armor")]  # long toes, heel
+    return [part("lt", "LT", lt, parent="ct", pivot=(-6.5, 31, 0)),
+            part("ll", "LL", thigh, pivot=(LX, 22, 0), joint="hip"),
             part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 13, 0), joint="knee"),
             part("ll_foot", "LL", foot, parent="ll_shin", pivot=(LX, 2, 0), joint="ankle")]
 
 
 def left_arm(weapons):
-    sh = [ball(-13.5, 40.5, 0, 3.8, "plate"),                                        # ball shoulder
-          yloft("frame", [(27, -13, 1.5, 1.8, 1.8, 0.5), (37, -13, 1.5, 1.8, 1.8, 0.5)])]
-    fore = [yloft("armor", [(22, -13, 2.5, 7, 3, 0.9), (27, -13, 2.5, 7, 3, 0.9)]),
-            box([-15, 21, -10], [-12, 25, -8], "joint"),                # fist
-            box([-15, 23, -11], [-12, 23, -11], "frame")]
+    sh = [ball(-13, 37, 1.5, 3.5, "plate"), box([-14, 36, -2], [-13, 37, -2], "recess")]  # ball shoulder, lens
+    upper = [yloft("frame", [(27, -13, 1.5, 1.8, 1.8, 0.5), (34, -13, 1.5, 1.8, 1.8, 0.5)])]
+    fore = [zloft("armor", [(-8, -13.5, 25.5, 2.6, 3, 0.9), (2, -13.5, 25.5, 2.6, 3, 0.9)]),
+            box([-15, 20, -11], [-12, 23, -8], "joint"), box([-15, 21, -12], [-12, 21, -12], "frame")]  # fist
     if any(w["size"] > 1 for w in weapons):                            # KIM-2A: ER large laser
-        guns, m = tube(-16.5, 25.5, -6, -12, 1.2)
-        guns.append(box([-18, 24, -7], [-16, 27, -5], "gun"))
+        guns, m = tube(-15, 27, -6, -13, 1.2)
+        guns.append(box([-17, 25, -9], [-13, 29, -6], "gun"))
     else:
-        guns = [box([-18, 22, -8], [-16, 26, -2], "gun")]
+        guns = [box([-17, 24, -9], [-11, 28, -7], "plate")]
         m = None
-        for x, y in [(-17, 23), (-17, 25), (-16, 24)][:len(weapons)]:
-            guns.append(erase([x, y, -8], [x, y, -8]))                 # laser apertures
-            m = m or [x + 0.5, y + 0.5, -8.0]
-    return [part("la", "LA", sh, parent="lt", pivot=(-11, 39, 0), joint="shoulder"),
-            part("la_fore", "LA", fore, parent="la", pivot=(-13, 27, 0)),
-            part("la_guns", "LA", guns, parent="la_fore", pivot=(-17, 24, -5))], m
+        for i in range(min(6, len(weapons))):
+            x, y = -16 + 2 * (i % 3), 27 - 2 * (i // 3)
+            guns.append(erase([x, y, -9], [x, y, -9]))               # port cluster
+            m = m or [x + 0.5, y + 0.5, -9.0]
+    return [part("la", "LA", sh, parent="lt", pivot=(-11, 37, 1), joint="shoulder"),
+            part("la_upper", "LA", upper, parent="la", pivot=(-13, 33, 0)),
+            part("la_fore", "LA", fore, parent="la_upper", pivot=(-13.5, 27, 0)),
+            part("la_guns", "LA", guns, parent="la_fore", pivot=(-14, 26, -7))], m
 
 
 def parts(sheet):

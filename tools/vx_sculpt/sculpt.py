@@ -31,7 +31,7 @@ from vx_shapes import box, erase, loft  # noqa: E402,F401
 from vx_weapons import load_sheet  # noqa: E402
 
 REVISION = "chassis-sculpt-20261130"
-CHASSIS = ["war_dog", "naginata", "hellstar", "fire_falcon", "grand_crusader", "o_bakemono", "bombardier", "patriot", "osiris", "komodo", "hunchback", "urbanmech", "king_crab", "summoner", "wolf_trap", "albatross", "alfar", "apollo", "arctic_wolf", "argus"]
+CHASSIS = ["war_dog", "naginata", "hellstar", "fire_falcon", "grand_crusader", "o_bakemono", "bombardier", "patriot", "osiris", "komodo", "hunchback", "urbanmech", "king_crab", "summoner", "wolf_trap", "albatross", "alfar", "apollo", "arctic_wolf", "argus", "avatar"]
 
 
 def part(name, loc, shapes, parent=None, pivot=(0, 0, 0), joint=None):

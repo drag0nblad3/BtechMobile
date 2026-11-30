@@ -69,20 +69,25 @@ def masts():
 
 
 def left_arm():
-    sh = [box([-10, 30, -2], [-8, 33, 1], "joint")]
-    pad = [yloft("armor", [(33, -12, 3.5, 4, 4, 1.0), (42, -12, 3.5, 4, 4, 1.0)])]
-    for cx in (-13.5, -10.5):
-        pad += [loft("y", [(43, disc(cx, -1, 1.5)), (43, disc(cx, -1, 1.5))], "plate"),
-                box([int(cx), 43, -1], [int(cx), 43, -1], "recess")]   # round hatches
-    fore = [yloft("armor", [(22, -12, 3, 3.5, 3.5, 1.0), (33, -12, 3, 3.5, 3.5, 1.0)])]  # upper arm block
-    guns = [yloft("armor", [(16, -12.5, 4, 10, 4, 1.2), (24, -12.5, 4, 10, 4, 1.2)]),     # forearm launcher box
-            box([-17, 17, -6], [-17, 23, 2], "recess")]
-    g, m = tube_box(-15, 17, -11, 2, 2, 2)                             # four Arrow IV tubes
-    guns += g
+    sh = [box([-12, 29, -2], [-8, 33, 2], "joint")]
+    pad = [yloft("armor", [(31, -13.5, 4.5, 5, 5, 1.2), (45, -13.5, 4.5, 5, 5, 1.2), (46, -13.5, 4, 4.5, 4.5, 1.0)]),
+           box([-18, 36, -6], [-10, 38, -6], "plate")]                  # front band
+    for cx in (-16, -11):
+        pad += [loft("y", [(47, disc(cx, -1, 2.2)), (47, disc(cx, -1, 2.2))], "plate"),
+                box([cx - 1, 47, -1], [cx, 47, -1], "recess")]         # big round hatches
+    fore = [yloft("armor", [(25, -13.5, 3, 3.5, 3.5, 1.0), (31, -13.5, 3, 3.5, 3.5, 1.0)])]  # upper arm block
+    guns = [yloft("armor", [(10, -14, 5.5, 13, 5, 1.6), (27, -14, 5.5, 13, 5, 1.6)]),         # huge launcher box
+            box([-20, 12, -9], [-20, 25, 3], "recess"), box([-19, 27, -10], [-9, 27, 4], "plate")]
+    m = None
+    for cx, cy in ((-16, 14), (-12, 14), (-16, 19), (-12, 19), (-14, 23.5)):
+        cx2, cy2 = int(cx), int(cy)
+        guns += [box([cx2 - 2, cy2 - 2, -14], [cx2 + 1, cy2 + 1, -13], "plate"),
+                 erase([cx2 - 1, cy2 - 1, -14], [cx2, cy2, -11])]     # Arrow IV tube mouths
+        m = m or [float(cx2), float(cy2), -14.0]
     return [part("la", "LA", sh, parent="lt", pivot=(-9, 31, 0), joint="shoulder"),
-            part("la_pad", "LA", pad, parent="la", pivot=(-12, 36, 0)),
-            part("la_fore", "LA", fore, parent="la", pivot=(-12, 28, 0)),
-            part("la_guns", "LA", guns, parent="la_fore", pivot=(-12.5, 22, -3))], m
+            part("la_pad", "LA", pad, parent="la", pivot=(-13.5, 38, 0)),
+            part("la_fore", "LA", fore, parent="la", pivot=(-13.5, 28, 0)),
+            part("la_guns", "LA", guns, parent="la_fore", pivot=(-14, 26, -3))], m
 
 
 def right_arm():
