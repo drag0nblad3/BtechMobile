@@ -3,7 +3,7 @@ extends TestCase
 ## what its references show and loads joined, with an open bore per weapon
 ## location.
 
-const SCULPTED := ["war_dog", "naginata", "hellstar", "fire_falcon", "grand_crusader", "o_bakemono", "bombardier", "patriot", "osiris", "komodo", "hunchback", "urbanmech", "king_crab", "summoner", "wolf_trap", "albatross", "alfar", "apollo", "arctic_wolf", "argus", "avatar", "bandersnatch", "bane", "battle_cobra", "battle_hawk", "behemoth", "black_lanner", "blade", "bombard", "brigand", "cerberus", "cestus", "champion", "cobra", "cossack", "cougar", "cronus", "daedalus"]
+const SCULPTED := ["war_dog", "naginata", "hellstar", "fire_falcon", "grand_crusader", "o_bakemono", "bombardier", "patriot", "osiris", "komodo", "hunchback", "urbanmech", "king_crab", "summoner", "wolf_trap", "albatross", "alfar", "apollo", "arctic_wolf", "argus", "avatar", "bandersnatch", "bane", "battle_cobra", "battle_hawk", "behemoth", "black_lanner", "blade", "bombard", "brigand", "cerberus", "cestus", "champion", "cobra", "cossack", "cougar", "cronus", "daedalus", "daikyu", "daimyo", "dart", "dragon_fire", "dragoon", "duan_gung"]
 
 
 func test_hand_sculpts_list_features_and_load_joined() -> void:
