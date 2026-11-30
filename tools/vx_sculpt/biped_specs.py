@@ -201,8 +201,8 @@ SPECS = [
                 "gun_len": 8},
           legs={"x": 6, "thigh": 4, "shin": 3, "foot": 6, "knee_y": 7, "claws": True, "kneecap": True},
           signature="hunched Behemoth on short legs: long cowled gun arms and two Gauss barrels over the shoulders"),
-    biped("bowman", "bowman", 70, extras=BOWMAN_EXTRAS, assemblies=["ll_shin"], racks="pad", rack_y=-6, rack_tubes=10, rack_cols=5, rack_depth=4, leg_scale=0.85,
-          proportions={"legs": 0.45},  # Tyler's TRO art: big domed body on thick legs
+    biped("bowman", "bowman", 70, extras=BOWMAN_EXTRAS, assemblies=["ll_shin"], racks="pad", rack_y=-6, rack_tubes=10, rack_cols=5, rack_depth=4, leg_scale=1.15,
+          proportions={"legs": 0.55},  # Tyler: not too short
           torso={"w": 8, "front": 6, "rear": 6, "round": True, "ct_half": 3,
                  "profile": [(0, 0.7, 0.75, 0.8), (3, 0.95, 1.0, 1.0), (7, 1.05, 1.1, 1.05), (10, 0.95, 1.0, 0.95), (12, 0.6, 0.65, 0.6)]},
           head={"style": "box", "w": 3, "h": 2, "d": 3, "sink": 4},
@@ -244,7 +244,7 @@ SPECS = [
           arms={"type": "pod", "pod_len": 10, "pod_h": 4},
           signature="barrel-chested heavy with smokestack sensor pylons on its back and LRM 20 racks on the shoulders",
           variants=["grand_crusader_grnd02", "grand_crusader_grnd02b"]),
-    biped("naginata", "naginata_ngc3a", 95, hip_y=18, leg_scale=0.85, rack_cols=3, rack_depth=2,
+    biped("naginata", "naginata_ngc3a", 95, hip_y=18, leg_scale=0.85, racks="chest", rack_cols=3, rack_depth=2,
           extras=NAGINATA_EXTRAS, assemblies=["lt_fin", "ll_shin"],
           proportions={"legs": 0.45},  # newer PLOG art: blocky, short thick legs
           torso={"w": 9, "front": 6, "rear": 5, "profile": BOXY, "ct_half": 3},
