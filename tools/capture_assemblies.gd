@@ -2,7 +2,9 @@ extends SceneTree
 ## Sub-assembly review sheet for one voxel 'Mech: the whole model from front,
 ## side, eye-level three-quarter and rear, then every named sub-assembly the
 ## recipe lists under "assemblies" on its own, so a wrong part is fixed alone.
-## Each cell is scaled to fill its frame.
+## Each cell is scaled to fill its frame. A recipe's "features" (what its
+## references show, written before sculpting) are printed in the next free
+## cell, to tick off against the views.
 ## xvfb-run -a godot --rendering-method gl_compatibility --resolution 1600x1000 \
 ##   -s tools/capture_assemblies.gd -- /tmp/blood_asp.png blood_asp
 
@@ -33,7 +35,8 @@ func _initialize() -> void:
 		# Isolated parts are seen from above as well, so flat ones (toes,
 		# vents, caps) show their outline.
 		cells.append({"label": n, "yaw": -35.0, "pitch": -30.0, "only": n})
-	var rows := ceili(cells.size() / float(COLS))
+	var features: Array = raw.get("features", [])
+	var rows := ceili((cells.size() + (1 if features.size() > 0 else 0)) / float(COLS))
 	for i in cells.size():
 		var c: Dictionary = cells[i]
 		var holder := Node3D.new()
@@ -85,6 +88,18 @@ func _initialize() -> void:
 		l.position = center + Vector3(0, -1.35, -1.5)
 		l.rotation.y = PI
 		stage.add_child(l)
+	if features.size() > 0:
+		var k := cells.size()
+		var f := Label3D.new()
+		f.text = "- " + "\n- ".join(PackedStringArray(features))
+		f.font_size = 32
+		f.pixel_size = 0.0035
+		f.width = 1500.0
+		f.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		f.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		f.position = Vector3((k % COLS - (COLS - 1) / 2.0) * -CELL, -(k / COLS) * CELL, -1.5)
+		f.rotation.y = PI
+		stage.add_child(f)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	var view := root.get_visible_rect().size

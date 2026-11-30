@@ -76,34 +76,6 @@ def _crown(top, z0, z1, r=8):
 HURON_EXTRAS = [{"name": "ct_crown", "loc": "CT", "parent": "ct", "pivot": [0, 33, 1],
                  "shapes": _crown(33, 0, 3, 7)}]
 
-NAGINATA_EXTRAS = [
-    # Flat swept fin rising behind each shoulder (newer art), one plate thick.
-    {"name": "lt_fin", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-6, 26, 3],
-     "shapes": [box([-8, 24, 2], [-5, 27, 5], "armor")]
-             + [box([-7, 28, 1], [-7, 35, 7], "plate"),       # broad flat panel, no steps
-                erase([-7, 34, 1], [-7, 35, 3]), erase([-7, 35, 4], [-7, 35, 5])]},
-]
-
-
-def _ball(cx, y0, cz, r):
-    """Rough sphere as a y-loft of rounded squares (War Dog's shoulder dome)."""
-    from biped import rrect
-    from vx_shapes import loft
-    secs = [(y0, 0.5), (y0 + 1, 0.8), (y0 + r - 1, 1.0), (y0 + r + 1, 1.0), (y0 + 2 * r - 1, 0.8), (y0 + 2 * r, 0.45)]
-    return loft("y", [(y, [(u, v + cz) for u, v in rrect(r * k, r * k, r * k, r * k * 0.7, cx)])
-                      for y, k in secs], "armor")
-
-
-WAR_DOG_EXTRAS = [
-    # Big sphere housing on the outside of the left shoulder.
-    {"name": "la_dome", "loc": "LA", "parent": "la", "pivot": [-9, 28, 0],
-     "shapes": [_ball(-12.5, 27, 0, 4)]},
-    # Fins standing on top of both leg housings.
-    {"name": "lt_fin", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-8, 32, 0],
-     "shapes": [box([-9, 31, -1], [-7, 32, 2], "armor"), box([-8, 33, 0], [-8, 36, 1], "plate"),
-                box([-8, 33, 2], [-8, 34, 2], "plate")]},
-]
-
 ANVIL_EXTRAS = [
     # Horn-shaped vents rising from the top of each side torso, angled outward.
     {"name": "lt_horn", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-4, 34, 0],
@@ -251,15 +223,7 @@ SPECS = [
           arms={"type": "pod", "pod_len": 10, "pod_h": 4},
           signature="barrel-chested heavy with smokestack sensor pylons on its back and LRM 20 racks on the shoulders",
           variants=["grand_crusader_grnd02", "grand_crusader_grnd02b"]),
-    biped("naginata", "naginata_ngc3a", 95, hip_y=18, leg_scale=0.85, racks="chest", rack_cols=3, rack_depth=2,
-          extras=NAGINATA_EXTRAS, assemblies=["lt_fin", "ll_shin"],
-          proportions={"legs": 0.45},  # newer PLOG art: blocky, short thick legs
-          torso={"w": 9, "front": 6, "rear": 5, "profile": BOXY, "ct_half": 3},
-          head={"style": "dome", "w": 3, "h": 3, "d": 4, "sink": 2},
-          arms={"type": "pod", "pod_len": 9, "pod_h": 6, "fore_w": 4, "upper": 6, "pad": [5, 4, 5], "drop": 1},
-          # Tyler: the lower legs were squashed; the art has tall straight shin pillars.
-          legs={"type": "plantigrade", "x": 6, "thigh": 4, "shin": 3, "foot": 7, "knee_y": 12},
-          signature="blocky assault: LRM boxes on both shoulders and the right forearm, ER PPC left arm, swept back fins"),
+    # naginata is sculpted by hand: tools/vx_sculpt/chassis/naginata.py
     biped("o_bakemono", "o_bakemono_obkm10", 80, hip_y=15,
           torso={"w": 9, "front": 6, "rear": 5, "lean": 1, "ct_half": 3,
                  "profile": [(0, 0.55, 0.7, 0.8), (4, 0.8, 0.9, 0.95), (7, 1.05, 1.0, 1.0),
@@ -302,18 +266,7 @@ SPECS = [
           head={"style": "dome", "w": 3, "h": 4, "d": 4},
           arms={"type": "pod", "pod_len": 10, "pod_h": 5},
           signature="heavy with an Arrow IV launcher arm and a heavy PPC gun arm"),
-    biped("war_dog", "war_dog_wrdg02fc", 75, leg_scale=1.1, extras=WAR_DOG_EXTRAS,
-          barrels="turret", turret={"in": -2, "y": 7, "z": 1},  # LT laser in the leg housing
-          proportions={"legs": 0.5},  # Tyler's TRO art
-          # Tyler: the legs run up to the shoulders, mounted between the torso and the arms.
-          torso={"w": 5, "front": 6, "rear": 5, "lean": 2, "ct_half": 3, "round": True,
-                 "column": {"w": 4, "d": 5, "down": 5, "rise": 2},
-                 "profile": [(0, 0.8, 0.8, 0.8), (4, 1.0, 1.0, 1.0), (9, 1.0, 1.0, 0.95), (12, 0.8, 0.85, 0.8)]},
-          head={"style": "dome", "w": 3, "h": 4, "d": 4, "sink": 2, "antenna": True},
-          arms={"type_r": "pod", "pod_len": 12, "pod_h": 5, "fore_w": 3, "round_pod": True, "gun_len": 3,
-                "upper": 7, "fore": 6, "w": 2, "pad": [3, 3, 3], "drop": 3},
-          legs={"x": 7, "thigh": 2, "shin": 3, "foot": 7, "knee_y": 10, "kneecap": True},
-          signature="narrow torso between leg housings that rise to the shoulders, arms outside them: sphere on the left arm, long Gauss arm"),
+    # war_dog is sculpted by hand: tools/vx_sculpt/chassis/war_dog.py
     biped("anubis", "anubis_abs3l", 30, hip_y=17, rack_cols=2, rack_slope=3, leg_scale=1.4,
           proportions={"legs": 0.6},  # measured off the TRO line art
           torso={"w": 6, "front": 5, "rear": 3, "ct_half": 3, "round": True,  # Tyler: shorter torso

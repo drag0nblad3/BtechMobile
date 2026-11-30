@@ -259,6 +259,29 @@ the sheet mounts them:
   (`data/voxels/vehicles/<id>.json`) and squads (`battle_armor/<id>.json`),
   regenerated only for records carrying their own `sculpt_revision`.
 
+### Hand sculpts (one module per chassis)
+
+The biped template gives every 'Mech the same stock body, so chassis are being
+moved to hand sculpts: `tools/vx_sculpt/chassis/<id>.py` draws every part
+itself (torso, head, each limb, each weapon) from that chassis's references,
+with the small helpers in `tools/vx_sculpt/sculpt.py` (`part`, `mirrored`,
+`circle`/`ring`/`disc` for round sections, `ball`, `barrel`). Each module
+writes its `FEATURES` list (what the references show) before any shapes; the
+recipe carries it and `tools/capture_assemblies.gd` prints it on the review
+sheet. `python3 tools/vx_sculpt/sculpt.py /tmp/out [id...]`; a chassis moved
+here is removed from `biped_specs.py`.
+
+Check a sculpt against its reference at the reference's own camera angle:
+
+```sh
+xvfb-run -a godot --rendering-method gl_compatibility --resolution 900x1000 \
+  -s tools/vx_compare.gd -- /tmp/v.png war_dog 28 22   # yaw left, pitch down
+python3 tools/vx_sculpt/compare_sheet.py /tmp/cmp.png ref.jpg /tmp/v.png
+```
+
+The sheet scales both to one height with guides every tenth, so knee, hip,
+shoulder and head levels can be read off side by side.
+
 All write loose recipes into a folder; copy them into `data/voxels/`,
 `repack`, copy the catalog over and delete the loose files, as above. Tests:
 `test_vx_record_sheet_bipeds.gd`, `test_vx_record_sheet_support.gd`.
