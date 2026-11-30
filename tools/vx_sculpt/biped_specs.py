@@ -73,8 +73,8 @@ def _crown(top, z0, z1, r=8):
     return shapes
 
 
-HURON_EXTRAS = [{"name": "ct_crown", "loc": "CT", "parent": "ct", "pivot": [0, 26, 1],
-                 "shapes": _crown(26, 0, 3)}]
+HURON_EXTRAS = [{"name": "ct_crown", "loc": "CT", "parent": "ct", "pivot": [0, 33, 1],
+                 "shapes": _crown(33, 0, 3, 7)}]
 
 MEN_SHEN_EXTRAS = [
     # The painted "shark mouth": dark slot with armour teeth under the nose.
@@ -256,12 +256,13 @@ SPECS = [
           legs={"type": "digitigrade", "x": 4, "thigh": 2, "shin": 2, "foot": 5, "knee_y": 10, "hock_y": 6},
           signature="fast jumping light 'Mech on bird legs with an SRM arm, a laser arm and chest lasers",
           variants=["osiris_osr4d", "osiris_osr5d"]),
-    biped("huron_warrior", "huron_warrior_hurwor4l", 50, extras=HURON_EXTRAS, leg_scale=0.85,
-          proportions={"legs": 0.45},  # TRO art: hunched, long arms to the knees
-          torso={"w": 8, "front": 5, "rear": 5, "lean": 2, "round": True},
-          head={"style": "dome", "w": 3, "h": 3, "d": 4, "sink": 2},
-          arms={"type_l": "pod", "pod_len": 9, "pod_h": 4, "upper": 8, "fore": 9, "drop": 3, "reach": 1},
-          signature="hunched medium with a radial cooling crown, a Gauss rifle hand and an ER large laser arm"),
+    biped("huron_warrior", "huron_warrior_hurwor4l", 50, extras=HURON_EXTRAS, leg_scale=1.3,
+          proportions={"legs": 0.55},  # Tyler: taller and thinner than the hunched TRO pose
+          torso={"w": 6, "front": 5, "rear": 4, "lean": 1, "round": True, "ct_half": 3},
+          head={"style": "dome", "w": 2, "h": 3, "d": 4, "sink": 2},
+          arms={"type_l": "pod", "pod_len": 9, "pod_h": 4, "upper": 6, "fore": 6, "w": 2, "fore_w": 2},
+          legs={"x": 4, "thigh": 2, "shin": 2, "foot": 6, "knee_y": 10, "kneecap": True},
+          signature="tall medium with a radial cooling crown, a Gauss rifle along the right forearm and an ER large laser arm"),
     biped("komodo", "komodo_kim2", 45,
           torso={"w": 8, "front": 6, "rear": 4, "profile": TAPER, "lean": 3},
           head={"style": "wedge", "w": 2, "h": 3, "d": 6, "z": -2, "sink": 2},

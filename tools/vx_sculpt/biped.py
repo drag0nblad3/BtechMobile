@@ -282,25 +282,45 @@ def arm_parts(st, sheet, side):
             g, muzzle = gun_face(guns, x0, x1, gy0 + 1 if gy1 - gy0 > 3 else gy0, gy1, -4)
             gun_shapes = _mount(x0, x1, gy0, gy1, -4) + g
     else:
-        y1, y0 = ey - 1, ey - fl
+        # Elbow always bent (Tyler): the forearm points forward from the
+        # elbow, so weapons run along it instead of jutting off a hanging arm.
+        fh = a.get("fore_h", 2 * fw)
+        y1, y0 = ey - 1, ey - fh
         x1, x0 = ex + fw - 1, ex - fw + 1
-        fore_shapes += [shell([x0, y0, -fw], [x1, y1, fw - 1], "armor", "frame"),
-                        box([x0 - 1, y0 + 1, -fw + 1], [x0 - 1, y1 - 1, fw - 2], "plate")]
-        if guns:
-            # Barrels jut forward from the forearm's front face.
-            g, muzzle = gun_face(guns, x0, x1, y0, y1, -fw)
-            gun_shapes = _mount(x0, x1, y0, y1, -fw) + g
-        if kind == "fist":
-            fore_shapes += [box([x0, y0 - 2, -fw + 1], [x1, y0 - 1, fw - 2], "frame"),
-                            box([x0, y0 - 3, -fw + 1], [x1, y0 - 3, -fw + 2], "joint")]
+        zf = -fl  # front face of the forearm
+        fore_shapes += [shell([x0, y0, zf], [x1, y1, fw - 1], "armor", "frame"),
+                        box([x0 - 1, y0 + 1, zf + 1], [x1 + 1, y0 + 1, fw - 2], "plate")]
+        if kind == "fist":  # hand on the end of the forearm
+            fore_shapes += [box([x0, y0, zf - 2], [x1, y1 - 1, zf - 1], "frame"),
+                            box([x0, y0, zf - 3], [x1, y0 + 1, zf - 3], "joint")]
+        if guns and kind == "fist":
+            # Weapon strapped along the outside of the forearm, firing past the hand.
+            gx1, gx0 = x0 - 1, x0 - 3
+            gy0, gy1 = y0 + 1, y1
+            gun_shapes = [shell([gx0, gy0, zf + 1], [gx1, gy1, fw - 2], "armor", "frame")]
+            g, muzzle = gun_face(guns, gx0, gx1, gy0, gy1, zf + 1)
+            gun_shapes += g
+        elif guns:
+            g, muzzle = gun_face(guns, x0, x1, y0, y1, zf)
+            gun_shapes = _mount(x0, x1, y0, y1, zf) + g
     melee = sheet["melee"].get(loc)
-    if melee:
+    if melee and kind not in ("pod", "claw"):
+        mx = (x0 + x1) // 2
+        hz = zf - 2  # the hand
+        if melee == "sword":
+            fore_shapes += [box([mx, y0 + 1, hz - 2], [mx, y1 - 1, hz - 1], "frame"),
+                            box([mx, y0 + 1, hz - 14], [mx, y0 + 2, hz - 3], "trim"),
+                            box([mx, y0 + 3, hz - 13], [mx, y0 + 3, hz - 3], "plate")]
+        else:  # hatchet / club / mace: a head held out in front of the fist
+            fore_shapes += [box([mx, y0, hz - 3], [mx, y1 + 2, hz - 1], "frame"),
+                            box([mx, y1 - 1, hz - 6], [mx, y1 + 3, hz - 3], "trim")]
+    elif melee:
         mx = (x0 + x1) // 2
         if melee == "sword":
             fore_shapes += [box([mx, y0 - 3, -fw - 1], [mx, y0 - 2, fw - 2], "frame"),
                             box([mx, y0 - 2, -fw - 14], [mx, y0 - 2, -fw - 2], "trim"),
                             box([mx, y0 - 3, -fw - 13], [mx, y0 - 3, -fw - 2], "plate")]
-        else:  # hatchet / club / mace: a head on the forearm
+        else:
             fore_shapes += [box([mx, y0 - 3, -fw - 1], [mx, y1 - 1, -fw - 1], "frame"),
                             box([mx, y0 - 3, -fw - 5], [mx, y0 + 1, -fw - 2], "trim")]
     if reach:
@@ -817,6 +837,18 @@ def recipe(st, sheet, high):
     return out
 
 
+def lint(st):
+    """Build-checklist warnings (docs/graphics/voxel-model-format.md)."""
+    out = []
+    if "type" not in st["legs"]:
+        out.append("legs.type unset: pick the knee direction from the art")
+    if not st.get("proportions"):
+        out.append("no proportions measured off a reference")
+    elif st["proportions"].get("legs", 0.5) < 0.45:
+        out.append("legs under 0.45 of the height: check against a miniature, not posed art")
+    return out
+
+
 def write(out_dir, specs, only=None):
     from vx_weapons import load_sheet
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -825,6 +857,8 @@ def write(out_dir, specs, only=None):
         if only and st["id"] not in only:
             continue
         sheet = load_sheet(st["unit"])
+        for w in lint(st):
+            print("lint %s: %s" % (st["id"], w), file=sys.stderr)
         for high in (False, True):
             r = recipe(st, sheet, high)
             path = out_dir / ((st["id"] if high else st["id"] + "_shape") + ".json")
