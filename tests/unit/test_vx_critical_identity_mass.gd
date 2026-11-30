@@ -4,7 +4,7 @@ extends TestCase
 ## absolute test coordinate or a hard-coded chassis voxel count.
 
 ## Initially critical chassis later rebuilt by hand from their reference art.
-const HAND_RESCULPTED := ["falconer"]
+const HAND_RESCULPTED := ["falconer", "hellspawn"]
 
 
 func test_all_critical_models_have_different_primary_geometry() -> void:
