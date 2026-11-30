@@ -31,7 +31,7 @@ from vx_shapes import box, erase, loft  # noqa: E402,F401
 from vx_weapons import load_sheet  # noqa: E402
 
 REVISION = "chassis-sculpt-20261130"
-CHASSIS = ["war_dog", "naginata", "hellstar", "fire_falcon", "grand_crusader", "o_bakemono", "bombardier", "patriot", "osiris", "komodo", "hunchback"]
+CHASSIS = ["war_dog", "naginata", "hellstar", "fire_falcon", "grand_crusader", "o_bakemono", "bombardier", "patriot", "osiris", "komodo", "hunchback", "urbanmech", "king_crab", "summoner"]
 
 
 def part(name, loc, shapes, parent=None, pivot=(0, 0, 0), joint=None):
@@ -166,6 +166,26 @@ def _strict(shape):
 def strict_parts(parts):
     for p in parts:
         p["shapes"] = [q for s in p["shapes"] for q in _strict(s)]
+    return parts
+
+
+def lift(parts, dy, muzzles=None):
+    """Move whole parts (and their muzzles) up by dy cells (dy an int)."""
+    for p in parts:
+        p["pivot"] = [p["pivot"][0], p["pivot"][1] + dy, p["pivot"][2]]
+        for sh in p["shapes"]:
+            for k in ("box", "erase", "shell"):
+                if k in sh:
+                    sh[k] = [[a[0], a[1] + dy, a[2]] for a in sh[k]]
+            if "loft" in sh:
+                for sec in sh["loft"]["sections"]:
+                    if sh["loft"]["axis"] == "y":
+                        sec["at"] += dy
+                    else:
+                        sec["polygon"] = [[u, round(v + dy, 3)] for u, v in sec["polygon"]]
+    for k, m in (muzzles or {}).items():
+        if m:
+            muzzles[k] = [m[0], m[1] + dy, m[2]]
     return parts
 
 
