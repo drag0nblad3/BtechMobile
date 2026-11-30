@@ -1,0 +1,100 @@
+"""Falconer FLC-8R, sculpted from the 3055 TRO and Upgrade line art and the
+Shattered Fortress painting.
+
+Read off the art (~38 cells tall):
+  a low hunched torso (22-31) pushed forward between the legs, the cockpit a
+  barred canopy on the top front with two antennae behind it; two long
+  rounded housings run back over the top; small medium laser ports in each
+  side torso front; slim arms from round shoulder joints, a thin ER PPC
+  barrel along the left forearm and a fat Gauss barrel along the right;
+  wide-set legs whose shins are tall angular blades rising to a point above
+  the knee, on long flat feet.
+"""
+from sculpt import ball, box, disc, erase, loft, mirrored, part, ring, tube, tube_box, xdrum, yloft, zloft  # noqa: F401
+
+UNIT = "falconer_flc8r"
+VOXEL_SIZE = 0.056
+SUBDIVIDE = 3
+LEGS = "plantigrade"
+REFERENCES = ["/mnt/project-files/voxel/references/falconer/FLC-Falconer.png",
+              "/mnt/project-files/voxel/references/falconer/Falconer_S24.jpg",
+              "/mnt/project-files/voxel/references/falconer/3055u_Falconer.jpg"]
+SIGNATURE = ("low hunched torso with a barred canopy and two long top housings, thin ER PPC and fat Gauss "
+             "forearms, wide legs with tall angular blade shins rising past the knee")
+FEATURES = [
+    "low hunched torso pushed forward between the legs",
+    "barred canopy on the top front, two antennae behind it",
+    "two long rounded housings running back over the top",
+    "medium laser ports in each side torso front",
+    "thin ER PPC barrel along the left forearm, fat Gauss barrel along the right",
+    "wide-set legs: shins are tall angular blades rising to a point above the knee",
+    "long flat feet",
+]
+PROPORTIONS = {"legs": 0.5}
+ASSEMBLIES = ["hd", "lt_gun", "rt_gun", "la_guns", "ra_guns"]
+
+LX = -6
+
+
+def body():
+    ct = [yloft("armor", [(17, 0, 2.6, 3, 3, 0.8), (21, 0, 3, 3.4, 3.4, 1.0)]),                    # pelvis
+          yloft("armor", [(21, 0, 2.8, 4.5, 3.5, 1.2), (25, 0, 3.4, 6.5, 4, 1.6), (29, 0, 3.2, 7, 4.5, 1.6),
+                          (31, 0, 2.4, 6, 4, 1.2)]),
+          xdrum(-7, 7, 19, 0, 1.6, "joint")]
+    hd = [yloft("armor", [(26, 0, 2.2, 7.5, 0, 1.0), (30, 0, 2.2, 7.5, 0, 1.0), (32, 0, 1.6, 6, 0, 0.6)]),
+          box([-2, 30, -7], [1, 31, -6], "glow")]
+    for x in (-1, 0):
+        hd.append(box([x, 30, -7], [x, 31, -7], "frame"))                    # canopy bars
+    for x in (-2, 1):
+        hd.append(box([x, 33, 0], [x, 37, 0], "frame"))                      # antennae
+    lt = [yloft("armor", [(22, -5, 2, 4, 3.5, 1.0), (28, -5.3, 2.4, 5, 4, 1.2), (30, -5, 2, 4.5, 3.6, 1.0)]),
+          zloft("armor", [(-4, -3.5, 32, 1.4, 1.4, 0.5), (-2, -3.5, 32, 2, 2, 0.7), (6, -3.5, 32, 2, 2, 0.7),
+                          (8, -3.5, 32, 1.4, 1.4, 0.4)])]                                       # top housing
+    g = [box([-7, 24, -5], [-4, 26, -5], "plate")]
+    for x in (-6, -5):
+        g.append(erase([x, 25, -5], [x, 25, -5]))                            # medium laser ports
+    return [part("ct", "CT", ct, pivot=(0, 26, 0)),
+            part("hd", "HD", hd, parent="ct", pivot=(0, 30, -4)),
+            part("lt", "LT", lt, parent="ct", pivot=(-5, 27, 0)),
+            part("lt_gun", "LT", g, parent="lt", pivot=(-5.5, 25, -5))], [-5.5, 25.5, -5.0]
+
+
+def leg():
+    thigh = [yloft("armor", [(13, LX, 2, 2.4, 2.4, 0.7), (19, LX, 2.2, 2.8, 2.6, 0.8)])]
+    shin = [yloft("armor", [(2, LX, 2, 2.8, 2.6, 0.7), (8, LX, 2.4, 3.2, 3, 0.9), (13, LX, 2, 2.6, 2.6, 0.7)])]
+    for y in range(8, 27):
+        w = 2 if y < 20 else (1 if y < 24 else 0)
+        zf = -5 - min(y - 8, 12) // 4                                       # leans forward as it rises
+        shin.append(box([-6 - w, y, zf], [-6 + w, y, zf + 2], "plate"))                         # shin blade
+    foot = [yloft("armor", [(0, LX, 2.6, 6.5, 3.5, 0.8), (2, LX, 2.2, 4.5, 2.8, 0.6)])]
+    return [part("ll", "LL", thigh, pivot=(LX, 19, 0), joint="hip"),
+            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 13, 0), joint="knee"),
+            part("ll_foot", "LL", foot, parent="ll_shin", pivot=(LX, 2, 0), joint="ankle")]
+
+
+def arm():
+    sh = [xdrum(-9.5, -7.5, 27, 0, 2, "joint")]
+    upper = [yloft("frame", [(21, -10.5, 1.2, 1.4, 1.4, 0.3), (27, -10.5, 1.4, 1.6, 1.6, 0.4)])]
+    fore = [zloft("armor", [(-6, -10.5, 20.5, 1.5, 1.7, 0.5), (2, -10.5, 20.5, 1.7, 1.9, 0.6)])]
+    g, m = tube(-11, 21, -6, -14, 1.12)                                      # ER PPC
+    g.insert(1, loft("z", [(-9, ring(-11, 21, 1.6)), (-8, ring(-11, 21, 1.6))], "frame"))
+    return [part("la", "LA", sh, parent="lt", pivot=(-8.5, 27, 0), joint="shoulder"),
+            part("la_upper", "LA", upper, parent="la", pivot=(-10.5, 26, 0)),
+            part("la_fore", "LA", fore, parent="la_upper", pivot=(-10.5, 21, 0)),
+            part("la_guns", "LA", g, parent="la_fore", pivot=(-11, 21, -7))], m
+
+
+def gauss():
+    g, m = tube(10, 20, -6, -12, 1.8)                                        # Gauss rifle
+    g.insert(1, loft("z", [(-12, ring(10, 20, 2.3)), (-11, ring(10, 20, 2.3))], "frame"))
+    return part("ra_guns", "RA", g, parent="ra_fore", pivot=(10, 20, -7)), m
+
+
+def parts(sheet):
+    bd, tm = body()
+    bd += [mirrored(p) for p in bd[2:]]
+    la, lm = arm()
+    rg, rm = gauss()
+    ll = leg()
+    return (bd + la + [mirrored(p) for p in la[:3]] + [rg] + ll + [mirrored(p) for p in ll],
+            {"LT": tm, "RT": [-tm[0], tm[1], tm[2]], "LA": lm, "RA": rm})
