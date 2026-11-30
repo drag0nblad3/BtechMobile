@@ -111,10 +111,17 @@ ANVIL_EXTRAS = [
                 box([-6, 37, -1], [-5, 38, 0], "plate"), erase([-6, 38, -1], [-6, 38, -1])]},
 ]
 
+
+def _cone(cx, cy, z0, z1, r):
+    """Tapered nose cone along -z from a round base (Bowman's head)."""
+    from biped import rrect
+    from vx_shapes import loft
+    secs = [(z1, 0.5), ((z0 + z1) // 2, 0.6 * r), (z0 - 1, r), (z0, r)]
+    return loft("z", [(z, [(u, v + cy) for u, v in rrect(k, k, k, k * 0.6, cx)]) for z, k in secs], "armor")
+
 BOWMAN_EXTRAS = [
     # Tyler: the head has a nose, a short cone jutting out under the visor.
-    {"name": "hd_nose", "loc": "HD", "parent": "hd", "pivot": [0, 25, -7],
-     "shapes": [box([-1, 24, -10], [0, 26, -6], "armor"), erase([-1, 26, -10], [0, 26, -9])]},
+    {"name": "hd_nose", "loc": "HD", "parent": "hd", "pivot": [0, 25, -7], "shapes": [_cone(-0.5, 25, -5, -13, 3.0)]},
     # Round pad on the outside of each knee.
     {"name": "ll_kneepad", "loc": "LL", "parent": "ll_shin", "mirror": True, "pivot": [-8, 11, 0],
      "shapes": [box([-9, 10, -2], [-7, 13, 1], "armor"),
