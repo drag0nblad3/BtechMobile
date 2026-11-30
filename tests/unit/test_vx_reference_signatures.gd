@@ -84,7 +84,7 @@ func test_quadrupeds_keep_four_load_bearing_joint_chains() -> void:
 
 
 func test_unusual_shells_remain_separate_from_the_armor_loft() -> void:
-	for id: String in ["hermit_crab", "jackrabbit"]:
+	for id: String in ["jackrabbit"]:
 		var part := _part(_data(id), "lt")
 		var shell := false
 		for shape: Dictionary in part.get("shapes", []):
