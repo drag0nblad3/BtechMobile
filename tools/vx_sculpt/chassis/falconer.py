@@ -8,8 +8,8 @@ Read off the art (~38 cells tall):
   rounded housings run back over the top; small medium laser ports in each
   side torso front; slim arms from round shoulder joints, a thin ER PPC
   barrel along the left forearm and a fat Gauss barrel along the right;
-  wide-set legs whose shins are tall angular blades rising to a point above
-  the knee, on long flat feet.
+  wide-set straight legs, each thigh carrying a tall angular blade that
+  rises past the hip to a point beside the top housings, on long flat feet.
 """
 from sculpt import ball, box, disc, erase, loft, mirrored, part, ring, tube, tube_box, xdrum, yloft, zloft  # noqa: F401
 
@@ -21,14 +21,14 @@ REFERENCES = ["/mnt/project-files/voxel/references/falconer/FLC-Falconer.png",
               "/mnt/project-files/voxel/references/falconer/Falconer_S24.jpg",
               "/mnt/project-files/voxel/references/falconer/3055u_Falconer.jpg"]
 SIGNATURE = ("low hunched torso with a fighter-style canopy nose and two long top housings, thin ER PPC and fat Gauss "
-             "forearms, wide legs with tall angular blade shins rising past the knee")
+             "forearms, wide legs with tall angular thigh blades rising past the hips")
 FEATURES = [
     "low hunched torso pushed forward between the legs",
     "fighter-style cockpit nose pod jutting forward, barred bubble canopy on top, two antennae behind",
     "two long rounded housings running back over the top",
     "medium laser ports in each side torso front",
     "thin ER PPC barrel along the left forearm, fat Gauss barrel along the right",
-    "wide-set legs: shins are tall angular blades rising to a point above the knee",
+    "wide-set straight legs: each thigh carries a tall angular blade rising past the hip to a point",
     "long flat feet",
 ]
 PROPORTIONS = {"legs": 0.5}
@@ -64,15 +64,19 @@ def body():
 
 
 def leg():
-    thigh = [yloft("armor", [(13, LX, 2, 2.4, 2.4, 0.7), (19, LX, 2.2, 2.8, 2.6, 0.8)])]
-    shin = [yloft("armor", [(2, LX, 2, 2.8, 2.6, 0.7), (8, LX, 2.4, 3.2, 3, 0.9), (13, LX, 2, 2.6, 2.6, 0.7)])]
-    for y in range(8, 27):
-        w = 2 if y < 20 else (1 if y < 24 else 0)
-        zf = -5 - min(y - 8, 12) // 4                                       # leans forward as it rises
-        shin.append(box([-6 - w, y, zf], [-6 + w, y, zf + 2], "plate"))                         # shin blade
+    thigh = [yloft("armor", [(12, LX, 2, 2.4, 2.4, 0.7), (19, LX, 2.2, 2.8, 2.6, 0.8)])]
+    for y in range(10, 35):
+        w = 2 if y < 28 else (1 if y < 32 else 0)
+        zb = -4 + (y - 10) * 7 // 24                                         # leans back as it rises
+        d = 4 if y < 26 else (3 if y < 31 else 1)
+        thigh.append(box([-11 + (2 - w), y, zb], [-9, y, zb + d], "plate"))      # thigh blade
+    thigh.append(box([-9, 12, -3], [-8, 19, 1], "plate"))                  # blade root
+    shin = [yloft("armor", [(2, LX, 2, 2.8, 2.6, 0.7), (8, LX, 2.4, 3.2, 3, 0.9), (12, LX, 2, 2.6, 2.6, 0.7)])]
+    for y in range(5, 12):
+        shin.append(box([-7, y, -4 - (y - 5) // 3], [-5, y, -3], "plate"))                     # angled shin plate
     foot = [yloft("armor", [(0, LX, 2.6, 6.5, 3.5, 0.8), (2, LX, 2.2, 4.5, 2.8, 0.6)])]
     return [part("ll", "LL", thigh, pivot=(LX, 19, 0), joint="hip"),
-            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 13, 0), joint="knee"),
+            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 12, 0), joint="knee"),
             part("ll_foot", "LL", foot, parent="ll_shin", pivot=(LX, 2, 0), joint="ankle")]
 
 

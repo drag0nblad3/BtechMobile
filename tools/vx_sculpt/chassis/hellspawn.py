@@ -6,27 +6,27 @@ Read off the art (~40 cells tall):
   centre and an antenna beside it; a tall LRM 10 box on each shoulder, its
   port grid facing forward and its lid flipped up behind; short fat arm
   pods held forward at chest height, each with a laser barrel; a pulse
-  laser port in the right chest; reverse-jointed legs with big knee blocks
-  carrying a grille, slim hocks and broad toed feet.
+  laser port in the right chest; long straight legs with big knee blocks
+  carrying a grille and broad toed feet.
 """
 from sculpt import ball, box, disc, erase, loft, mirrored, part, ring, tube, tube_box, xdrum, yloft, zloft  # noqa: F401
 
 UNIT = "hellspawn_hsn7d"
 VOXEL_SIZE = 0.056
 SUBDIVIDE = 3
-LEGS = "digitigrade"
+LEGS = "plantigrade"
 REFERENCES = ["/mnt/project-files/voxel/references/hellspawn/Experimental_Hellspawn.jpg",
               "/mnt/project-files/voxel/references/hellspawn/MWO_Hellspawn.png",
               "/mnt/project-files/voxel/references/hellspawn/MW4-M_Hellspawn.png"]
 SIGNATURE = ("wide flat box torso with a small cockpit hump, a tall lidded LRM box on each shoulder, short fat "
-             "arm pods held forward, reverse-jointed legs with grilled knee blocks")
+             "arm pods held forward, long straight legs with grilled knee blocks")
 FEATURES = [
     "wide flat box torso",
     "small cockpit hump with a canopy on top centre, antenna beside it",
     "tall LRM 10 box on each shoulder, port grid forward, lid flipped up behind",
     "short fat arm pods held forward at chest height, a laser barrel in each",
     "pulse laser port in the right chest",
-    "reverse-jointed legs: big knee blocks with a grille, slim hocks, broad toed feet",
+    "long straight legs: big knee blocks with a grille, broad toed feet",
 ]
 PROPORTIONS = {"legs": 0.56}
 ASSEMBLIES = ["hd", "lt_gun", "rt_gun", "la_guns", "ra_guns", "ra_lrm"]
@@ -64,18 +64,16 @@ def chest_port():
 
 
 def leg():
-    thigh = [yloft("armor", [(16, LX, 2.4, 3, 3, 0.7), (23, LX, 2.8, 3.4, 3.4, 0.8)])]
-    shin = [yloft("armor", [(9, LX, 2.4, 3.2, 3, 0.8), (16, LX, 2.6, 3.4, 3, 0.8)]),
-            box([-7, 10, -5], [-3, 13, -4], "plate")]                                             # knee block
-    for y in (11, 12):
+    thigh = [yloft("armor", [(15, LX, 2.4, 3, 3, 0.7), (23, LX, 2.8, 3.4, 3.4, 0.8)])]
+    shin = [yloft("armor", [(3, LX, 2.4, 3, 2.8, 0.7), (9, LX, 2.8, 3.6, 3.2, 0.9), (15, LX, 2.6, 3.2, 3, 0.8)]),
+            box([-7, 9, -5], [-3, 13, -4], "plate")]                                              # knee block
+    for y in (10, 12):
         shin.append(box([-6, y, -5], [-4, y, -5], "recess"))                 # grille
-    tarsus = [yloft("armor", [(3, LX, 1.6, 1.8, 1.8, 0.4), (9, LX, 1.8, 2, 2, 0.5)])]
-    foot = [yloft("armor", [(0, LX, 2.6, 5.5, 3, 0.6), (2, LX, 2.2, 3.6, 2.4, 0.5), (3, LX, 1.6, 2, 1.8, 0.4)]),
-            erase([-5, 0, -6], [-4, 1, -4])]                                                      # toes
+    foot = [yloft("armor", [(0, LX, 2.8, 5.5, 3.2, 0.7), (3, LX, 2.4, 3.6, 2.8, 0.5)]),
+            erase([-5, 0, -6], [-4, 1, -5])]                                                      # toes
     return [part("ll", "LL", thigh, pivot=(LX, 23, 0), joint="hip"),
-            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 16, 0), joint="knee"),
-            part("ll_tarsus", "LL", tarsus, parent="ll_shin", pivot=(LX, 9, 0), joint="hock"),
-            part("ll_foot", "LL", foot, parent="ll_tarsus", pivot=(LX, 2, 0), joint="ankle")]
+            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 15, 0), joint="knee"),
+            part("ll_foot", "LL", foot, parent="ll_shin", pivot=(LX, 2, 0), joint="ankle")]
 
 
 def arm():

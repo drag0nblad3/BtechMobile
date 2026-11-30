@@ -6,7 +6,7 @@ Read off the art (~33 cells tall):
   grilled vents down its sides; a dark cockpit window slit low in the
   front, a sensor chin pod under it; short arms hanging from under the
   front, each a gun box over a barrel with a scoop claw below; tall
-  reverse-jointed legs set wide at the sides with round hip joints and big
+  straight legs set wide at the sides with round hip and knee discs and big
   toed feet.
 """
 from sculpt import ball, box, disc, erase, loft, mirrored, part, ring, tube, tube_box, xdrum, yloft, zloft  # noqa: F401
@@ -14,17 +14,17 @@ from sculpt import ball, box, disc, erase, loft, mirrored, part, ring, tube, tub
 UNIT = "hermit_crab_hmc13"
 VOXEL_SIZE = 0.05
 SUBDIVIDE = 3
-LEGS = "digitigrade"
+LEGS = "plantigrade"
 REFERENCES = ["/mnt/project-files/voxel/references/hermit_crab/Hermit_Crab_RGilClan_v10.png"]
 SIGNATURE = ("hunched body under a big rounded shell with two long top housings, low cockpit window slit and chin "
-             "pod, short gun-box arms with scoop claws under the front, tall wide-set reverse-jointed legs")
+             "pod, short gun-box arms with scoop claws under the front, tall wide-set straight legs")
 FEATURES = [
     "hunched body under a big rounded shell carapace",
     "two long rounded housings along the top, a round hatch near each front corner",
     "grilled vents down the sides",
     "dark cockpit window slit low in the front, a sensor chin pod under it",
     "short arms under the front: gun box over a barrel, scoop claw below",
-    "tall reverse-jointed legs set wide at the sides, round hip joints",
+    "tall straight legs set wide at the sides, round hip and knee discs",
     "big toed feet",
 ]
 PROPORTIONS = {"legs": 0.55}
@@ -53,16 +53,15 @@ def body():
 
 
 def leg():
-    thigh = [yloft("armor", [(12, LX, 2.2, 2.8, 2.6, 0.8), (19, LX, 2.6, 3.2, 3, 0.9)]),
+    thigh = [yloft("armor", [(11, LX, 2.2, 2.8, 2.6, 0.8), (19, LX, 2.6, 3.2, 3, 0.9)]),
              xdrum(-12, -11, 18, 0, 1.6, "joint")]                                                 # round hip disc
-    shin = [yloft("armor", [(7, LX, 1.8, 2.6, 2.2, 0.6), (12, LX, 2.2, 3, 2.6, 0.8)])]
-    tarsus = [yloft("frame", [(3, LX, 1.2, 1.4, 1.4, 0.3), (7, LX, 1.4, 1.6, 1.6, 0.4)])]
-    foot = [yloft("armor", [(0, LX, 2.6, 5.5, 3.4, 0.6), (2, LX, 2.2, 3.6, 2.6, 0.5), (3, LX, 1.6, 2, 1.8, 0.4)]),
+    shin = [yloft("armor", [(3, LX, 2, 2.8, 2.4, 0.7), (11, LX, 2.4, 3.2, 2.8, 0.8)]),
+            xdrum(-12, -11, 11, 0, 1.6, "joint")]                                                  # round knee disc
+    foot = [yloft("armor", [(0, LX, 2.8, 5.5, 3.4, 0.6), (3, LX, 2.2, 3.4, 2.6, 0.5)]),
             erase([-10, 0, -6], [-9, 1, -4])]                                                      # toes
     return [part("ll", "LL", thigh, pivot=(LX, 18, 0), joint="hip"),
-            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 12, 0), joint="knee"),
-            part("ll_tarsus", "LL", tarsus, parent="ll_shin", pivot=(LX, 7, 0), joint="hock"),
-            part("ll_foot", "LL", foot, parent="ll_tarsus", pivot=(LX, 2, 0), joint="ankle")]
+            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 11, 0), joint="knee"),
+            part("ll_foot", "LL", foot, parent="ll_shin", pivot=(LX, 2, 0), joint="ankle")]
 
 
 def arm():

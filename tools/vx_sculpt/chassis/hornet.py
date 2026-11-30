@@ -5,27 +5,27 @@ Read off the art (~36 cells tall):
   a ball torso (21-35) whose top front is a big glazed bubble canopy with
   bars; a small five-tube LRM rack on its upper right; two fat jump jet
   barrels standing on its back; stubby side pods for arms, a laser barrel
-  out of each; long reverse-jointed legs with round knee hubs, slim hocks
-  and forked claw feet with a rear toe.
+  out of each; long straight legs with round knee hubs and forked claw
+  feet with a rear toe.
 """
 from sculpt import ball, box, disc, erase, loft, mirrored, part, ring, tube, tube_box, xdrum, yloft, zloft  # noqa: F401
 
 UNIT = "hornet_hnt151"
 VOXEL_SIZE = 0.05
 SUBDIVIDE = 3
-LEGS = "digitigrade"
+LEGS = "plantigrade"
 REFERENCES = ["/mnt/project-files/voxel/references/hornet/HNT-151HORNET.png",
               "/mnt/project-files/voxel/references/hornet/Hornet.jpg",
               "/mnt/project-files/voxel/references/hornet/Hornet_WolfsDragoonsSB.jpg"]
 SIGNATURE = ("ball torso with a big glazed bubble canopy over its top front, two fat jump jets on its back, stubby "
-             "laser side pods, long reverse-jointed legs with claw feet")
+             "laser side pods, long straight legs with claw feet")
 FEATURES = [
     "ball torso",
     "big glazed bubble canopy with bars over the top front",
     "small five-tube LRM rack on the upper right",
     "two fat jump jet barrels standing on the back",
     "stubby side pods for arms, a laser barrel out of each",
-    "long reverse-jointed legs: round knee hubs, slim hocks, forked claw feet with a rear toe",
+    "long straight legs: round knee hubs, forked claw feet with a rear toe",
 ]
 PROPORTIONS = {"legs": 0.55}
 ASSEMBLIES = ["hd", "rt_gun", "la_guns", "ra_guns"]
@@ -54,16 +54,14 @@ def rack():
 
 
 def leg():
-    thigh = [yloft("armor", [(14, LX, 1.6, 2, 2, 0.5), (20, LX, 1.8, 2.4, 2.2, 0.6)])]
-    shin = [yloft("armor", [(8, LX, 1.4, 2.2, 1.8, 0.5), (14, LX, 1.6, 2.4, 2, 0.6)]),
-            xdrum(-6, -1, 14, 0, 1.4, "joint")]                                                   # knee hub
-    tarsus = [yloft("frame", [(3, LX, 1, 1.2, 1.2, 0.3), (8, LX, 1.2, 1.4, 1.4, 0.3)])]
+    thigh = [yloft("armor", [(12, LX, 1.6, 2, 2, 0.5), (20, LX, 1.8, 2.4, 2.2, 0.6)])]
+    shin = [yloft("armor", [(3, LX, 1.4, 2.2, 1.8, 0.5), (12, LX, 1.6, 2.4, 2, 0.6)]),
+            xdrum(-6, -1, 12, 0, 1.4, "joint")]                                                   # knee hub
     foot = [yloft("armor", [(0, LX, 1.8, 5.5, 2.6, 0.5), (2, LX, 1.4, 3, 1.8, 0.4), (3, LX, 1.1, 1.6, 1.4, 0.3)]),
             erase([-4, 0, -6], [-4, 1, -3])]                                                      # forked claw
     return [part("ll", "LL", thigh, pivot=(LX, 20, 0), joint="hip"),
-            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 14, 0), joint="knee"),
-            part("ll_tarsus", "LL", tarsus, parent="ll_shin", pivot=(LX, 8, 0), joint="hock"),
-            part("ll_foot", "LL", foot, parent="ll_tarsus", pivot=(LX, 2, 0), joint="ankle")]
+            part("ll_shin", "LL", shin, parent="ll", pivot=(LX, 12, 0), joint="knee"),
+            part("ll_foot", "LL", foot, parent="ll_shin", pivot=(LX, 2, 0), joint="ankle")]
 
 
 def arm(r):
