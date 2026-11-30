@@ -1,7 +1,8 @@
 extends TestCase
 ## General face-connected mass and two-layer joint checks for newly hand-sculpted models.
 
-const MODELS := ["yeoman", "jackrabbit", "hermit_crab", "garm", "hornet", "hussar"]
+# Garm left this list when it was resculpted from its art (tools/vx_sculpt/chassis/garm.py).
+const MODELS := ["yeoman", "jackrabbit", "hermit_crab", "hornet", "hussar"]
 const AXES := [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.UP,
         Vector3i.DOWN, Vector3i.FORWARD, Vector3i.BACK]
 
@@ -65,9 +66,6 @@ func test_muzzles_are_at_real_openings() -> void:
         elif name == "jackrabbit":
             check_eq(m.muzzles[Location.LA].size(), 2)
             check_eq(m.muzzles[Location.RA].size(), 1)
-        elif name == "garm":
-            check_eq(m.muzzles[Location.LT].size(), 10)
-            check_eq(m.muzzles[Location.RT].size(), 1)
         elif name == "hermit_crab":
             check_eq(m.muzzles[Location.LA].size(), 1)
             check_eq(m.muzzles[Location.RA].size(), 1)
