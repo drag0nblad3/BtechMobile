@@ -235,7 +235,8 @@ def arm_parts(st, sheet, side):
     if kind == "pod":
         # Forearm swings forward: a long horizontal weapon housing.
         pl = a.get("pod_len", 10)
-        y1, y0 = ey - 1, ey - 1 - a.get("pod_h", 4) + 1
+        y1 = ey - 1 + a.get("pod_rise", 0)  # a raised launcher box reaches above the elbow
+        y0 = y1 - a.get("pod_h", 4) + 1
         x1, x0 = ex + fw - 1, ex - fw + 1
         if a.get("round_pod"):
             # Cylindrical housing (Clan gun arms): octagonal loft along z,
@@ -282,6 +283,8 @@ def arm_parts(st, sheet, side):
             g, muzzle = gun_face(guns, x0, x1, gy0 + 1 if gy1 - gy0 > 3 else gy0, gy1, -4)
             gun_shapes = _mount(x0, x1, gy0, gy1, -4) + g
     else:
+        if a.get("hang"):  # arms hanging straight (reference shows it): weapons point down the arm
+            return _hanging_arm(a, side, loc, up, fore_shapes, guns, kind, ex, ey, fw, fl)
         # Elbow always bent (Tyler): the forearm points forward from the
         # elbow, so weapons run along it instead of jutting off a hanging arm.
         fh = a.get("fore_h", 2 * fw)
@@ -307,7 +310,12 @@ def arm_parts(st, sheet, side):
     if melee and kind not in ("pod", "claw"):
         mx = (x0 + x1) // 2
         hz = zf - 2  # the hand
-        if melee == "sword":
+        if melee == "sword" and a.get("sword") == "up":  # held upright in the fist
+            fore_shapes += [box([mx, y0 + 1, hz - 2], [mx, y1 - 1, hz - 1], "frame"),
+                            box([mx - 1, y1, hz - 2], [mx + 1, y1, hz - 1], "plate"),     # guard
+                            box([mx, y1 + 1, hz - 2], [mx, y1 + 13, hz - 2], "trim"),     # blade
+                            box([mx, y1 + 1, hz - 1], [mx, y1 + 12, hz - 1], "plate")]
+        elif melee == "sword":
             fore_shapes += [box([mx, y0 + 1, hz - 2], [mx, y1 - 1, hz - 1], "frame"),
                             box([mx, y0 + 1, hz - 14], [mx, y0 + 2, hz - 3], "trim"),
                             box([mx, y0 + 3, hz - 13], [mx, y0 + 3, hz - 3], "plate")]
@@ -339,6 +347,50 @@ def arm_parts(st, sheet, side):
                   "shapes": mirror_shapes(fore_shapes)}]
         if gun_shapes:
             parts.append({"name": "ra_guns", "loc": "RA", "parent": "ra_fore", "pivot": [-ex, ey, -reach],
+                          "shapes": mirror_shapes(gun_shapes)})
+        if muzzle:
+            muzzle = [-muzzle[0], muzzle[1], muzzle[2]]
+    return parts, muzzle
+
+
+def _hanging_arm(a, side, loc, up, fore_shapes, guns, kind, ex, ey, fw, fl):
+    """Straight hanging forearm with its weapons running down it and muzzles
+    (or launcher tubes) opening at the bottom (Anvil miniature)."""
+    y1, y0 = ey - 1, ey - fl
+    x1, x0 = ex + fw - 1, ex - fw + 1
+    zb, zr = -fw, fw - 1
+    fore_shapes += [shell([x0, y0, zb], [x1, y1, zr], "armor", "frame")]
+    gun_shapes, muzzle = [], None
+    gx = x0
+    for g in guns[:2]:
+        if g["kind"] == "missile":  # launcher block under the forearm, tubes facing down
+            gun_shapes.append(box([x0, y0 - 3, zb], [x1, y0 - 1, zr], "armor"))
+            t = 2 if g.get("big") else 1
+            for tx in range(x0 + 1, x1 - t + 1, t + 1):
+                gun_shapes.append(erase([tx, y0 - 3, zb + 1], [tx + t - 1, y0 - 3, zb + t]))
+                muzzle = muzzle or [tx + t / 2.0, y0 - 3, zb + 1 + t / 2.0]
+            continue
+        sz, L = g["size"], g["length"]
+        gx0 = gx - sz  # strapped along the outside of the forearm
+        gun_shapes += [box([gx0, y0 - L + 3, zb + 1], [gx - 1, y1 - 1, zb + sz], "gun"),
+                       erase([gx0, y0 - L + 3, zb + 1], [gx - 1, y0 - L + 3, zb + sz])]
+        muzzle = muzzle or [gx0 + sz / 2.0, y0 - L + 3, zb + 1 + sz / 2.0]
+        gx = gx0 - 1
+    if kind == "fist":
+        fore_shapes += [box([x0, y0 - 2, zb + 1], [x1, y0 - 1, zr - 1], "frame"),
+                        box([x0, y0 - 3, zb + 1], [x1, y0 - 3, zb + 2], "joint")]
+    fore = {"name": "la_fore", "loc": "LA", "parent": "la", "pivot": [ex, ey, 0], "shapes": fore_shapes}
+    parts = [up, fore]
+    if gun_shapes:
+        parts.append({"name": "la_guns", "loc": "LA", "parent": "la_fore", "pivot": [ex, ey, 0],
+                      "shapes": gun_shapes})
+    if side == "r":
+        parts = [{"name": "ra", "loc": "RA", "parent": "rt", "pivot": [-up["pivot"][0], up["pivot"][1], 0],
+                  "joint": "shoulder", "shapes": mirror_shapes(up["shapes"])},
+                 {"name": "ra_fore", "loc": "RA", "parent": "ra", "pivot": [-ex, ey, 0],
+                  "shapes": mirror_shapes(fore_shapes)}]
+        if gun_shapes:
+            parts.append({"name": "ra_guns", "loc": "RA", "parent": "ra_fore", "pivot": [-ex, ey, 0],
                           "shapes": mirror_shapes(gun_shapes)})
         if muzzle:
             muzzle = [-muzzle[0], muzzle[1], muzzle[2]]
@@ -546,7 +598,7 @@ def torso_mount_parts(st, sheet):
             m = [ring[0][0] + 0.5, ring[0][1] + 0.5, zf - 1]
         if missiles and loc != "CT":
             # Ports stand for the launcher's tubes: up to 8, in a low wide box.
-            n = min(st.get("rack_tubes", 8), sum(g["tubes"] for g in missiles))
+            n = min(st.get("rack_tubes", 8), sum(g["tubes"] for g in missiles))  # ports stand for tubes
             style = st.get("racks", "shoulder")
         if missiles and loc != "CT" and style == "flank":
             fr, m = _flank_rack(st, n)
@@ -557,7 +609,10 @@ def torso_mount_parts(st, sheet):
             cols = st.get("rack_cols") or min(n, 2 if n <= 4 else 3 if n <= 6 else 4)
             rows = max(1, (n + cols - 1) // cols)
             bw, bh = cols * 2 + 1, rows * 2 + 1
-            if style == "top":  # one launcher centred on the torso roof
+            if style == "pad":  # sitting on the shoulder, straddling the arm joint
+                bx0, by0 = -int(t["w"]) - bw // 2 - 1, top + 1
+                zf = -bw // 2 + st.get("rack_z", 0)
+            elif style == "top":  # one launcher centred on the torso roof
                 bx0, by0 = -(bw // 2), top + 1
                 zf = -t["front"] - int(t.get("lean", 0)) + st.get("rack_z", 2)
             elif style == "shoulder":

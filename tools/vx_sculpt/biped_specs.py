@@ -84,6 +84,36 @@ NAGINATA_EXTRAS = [
                 erase([-7, 34, 1], [-7, 35, 3]), erase([-7, 35, 4], [-7, 35, 5])]},
 ]
 
+
+def _ball(cx, y0, cz, r):
+    """Rough sphere as a y-loft of rounded squares (War Dog's shoulder dome)."""
+    from biped import rrect
+    from vx_shapes import loft
+    secs = [(y0, 0.5), (y0 + 1, 0.8), (y0 + r - 1, 1.0), (y0 + r + 1, 1.0), (y0 + 2 * r - 1, 0.8), (y0 + 2 * r, 0.45)]
+    return loft("y", [(y, [(u, v + cz) for u, v in rrect(r * k, r * k, r * k, r * k * 0.7, cx)])
+                      for y, k in secs], "armor")
+
+
+WAR_DOG_EXTRAS = [
+    # Big sphere housing sitting on the left shoulder joint.
+    {"name": "la_dome", "loc": "LA", "parent": "la", "pivot": [-10, 28, 0],
+     "shapes": [_ball(-10.5, 27, 0, 4)]},
+    # Short fin standing on the right shoulder.
+    {"name": "rt_fin", "loc": "RT", "parent": "rt", "pivot": [5, 31, 1],
+     "shapes": [box([4, 29, 0], [6, 31, 3], "armor"), box([5, 32, 1], [5, 35, 2], "plate"),
+                box([5, 32, 3], [5, 33, 3], "plate")]},
+    # Chin plate under the sunken cockpit.
+    {"name": "ct_collar", "loc": "CT", "parent": "ct", "pivot": [0, 25, -7],
+     "shapes": [box([-4, 24, -8], [3, 25, -6], "plate")]},
+]
+
+ANVIL_EXTRAS = [
+    # Horn-shaped vents rising from the top of each side torso, angled outward.
+    {"name": "lt_horn", "loc": "LT", "parent": "lt", "mirror": True, "pivot": [-4, 34, 0],
+     "shapes": [box([-5, 32, -1], [-3, 34, 1], "armor"), box([-5, 35, -1], [-4, 36, 0], "plate"),
+                box([-6, 37, -1], [-5, 38, 0], "plate"), erase([-6, 38, -1], [-6, 38, -1])]},
+]
+
 MEN_SHEN_EXTRAS = [
     # The painted "shark mouth": dark slot with armour teeth under the nose.
     {"name": "ct_teeth", "loc": "CT", "parent": "ct", "pivot": [0, 22, -7],
@@ -162,11 +192,15 @@ SPECS = [
                 "gun_len": 8},
           legs={"x": 6, "thigh": 4, "shin": 3, "foot": 6, "knee_y": 7, "claws": True, "kneecap": True},
           signature="hunched Behemoth on short legs: long cowled gun arms and two Gauss barrels over the shoulders"),
-    biped("bowman", "bowman", 70, racks="shoulder",
-          torso={"w": 9, "front": 5, "rear": 5},
-          head={"style": "box", "w": 3, "h": 3, "d": 4},
-          arms={"type_r": "pod", "pod_len": 10, "pod_h": 6},
-          signature="missile boat with a big LRM box on the left shoulder and an Arrow IV launcher arm",
+    biped("bowman", "bowman", 70, racks="shoulder", rack_tubes=10, rack_cols=5, rack_depth=4, leg_scale=1.0,
+          proportions={"legs": 0.45},  # Tyler's TRO art: big domed body on thick legs
+          torso={"w": 8, "front": 6, "rear": 6, "round": True, "ct_half": 3,
+                 "profile": [(0, 0.7, 0.75, 0.8), (3, 0.95, 1.0, 1.0), (7, 1.05, 1.1, 1.05), (10, 0.95, 1.0, 0.95), (12, 0.6, 0.65, 0.6)]},
+          head={"style": "box", "w": 3, "h": 2, "d": 3, "sink": 4},
+          arms={"type_r": "pod", "upper": 4, "fore": 6, "w": 2, "fore_w": 3, "drop": 4,
+                "side_r": {"pod_len": 9, "pod_h": 11, "fore_w": 5, "pod_rise": 6, "upper": 4}},
+          legs={"x": 5, "thigh": 4, "shin": 4, "foot": 7, "knee_y": 9, "kneecap": True},
+          signature="domed missile boat: huge Arrow IV box raised on the right arm, LRM 20 box on the left shoulder, triple-laser left hand",
           variants=["bowman_4"]),
     biped("flamberge", "flamberge", 70, hip_y=18, racks="chest", rack_tubes=4, rack_depth=4, leg_scale=1.1, extras=FLAMBERGE_EXTRAS,
           proportions={"legs": 0.55},  # measured off the TRO line art
@@ -225,32 +259,40 @@ SPECS = [
           arms={"type": "none", "pod_h": 9, "pod_w": 7, "pod_y": 3, "pod_fwd": 1, "pod_len": 7},
           legs={"type": "digitigrade", "x": 5, "thigh": 4, "shin": 2, "foot": 7, "knee_y": 10, "hock_y": 6},
           signature="armless missile assault: launcher pods on both flanks and a rack on the left shoulder"),
-    biped("anvil", "anvil_anv8m", 60,
-          torso={"w": 8, "front": 5, "rear": 4},
-          head={"style": "skull", "w": 3, "h": 3, "d": 4},
-          arms={"type_r": "pod", "pod_len": 10, "pod_h": 6, "fore_w": 3},
-          signature="stocky heavy with a laser fist on the left and an Arrow IV launcher arm on the right"),
+    biped("anvil", "anvil_anv8m", 60, extras=ANVIL_EXTRAS, leg_scale=1.25,
+          proportions={"legs": 0.5},  # Tyler's miniature photo: egg body, long hanging arms
+          torso={"w": 9, "front": 6, "rear": 6, "round": True, "ct_half": 3,
+                 "profile": [(0, 0.6, 0.6, 0.7), (3, 0.9, 0.95, 0.95), (6, 1.05, 1.05, 1.0), (9, 1.0, 1.0, 0.95), (11, 0.7, 0.75, 0.7)]},
+          head={"style": "dome", "w": 2, "h": 2, "d": 3, "sink": 2},
+          arms={"type": "auto", "hang": True, "upper": 8, "fore": 9, "w": 2, "fore_w": 2, "drop": 3},
+          legs={"x": 4, "thigh": 2, "shin": 3, "foot": 5, "knee_y": 10},
+          signature="egg-bodied heavy with two horn vents on top and long hanging arms: laser hand and Arrow IV arm"),
     biped("bombardier", "bombardier_bmb05a", 65, leg_scale=1.35, proportions={"legs": 0.6},  # TRO art
           torso={"w": 9, "front": 5, "rear": 5, "profile": BOXY},
           head={"style": "box", "w": 3, "h": 3, "d": 4},
           arms={"type": "pod", "pod_len": 10, "pod_h": 6, "fore_w": 4},
           signature="boxy support 'Mech carrying an Arrow IV arm and a rocket-launcher arm"),
-    biped("no_dachi", "no_dachi_nda1k", 70, hip_y=18,
-          torso={"w": 8, "front": 5, "rear": 4, "profile": TAPER},
-          head={"style": "wedge", "w": 3, "h": 3, "d": 5},
-          arms={"type_l": "pod", "pod_len": 10, "pod_h": 4, "upper": 7},
-          legs={"x": 4, "thigh": 3, "shin": 2, "foot": 5, "knee_y": 10},
-          signature="lean duelist with a long sword in the right hand, ER PPC arm and MRM racks on both shoulders"),
+    biped("no_dachi", "no_dachi_nda1k", 70, hip_y=18, leg_scale=0.85, racks="pad", rack_tubes=6, rack_depth=3,
+          proportions={"legs": 0.48},  # Tyler: proportioned like a human
+          torso={"w": 7, "front": 5, "rear": 4, "profile": TAPER, "ct_half": 3},
+          head={"style": "wedge", "w": 2, "h": 4, "d": 4, "sink": 1},
+          arms={"type_l": "pod", "pod_len": 9, "pod_h": 4, "upper": 7, "fore": 6, "w": 2, "fore_w": 2,
+                "sword": "up"},  # Tyler: sword held in the hand, not pointing forward
+          legs={"x": 4, "thigh": 2, "shin": 2, "foot": 5, "knee_y": 10},
+          signature="human-proportioned duelist: sword held upright in the right hand, ER PPC arm, MRM racks on the shoulders"),
     biped("patriot", "patriot_pkm2c", 65,
           torso={"w": 9, "front": 5, "rear": 4},
           head={"style": "dome", "w": 3, "h": 4, "d": 4},
           arms={"type": "pod", "pod_len": 10, "pod_h": 5},
           signature="heavy with an Arrow IV launcher arm and a heavy PPC gun arm"),
-    biped("war_dog", "war_dog_wrdg02fc", 75,
-          torso={"w": 10, "front": 6, "rear": 4, "profile": BOXY, "lean": 1},
-          head={"style": "box", "w": 3, "h": 3, "d": 4, "sink": 2},
-          arms={"type_r": "pod", "pod_len": 11, "pod_h": 4},
-          signature="wide brawler with a Gauss rifle arm, a laser fist and a low, sunken cockpit"),
+    biped("war_dog", "war_dog_wrdg02fc", 75, leg_scale=1.1, extras=WAR_DOG_EXTRAS,
+          proportions={"legs": 0.5},  # Tyler's TRO art
+          torso={"w": 9, "front": 6, "rear": 5, "profile": BOXY, "lean": 2, "ct_half": 3},
+          head={"style": "dome", "w": 3, "h": 4, "d": 4, "sink": 3, "antenna": True},
+          arms={"type_r": "pod", "pod_len": 12, "pod_h": 5, "fore_w": 3, "round_pod": True, "gun_len": 3,
+                "upper": 6, "fore": 6, "w": 2, "pad": [4, 4, 4]},
+          legs={"x": 5, "thigh": 3, "shin": 3, "foot": 7, "knee_y": 10, "kneecap": True},
+          signature="hunched brawler: sphere on the left shoulder, long Gauss arm, laser in the left hand, collared cockpit"),
     biped("anubis", "anubis_abs3l", 30, hip_y=17, rack_cols=2, rack_slope=3, leg_scale=1.4,
           proportions={"legs": 0.6},  # measured off the TRO line art
           torso={"w": 6, "front": 5, "rear": 3, "ct_half": 3, "round": True,  # Tyler: shorter torso
