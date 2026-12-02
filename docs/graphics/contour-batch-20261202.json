@@ -1,5 +1,5 @@
 {
-  "scope": "Ten primary contour drafts and separate fine-grid detailing. Source raster audit only; no engine execution or photo calibration.",
+  "scope": "Ten manually interpreted primary contour drafts and separate fine-grid detail passes, including source-level removal of fine disconnected fragments and wider drilled ports. Static center-sampling and exclusive ownership audit only; no engine execution, articulation or photographic registration.",
   "reports": [
     {
       "id": "grendel",
@@ -11,62 +11,17 @@
         "weak": []
       },
       "fine": {
-        "cells": 81489,
+        "cells": 80983,
         "raw_overlap": 13522,
         "empty": [],
-        "islands": [
-          [
-            "ll_shin",
-            [
-              2806,
-              2,
-              2,
-              1,
-              1
-            ]
-          ],
-          [
-            "rl_shin",
-            [
-              2806,
-              2,
-              2,
-              1,
-              1
-            ]
-          ],
-          [
-            "lt",
-            [
-              8261,
-              2
-            ]
-          ],
-          [
-            "rt",
-            [
-              11996,
-              2
-            ]
-          ],
-          [
-            "ct",
-            [
-              19916,
-              2,
-              2,
-              1,
-              1,
-              1,
-              1,
-              1
-            ]
-          ]
-        ],
+        "islands": [],
         "weak": []
       },
-      "ops": 231,
-      "parts": 14
+      "ops": 267,
+      "parts": 14,
+      "repairs": 26,
+      "ports": 10,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "gargoyle",
@@ -78,29 +33,17 @@
         "weak": []
       },
       "fine": {
-        "cells": 89438,
+        "cells": 88858,
         "raw_overlap": 11546,
         "empty": [],
-        "islands": [
-          [
-            "ll_shin",
-            [
-              3599,
-              2
-            ]
-          ],
-          [
-            "rl_shin",
-            [
-              3599,
-              2
-            ]
-          ]
-        ],
+        "islands": [],
         "weak": []
       },
-      "ops": 270,
-      "parts": 14
+      "ops": 286,
+      "parts": 14,
+      "repairs": 4,
+      "ports": 12,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "hellbringer",
@@ -112,29 +55,17 @@
         "weak": []
       },
       "fine": {
-        "cells": 109526,
+        "cells": 109236,
         "raw_overlap": 11407,
         "empty": [],
-        "islands": [
-          [
-            "ll_shin",
-            [
-              3896,
-              1
-            ]
-          ],
-          [
-            "rl_shin",
-            [
-              3896,
-              1
-            ]
-          ]
-        ],
+        "islands": [],
         "weak": []
       },
-      "ops": 219,
-      "parts": 14
+      "ops": 227,
+      "parts": 14,
+      "repairs": 2,
+      "ports": 6,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "ice_ferret",
@@ -146,29 +77,17 @@
         "weak": []
       },
       "fine": {
-        "cells": 69421,
+        "cells": 69209,
         "raw_overlap": 10548,
         "empty": [],
-        "islands": [
-          [
-            "ll_shin",
-            [
-              2259,
-              10
-            ]
-          ],
-          [
-            "rl_shin",
-            [
-              2259,
-              10
-            ]
-          ]
-        ],
+        "islands": [],
         "weak": []
       },
-      "ops": 190,
-      "parts": 14
+      "ops": 214,
+      "parts": 14,
+      "repairs": 20,
+      "ports": 4,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "kit_fox",
@@ -180,29 +99,17 @@
         "weak": []
       },
       "fine": {
-        "cells": 76513,
+        "cells": 76215,
         "raw_overlap": 10481,
         "empty": [],
-        "islands": [
-          [
-            "ll_shin",
-            [
-              2277,
-              5
-            ]
-          ],
-          [
-            "rl_shin",
-            [
-              2277,
-              5
-            ]
-          ]
-        ],
+        "islands": [],
         "weak": []
       },
-      "ops": 186,
-      "parts": 14
+      "ops": 202,
+      "parts": 14,
+      "repairs": 10,
+      "ports": 6,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "hermes_ii",
@@ -221,7 +128,10 @@
         "weak": []
       },
       "ops": 168,
-      "parts": 12
+      "parts": 12,
+      "repairs": 0,
+      "ports": 0,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "grasshopper",
@@ -233,14 +143,17 @@
         "weak": []
       },
       "fine": {
-        "cells": 73485,
+        "cells": 73245,
         "raw_overlap": 7270,
         "empty": [],
         "islands": [],
         "weak": []
       },
-      "ops": 209,
-      "parts": 12
+      "ops": 214,
+      "parts": 12,
+      "repairs": 0,
+      "ports": 5,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "hatamoto_chi",
@@ -252,14 +165,17 @@
         "weak": []
       },
       "fine": {
-        "cells": 98953,
+        "cells": 98377,
         "raw_overlap": 8845,
         "empty": [],
         "islands": [],
         "weak": []
       },
-      "ops": 244,
-      "parts": 12
+      "ops": 256,
+      "parts": 12,
+      "repairs": 0,
+      "ports": 12,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "hunchback_iic",
@@ -271,14 +187,17 @@
         "weak": []
       },
       "fine": {
-        "cells": 112280,
+        "cells": 112184,
         "raw_overlap": 12040,
         "empty": [],
         "islands": [],
         "weak": []
       },
-      "ops": 218,
-      "parts": 12
+      "ops": 220,
+      "parts": 12,
+      "repairs": 0,
+      "ports": 2,
+      "blocked_muzzle_centers": []
     },
     {
       "id": "enforcer",
@@ -297,7 +216,22 @@
         "weak": []
       },
       "ops": 215,
-      "parts": 12
+      "parts": 12,
+      "repairs": 0,
+      "ports": 0,
+      "blocked_muzzle_centers": []
     }
-  ]
+  ],
+  "references": {
+    "grendel": "https://www.walmart.com/ip/5328216562",
+    "gargoyle": "https://www.walmart.com/ip/5254439701",
+    "hellbringer": "https://business.walmart.com/ip/BattleTech-Hellbringer-Loki-Miniature-Clan-Heavy-OmniMech/5254249785",
+    "ice_ferret": "https://jadedfalconer.com/Pages/2Medium/Iceferret",
+    "kit_fox": "https://www.ebay.ca/itm/205044631691",
+    "hermes_ii": "https://www.sarna.net/wiki/File:BattleTech_Introductory_Box_Set_-_Hermes_II.jpg",
+    "grasshopper": "https://miniset.net/sets/cgl-35727-grss",
+    "hatamoto_chi": "https://www.ebay.com/itm/167340074738",
+    "hunchback_iic": "https://www.rpgminihunter.com.au/products/hunchback-iic-battletech-clan-heavy-star-catalyst-game-lab",
+    "enforcer": "https://www.ebay.com/itm/396200293312"
+  }
 }
