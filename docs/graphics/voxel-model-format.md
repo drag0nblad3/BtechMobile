@@ -224,3 +224,105 @@ between units on the same team, and the base voxel meshes remain shared in
 Tests: `godot --headless -s tests/run_tests.gd -- vx_livery`, full suite and
 the battle/UI smoke tests. Inspect torso markings at phone resolution with the
 normal visual capture tools; no Android build unless requested.
+
+## Marauder family (script-generated sculpts)
+
+The Marauder MAD-3R, Marauder II and Marauder IIC were rebuilt from scratch
+by `tools/vx_sculpt/marauder_family.py` (numbers in `marauder_specs.py`,
+shape helpers in `vx_shapes.py`). One parameter set per chassis gives the
+wide clamshell hull with a seam line, the low cockpit beak, long level gun
+pods, the dorsal gun and reverse-jointed legs. The script writes
+`<id>_shape.json` (subdivide 1) and `<id>.json` (subdivide 3) with
+identical shapes, plus one overlay per official variant (`<unit id>.json`)
+that redraws the gun pods and dorsal gun for that record sheet and adds jump
+jet nozzles where the design has them. To change a Marauder, edit the specs,
+run the script into a folder, copy its files into `data/voxels/`, run
+`pack_voxel_catalog.py repack`, copy the staged catalog over
+`data/voxels/_catalog/` and delete the loose files. Check the result with
+`tools/capture_voxel_ids.gd` and `tests/unit/test_vx_marauder_family.gd`.
+
+## Record-sheet sculpts (missing models and rebuilt classics)
+
+Designs that had no model get one generated from their own record sheet
+(`data/units`, `data/vehicles`, `data/battle_armor`), so weapons sit where
+the sheet mounts them:
+
+- `tools/vx_sculpt/biped.py` + `biped_specs.py`: 'Mechs. The spec shapes the
+  body (torso profile, head style, arm type `fist`/`pod`/`claw`, legs,
+  optional `hunch` housing over one shoulder); `vx_weapons.py` turns the
+  sheet's equipment into barrels and missile boxes. Variants become overlays.
+- `tools/vx_sculpt/classic_specs.py`: classics whose old model lost their
+  defining feature (Hunchback, UrbanMech, King Crab, Summoner), same generator.
+- `tools/vx_sculpt/aliases.py`: designs that look like an existing chassis
+  reuse its sculpt through a small `source` manifest.
+- `tools/vx_sculpt/vehicle.py` and `battle_armor.py`: combat vehicles
+  (`data/voxels/vehicles/<id>.json`) and squads (`battle_armor/<id>.json`),
+  regenerated only for records carrying their own `sculpt_revision`.
+
+### Hand sculpts (one module per chassis)
+
+The biped template gives every 'Mech the same stock body, so chassis are being
+moved to hand sculpts: `tools/vx_sculpt/chassis/<id>.py` draws every part
+itself (torso, head, each limb, each weapon) from that chassis's references,
+with the small helpers in `tools/vx_sculpt/sculpt.py` (`part`, `mirrored`,
+`circle`/`ring`/`disc` for round sections, `ball`, `barrel`). Each module
+writes its `FEATURES` list (what the references show) before any shapes; the
+recipe carries it and `tools/capture_assemblies.gd` prints it on the review
+sheet. `python3 tools/vx_sculpt/sculpt.py /tmp/out [id...]`; a chassis moved
+here is removed from `biped_specs.py`.
+
+Check a sculpt against its reference at the reference's own camera angle:
+
+```sh
+xvfb-run -a godot --rendering-method gl_compatibility --resolution 900x1000 \
+  -s tools/vx_compare.gd -- /tmp/v.png war_dog 28 22   # yaw left, pitch down
+python3 tools/vx_sculpt/compare_sheet.py /tmp/cmp.png ref.jpg /tmp/v.png
+```
+
+The sheet scales both to one height with guides every tenth, so knee, hip,
+shoulder and head levels can be read off side by side.
+
+All write loose recipes into a folder; copy them into `data/voxels/`,
+`repack`, copy the catalog over and delete the loose files, as above. Tests:
+`test_vx_record_sheet_bipeds.gd`, `test_vx_record_sheet_support.gd`.
+
+### Sub-assemblies and review
+
+Generated bipeds split every weapon cluster, missile rack, dorsal barrel and
+hand-drawn feature into its own named part (`la_guns`, `lt_rack`,
+`lt_barrel`, `rt_hunch_gun`, spec `extras`), bolted to its housing through a
+two-layer mantlet so it passes the solid-joint audit. Each recipe lists them
+under `assemblies`; a spec's own `assemblies` names what its references show
+and the generator fails if one is missing. Review a chassis part by part:
+
+```sh
+xvfb-run -a godot --rendering-method gl_compatibility --resolution 1600x1000 \
+  -s tools/capture_assemblies.gd -- /tmp/blood_asp.png blood_asp
+```
+
+The sheet shows the whole model from front, side, eye-level three-quarter and
+rear, then each sub-assembly alone. Compare against miniature photos first and
+official art second; silhouette scores are only a coarse proportion check.
+Torsos can be elliptical (`torso.round`, `beak`) and armless flank pods
+rounded (`arms.round`, `pod_len`).
+Isolated parts are tilted 30 degrees toward the camera so flat ones (toes,
+vents) show their outline. Leg options `claws` (splayed three-toed
+`ll_toes` with a heel spur) and `kneecap` (`ll_kneecap`) add their own
+parts; `ct_rack` puts a round launcher on the chest and `racks: "flank"`
+lets the side-torso launcher into the flank with tube mouths facing out.
+Spec `extras` (vents, breech caps, backpacks, grills) overlap their parent
+two cells deep so the joint audit passes; tube mouths must stay real holes.
+Legs can hang below a visible hip joint (`legs.hip_gap`) and angle out
+from a narrow pelvis (`legs.splay`). Check proportions against the
+miniature with `godot --headless -s tools/voxel_proportions.gd -- <id>`:
+it prints leg length, shin and forearm width (as fractions of the model
+and torso) and marks each OFF when it is more than 15% from the spec's
+`proportions`, which are measured off a miniature photo.
+
+### Review notes
+
+Tyler's corrections apply to the chassis they were given for, not to every
+'Mech: always build each model from that chassis's own references. One
+standing rule: weapons run along the forearm, so a gun never sticks out
+sideways from a hanging hand (the default forearm is bent forward at the
+elbow; follow the reference where a 'Mech's arms hang differently).

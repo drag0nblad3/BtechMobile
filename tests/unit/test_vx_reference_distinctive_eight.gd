@@ -1,7 +1,7 @@
 extends TestCase
 ## Reference-led source checks. Structural contact is validated by full catalog QA.
 
-const CHASSIS := ["jenner_iic", "locust_iic", "mad_cat_mk_ii", "marauder_ii",
+const CHASSIS := ["jenner_iic", "locust_iic", "mad_cat_mk_ii",
 		"uziel", "shadow_hawk_iic", "sunder", "templar"]
 
 

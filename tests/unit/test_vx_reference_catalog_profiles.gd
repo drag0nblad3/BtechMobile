@@ -39,7 +39,9 @@ func test_every_registered_source_is_present_once() -> void:
 			seen[chassis] = true
 			check(VxRecipeStore.exists(_path(chassis, "_shape")),
 					"missing source profile %s" % chassis)
-	check_eq(seen.size(), 260, "13 historical batches accounted for")
+	# Marauder II, UrbanMech and King Crab left the cohort when they were
+	# rebuilt (tools/vx_sculpt: marauder_family.py, classic_specs.py).
+	check_eq(seen.size(), 257, "13 historical batches accounted for")
 
 
 func test_primary_lofts_are_valid_volumes_in_every_cohort() -> void:

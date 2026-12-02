@@ -9,6 +9,8 @@ const DIRS := [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.UP,
 
 func test_cohort_82_are_real_rooted_location_complete_models() -> void:
     for name: String in IDS:
+        if VxRecipeStore.read("res://data/voxels/%s_shape.json" % name).has("sculpt_revision"):
+            continue  # hand sculpts (tools/vx_sculpt/chassis) have their own tests
         var m := VxModel.load_file("res://data/voxels/%s_shape.json" % name)
         check(m.errors.is_empty(), name + " parser " + str(m.errors))
         check(designs().get_def(m.unit_id) != null, name + " official unit not found " + m.unit_id)
@@ -27,6 +29,8 @@ func test_cohort_82_are_real_rooted_location_complete_models() -> void:
 
 func test_cohort_82_all_parts_are_real_solid_connected_masses() -> void:
     for name: String in IDS:
+        if VxRecipeStore.read("res://data/voxels/%s_shape.json" % name).has("sculpt_revision"):
+            continue  # hand sculpts (tools/vx_sculpt/chassis) have their own tests
         var m := VxModel.load_file("res://data/voxels/%s_shape.json" % name)
         var all_cells := {}
         for p: Dictionary in m.parts:
@@ -49,6 +53,8 @@ func test_cohort_82_all_parts_are_real_solid_connected_masses() -> void:
 
 func test_cohort_82_open_muzzles() -> void:
     for name: String in IDS:
+        if VxRecipeStore.read("res://data/voxels/%s_shape.json" % name).has("sculpt_revision"):
+            continue  # hand sculpts (tools/vx_sculpt/chassis) have their own tests
         var m := VxModel.load_file("res://data/voxels/%s_shape.json" % name)
         check(not m.muzzles.is_empty(), name + " missing weapon ports")
         for loc: int in m.muzzles:

@@ -1,11 +1,12 @@
 extends TestCase
 ## Geometry-only regression for twenty referenced source sculpts and their
-## game-ready twins. No combat rules or fixed body dimensions are involved.
+## game-ready twins (King Crab and UrbanMech were since rebuilt by
+## tools/vx_sculpt/classic_specs.py). No combat rules or fixed body dimensions are involved.
 
 const CHASSIS := [
-	"locust", "raven", "crab", "king_crab", "centurion", "griffin",
+	"locust", "raven", "crab", "centurion", "griffin",
 	"rifleman", "black_knight", "stalker", "trebuchet", "panther",
-	"commando", "urbanmech", "bushwacker", "kodiak", "longbow",
+	"commando", "bushwacker", "kodiak", "longbow",
 	"hatchetman", "javelin", "spider", "wolfhound"
 ]
 const PRIMARY := ["ct", "hd", "lt", "la", "ll"]
@@ -13,7 +14,6 @@ const ASSEMBLIES := {
 	"locust": ["la_mg", "ra_mg"],
 	"raven": ["lt_ecm_spine", "rt_srm6"],
 	"crab": ["la_pincer", "ra_pincer"],
-	"king_crab": ["la_ac20_claw", "ra_ac20_claw"],
 	"centurion": ["ra_ac10"],
 	"griffin": ["ra_ppc_barrel"],
 	"rifleman": ["la_ac5", "ra_ac5", "la_large_laser", "ra_large_laser"],
@@ -22,7 +22,6 @@ const ASSEMBLIES := {
 	"trebuchet": ["la_lrm15", "rt_lrm15"],
 	"panther": ["ra_ppc", "ct_srm4"],
 	"commando": ["ra_srm4", "ct_srm6"],
-	"urbanmech": ["ra_ac10", "ct_top_exhaust"],
 	"bushwacker": ["ct_er_laser", "la_lrm5", "lt_lrm5", "ra_ac10"],
 	"kodiak": ["rt_uac20", "lt_streak_pair"],
 	"longbow": ["lt_lrm5", "rt_lrm5"],

@@ -40,7 +40,8 @@ func test_damage_matches_record_sheet() -> void:
 	mech.show_unit(u)
 	var half := full - mech.voxel_count()
 	check(half > 0, "CT hit removed nothing")
-	check(absi(half - mech.damage.order_size(Location.CT, "a") / 2) <= 1, "half the CT armor voxels gone")
+	# VxDamage rounds the share (roundi), so an odd order size rounds up.
+	check(absi(half - roundi(mech.damage.order_size(Location.CT, "a") * 0.5)) <= 1, "half the CT armor voxels gone")
 	var again := VxMech.from_file(PATH)
 	again.show_unit(u)
 	check_eq(again.voxel_count(), mech.voxel_count(), "same sheet, same picture")

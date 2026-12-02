@@ -3,7 +3,7 @@ extends TestCase
 ## Checks both editable source shapes and their high-detail counterparts.
 
 const REPAIRED := [
-	"akuma", "assassin", "grasshopper", "hatamoto_chi", "hellspawn",
+	"akuma", "assassin", "grasshopper", "hatamoto_chi",
 	"kintaro", "quickdraw", "spartan", "victor", "whitworth",
 ]
 

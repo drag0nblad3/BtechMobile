@@ -7,6 +7,8 @@ const SAMPLE := ["arctic_wolf", "avatar", "bane", "battle_cobra",
 
 func test_imported_sculpts_have_backed_contacts_not_fake_welds() -> void:
 	for id: String in SAMPLE:
+		if VxRecipeStore.read("res://data/voxels/%s_shape.json" % id).has("sculpt_revision"):
+			continue  # hand sculpts (tools/vx_sculpt/chassis) have their own tests
 		var m := VxModel.load_file("res://data/voxels/" + id + "_shape.json")
 		var report: Dictionary = m.quality_report.get("joint_sculpt", {})
 		check(not report.is_empty(), id + " geometry-backed socket audit")
