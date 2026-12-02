@@ -1,0 +1,303 @@
+{
+  "scope": "Ten primary contour drafts and separate fine-grid detailing. Source raster audit only; no engine execution or photo calibration.",
+  "reports": [
+    {
+      "id": "grendel",
+      "coarse": {
+        "cells": 3062,
+        "raw_overlap": 468,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 81489,
+        "raw_overlap": 13522,
+        "empty": [],
+        "islands": [
+          [
+            "ll_shin",
+            [
+              2806,
+              2,
+              2,
+              1,
+              1
+            ]
+          ],
+          [
+            "rl_shin",
+            [
+              2806,
+              2,
+              2,
+              1,
+              1
+            ]
+          ],
+          [
+            "lt",
+            [
+              8261,
+              2
+            ]
+          ],
+          [
+            "rt",
+            [
+              11996,
+              2
+            ]
+          ],
+          [
+            "ct",
+            [
+              19916,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "weak": []
+      },
+      "ops": 231,
+      "parts": 14
+    },
+    {
+      "id": "gargoyle",
+      "coarse": {
+        "cells": 3312,
+        "raw_overlap": 430,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 89438,
+        "raw_overlap": 11546,
+        "empty": [],
+        "islands": [
+          [
+            "ll_shin",
+            [
+              3599,
+              2
+            ]
+          ],
+          [
+            "rl_shin",
+            [
+              3599,
+              2
+            ]
+          ]
+        ],
+        "weak": []
+      },
+      "ops": 270,
+      "parts": 14
+    },
+    {
+      "id": "hellbringer",
+      "coarse": {
+        "cells": 4092,
+        "raw_overlap": 429,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 109526,
+        "raw_overlap": 11407,
+        "empty": [],
+        "islands": [
+          [
+            "ll_shin",
+            [
+              3896,
+              1
+            ]
+          ],
+          [
+            "rl_shin",
+            [
+              3896,
+              1
+            ]
+          ]
+        ],
+        "weak": []
+      },
+      "ops": 219,
+      "parts": 14
+    },
+    {
+      "id": "ice_ferret",
+      "coarse": {
+        "cells": 2611,
+        "raw_overlap": 398,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 69421,
+        "raw_overlap": 10548,
+        "empty": [],
+        "islands": [
+          [
+            "ll_shin",
+            [
+              2259,
+              10
+            ]
+          ],
+          [
+            "rl_shin",
+            [
+              2259,
+              10
+            ]
+          ]
+        ],
+        "weak": []
+      },
+      "ops": 190,
+      "parts": 14
+    },
+    {
+      "id": "kit_fox",
+      "coarse": {
+        "cells": 2896,
+        "raw_overlap": 386,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 76513,
+        "raw_overlap": 10481,
+        "empty": [],
+        "islands": [
+          [
+            "ll_shin",
+            [
+              2277,
+              5
+            ]
+          ],
+          [
+            "rl_shin",
+            [
+              2277,
+              5
+            ]
+          ]
+        ],
+        "weak": []
+      },
+      "ops": 186,
+      "parts": 14
+    },
+    {
+      "id": "hermes_ii",
+      "coarse": {
+        "cells": 2371,
+        "raw_overlap": 209,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 62086,
+        "raw_overlap": 6388,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 168,
+      "parts": 12
+    },
+    {
+      "id": "grasshopper",
+      "coarse": {
+        "cells": 2795,
+        "raw_overlap": 280,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 73485,
+        "raw_overlap": 7270,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 209,
+      "parts": 12
+    },
+    {
+      "id": "hatamoto_chi",
+      "coarse": {
+        "cells": 3712,
+        "raw_overlap": 317,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 98953,
+        "raw_overlap": 8845,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 244,
+      "parts": 12
+    },
+    {
+      "id": "hunchback_iic",
+      "coarse": {
+        "cells": 4247,
+        "raw_overlap": 440,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 112280,
+        "raw_overlap": 12040,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 218,
+      "parts": 12
+    },
+    {
+      "id": "enforcer",
+      "coarse": {
+        "cells": 3455,
+        "raw_overlap": 382,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 93031,
+        "raw_overlap": 9964,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 215,
+      "parts": 12
+    }
+  ]
+}
