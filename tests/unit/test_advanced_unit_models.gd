@@ -72,7 +72,14 @@ func test_source_variants_preserve_base_chassis() -> void:
 	var count: int = original["parts"].size()
 	var expanded := VxVariant.resolve(original, raw)
 	check_eq(original["parts"].size(), count, "shared Spider source is not mutated")
-	check_eq(expanded["parts"].size(), count, "no duplicate moving parts")
+	var names := {}
+	for part: Dictionary in expanded["parts"]:
+		check(not names.has(part["name"]), "no duplicate moving part: " + str(part["name"]))
+		names[part["name"]] = true
+	if not raw.has("parts"):
+		check_eq(expanded["parts"].size(), count, "overlay preserves part count")
+	else:
+		check_eq(expanded["parts"], raw["parts"], "full variant geometry overrides base exactly")
 	check_eq(expanded["unit"], "spider_sdr10k")
 	var upgraded := VxModel.load_file("res://data/voxels/spider_sdr10k.json")
 	check(upgraded.part("rt")["cells"].size() > 0, "RE laser has an articulated right torso mount")

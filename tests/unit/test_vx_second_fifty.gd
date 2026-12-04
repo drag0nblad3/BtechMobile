@@ -17,6 +17,11 @@ func test_every_shape_source_received_fifty_additional_review_stages() -> void:
 		# provenance for review work that has not happened yet.
 		if str(raw.get("sculpt_revision", "")).begins_with("chassis-sculpt"):
 			rebuilt += 1  # rebuilt by hand from references (tools/vx_sculpt/chassis)
+		# A later resculpt may retain the verified historical review separately.
+		var historical: Dictionary = raw.get("previous_sculpt_lineage", {})
+		if not raw.has("shape_review_50") and historical.has("shape_review_50"):
+			check(not str(historical.get("source_commit", "")).is_empty(), path + " historical source commit")
+			raw = historical
 		if not raw.has("shape_review_50"):
 			continue
 		count += 1

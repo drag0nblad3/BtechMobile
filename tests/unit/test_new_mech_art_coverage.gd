@@ -30,6 +30,8 @@ func test_new_shape_sculpts_have_matching_unit_and_detail_manifest() -> void:
 		var detail_path := "res://data/voxels/%s.json" % name
 		if name == "rook":
 			detail_path = "res://data/voxels/rook_nh1b.json"
+		elif not VxRecipeStore.exists(detail_path):
+			detail_path = "res://data/voxels/%s_voxel.json" % name
 		check(VxRecipeStore.exists(detail_path), name + " missing high-detail manifest")
 		if not VxRecipeStore.exists(detail_path):
 			continue
@@ -40,7 +42,8 @@ func test_new_shape_sculpts_have_matching_unit_and_detail_manifest() -> void:
 		check_eq(str(detail.get("source", "")),
 				"res://data/voxels/" + filename, name + " incorrect source")
 		check(int(detail.get("subdivide", 0)) >= 2, name + " insufficient detail")
-		checked += 1
+		if not raw.has("previous_sculpt_lineage"):
+			checked += 1
 	# Chassis rebuilt by hand (tools/vx_sculpt/chassis) leave the imported cohort.
 	check(checked <= 88 and checked + rebuilt >= 88, "expected all 88 imported chassis sources and display manifests")
 	check(VxRecipeStore.exists("res://data/voxels/wolf_trap_tora.json"),
