@@ -224,3 +224,27 @@ func _profile_width(points: Array) -> float:
 		low = minf(low, float(point[0]))
 		high = maxf(high, float(point[0]))
 	return high - low
+
+
+func test_authored_detail_tier_does_not_paint_fine_coordinates_in_coarse_model() -> void:
+	var recipe: Dictionary = VxRecipeStore.read("res://data/voxels/grendel.json")
+	check_eq(int(recipe.get("detail_subdivide", 0)), 3, "detail authoring tier")
+	var control: Dictionary = recipe.duplicate(true)
+	for p: Dictionary in control["parts"]:
+		p.erase("detail")
+	recipe["subdivide"] = 1
+	control["subdivide"] = 1
+	var coarse := VxModel.from_dict(recipe)
+	var plain := VxModel.from_dict(control)
+	check(coarse.errors.is_empty(), "coarse inspection loads")
+	check_eq(coarse.cell_count(), plain.cell_count(), "fine details cannot add coarse cells")
+	for part: Dictionary in coarse.parts:
+		check_eq(part["cells"], plain.part(part["name"])["cells"], "coarse part unchanged")
+
+
+func test_ice_ferret_coarse_shins_have_no_orphan_cells() -> void:
+	var m := VxModel.load_file("res://data/voxels/ice_ferret_shape.json")
+	check(m.errors.is_empty(), "Ice Ferret source loads")
+	for name: String in ["ll_shin", "rl_shin"]:
+		var cells: Dictionary = m.part(name).get("cells", {})
+		check_eq(VxConnectivity.components(cells).size(), 1, name + " is one connected mass")

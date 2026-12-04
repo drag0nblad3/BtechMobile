@@ -62,8 +62,10 @@ static func from_dict(d: Dictionary) -> VxModel:
 			if recipe.get("shape_refinement_revision", "") == "new-chassis-50-real-passes-20261122":
 				sockets = VxJointBacking.repair(m, recipe)
 	VxRefine.apply(m, int(recipe.get("subdivide", 1)), recipe)
-	for p: Dictionary in recipe.get("parts", []):
-		m._paint(m.part(p["name"]).get("cells", {}), p.get("detail", []))  # fine-grid touches
+	# Fine-grid detail operations apply only at their authored resolution.
+	if int(recipe.get("detail_subdivide", m.detail)) == m.detail:
+		for p: Dictionary in recipe.get("parts", []):
+			m._paint(m.part(p["name"]).get("cells", {}), p.get("detail", []))
 	if bool(recipe.get("exclusive_parts", false)):
 		m._claim_exclusive_cells()
 		if bool(recipe.get("voxelize_lofts", false)):

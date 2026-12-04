@@ -1,0 +1,237 @@
+{
+  "scope": "Ten manually interpreted primary contour drafts and separate fine-grid detail passes, including source-level removal of fine disconnected fragments and wider drilled ports. Static center-sampling and exclusive ownership audit only; no engine execution, articulation or photographic registration.",
+  "reports": [
+    {
+      "id": "grendel",
+      "coarse": {
+        "cells": 3062,
+        "raw_overlap": 468,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 80983,
+        "raw_overlap": 13522,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 267,
+      "parts": 14,
+      "repairs": 26,
+      "ports": 10,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "gargoyle",
+      "coarse": {
+        "cells": 3312,
+        "raw_overlap": 430,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 88858,
+        "raw_overlap": 11546,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 286,
+      "parts": 14,
+      "repairs": 4,
+      "ports": 12,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "hellbringer",
+      "coarse": {
+        "cells": 4092,
+        "raw_overlap": 429,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 109236,
+        "raw_overlap": 11407,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 227,
+      "parts": 14,
+      "repairs": 2,
+      "ports": 6,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "ice_ferret",
+      "coarse": {
+        "cells": 2611,
+        "raw_overlap": 398,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 69209,
+        "raw_overlap": 10548,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 214,
+      "parts": 14,
+      "repairs": 20,
+      "ports": 4,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "kit_fox",
+      "coarse": {
+        "cells": 2896,
+        "raw_overlap": 386,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 76215,
+        "raw_overlap": 10481,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 202,
+      "parts": 14,
+      "repairs": 10,
+      "ports": 6,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "hermes_ii",
+      "coarse": {
+        "cells": 2371,
+        "raw_overlap": 209,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 62086,
+        "raw_overlap": 6388,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 168,
+      "parts": 12,
+      "repairs": 0,
+      "ports": 0,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "grasshopper",
+      "coarse": {
+        "cells": 2795,
+        "raw_overlap": 280,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 73245,
+        "raw_overlap": 7270,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 214,
+      "parts": 12,
+      "repairs": 0,
+      "ports": 5,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "hatamoto_chi",
+      "coarse": {
+        "cells": 3712,
+        "raw_overlap": 317,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 98377,
+        "raw_overlap": 8845,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 256,
+      "parts": 12,
+      "repairs": 0,
+      "ports": 12,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "hunchback_iic",
+      "coarse": {
+        "cells": 4247,
+        "raw_overlap": 440,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 112184,
+        "raw_overlap": 12040,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 220,
+      "parts": 12,
+      "repairs": 0,
+      "ports": 2,
+      "blocked_muzzle_centers": []
+    },
+    {
+      "id": "enforcer",
+      "coarse": {
+        "cells": 3455,
+        "raw_overlap": 382,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "fine": {
+        "cells": 93031,
+        "raw_overlap": 9964,
+        "empty": [],
+        "islands": [],
+        "weak": []
+      },
+      "ops": 215,
+      "parts": 12,
+      "repairs": 0,
+      "ports": 0,
+      "blocked_muzzle_centers": []
+    }
+  ],
+  "references": {
+    "grendel": "https://www.walmart.com/ip/5328216562",
+    "gargoyle": "https://www.walmart.com/ip/5254439701",
+    "hellbringer": "https://business.walmart.com/ip/BattleTech-Hellbringer-Loki-Miniature-Clan-Heavy-OmniMech/5254249785",
+    "ice_ferret": "https://jadedfalconer.com/Pages/2Medium/Iceferret",
+    "kit_fox": "https://www.ebay.ca/itm/205044631691",
+    "hermes_ii": "https://www.sarna.net/wiki/File:BattleTech_Introductory_Box_Set_-_Hermes_II.jpg",
+    "grasshopper": "https://miniset.net/sets/cgl-35727-grss",
+    "hatamoto_chi": "https://www.ebay.com/itm/167340074738",
+    "hunchback_iic": "https://www.rpgminihunter.com.au/products/hunchback-iic-battletech-clan-heavy-star-catalyst-game-lab",
+    "enforcer": "https://www.ebay.com/itm/396200293312"
+  }
+}
