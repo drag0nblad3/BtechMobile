@@ -240,3 +240,11 @@ func test_authored_detail_tier_does_not_paint_fine_coordinates_in_coarse_model()
 	check_eq(coarse.cell_count(), plain.cell_count(), "fine details cannot add coarse cells")
 	for part: Dictionary in coarse.parts:
 		check_eq(part["cells"], plain.part(part["name"])["cells"], "coarse part unchanged")
+
+
+func test_ice_ferret_coarse_shins_have_no_orphan_cells() -> void:
+	var m := VxModel.load_file("res://data/voxels/ice_ferret_shape.json")
+	check(m.errors.is_empty(), "Ice Ferret source loads")
+	for name: String in ["ll_shin", "rl_shin"]:
+		var cells: Dictionary = m.part(name).get("cells", {})
+		check_eq(VxConnectivity.components(cells).size(), 1, name + " is one connected mass")
