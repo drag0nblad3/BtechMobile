@@ -4,6 +4,9 @@ name: Android APK
 # Actions tab > Android APK > Run workflow. Pushes and pull requests don't run it.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - build/android-20261204-3eed42b
 
 env:
   GODOT_VERSION: 4.5.1
