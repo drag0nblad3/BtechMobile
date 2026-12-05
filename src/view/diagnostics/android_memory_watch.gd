@@ -3,6 +3,7 @@ extends RefCounted
 ## Poll Android's last delivered trim level and system memory pressure.
 ## Godot 4.5 has no Android trim callback bridge; never claim real-time delivery.
 
+var bridge
 var manager
 var activity_class
 var process_info
@@ -18,17 +19,18 @@ var last_low := -1
 func setup() -> bool:
 	if OS.get_name() != "Android":
 		return false
-	var runtime = Engine.get_singleton("AndroidRuntime")
-	if runtime == null:
+	var runtime = Engine.get_singleton("AndroidRuntime") if Engine.has_singleton("AndroidRuntime") else null
+	bridge = Engine.get_singleton("JavaClassWrapper") if Engine.has_singleton("JavaClassWrapper") else null
+	if runtime == null or bridge == null:
 		return false
 	var context = runtime.getApplicationContext()
 	if context == null:
 		return false
 	manager = context.getSystemService("activity")
-	activity_class = JavaClassWrapper.wrap("android.app.ActivityManager")
-	var process_class = JavaClassWrapper.wrap("android.app.ActivityManager$RunningAppProcessInfo")
-	var memory_class = JavaClassWrapper.wrap("android.app.ActivityManager$MemoryInfo")
-	var reflection = JavaClassWrapper.wrap("java.lang.Class")
+	activity_class = bridge.wrap("android.app.ActivityManager")
+	var process_class = bridge.wrap("android.app.ActivityManager$RunningAppProcessInfo")
+	var memory_class = bridge.wrap("android.app.ActivityManager$MemoryInfo")
+	var reflection = bridge.wrap("java.lang.Class")
 	if manager == null or activity_class == null or process_class == null or memory_class == null or reflection == null:
 		return false
 	process_info = process_class.RunningAppProcessInfo()
@@ -46,14 +48,14 @@ func setup() -> bool:
 
 func sample() -> String:
 	activity_class.getMyMemoryState(process_info)
-	if JavaClassWrapper.get_exception() != null:
+	if bridge.get_exception() != null:
 		return ""
 	manager.getMemoryInfo(memory_info)
-	if JavaClassWrapper.get_exception() != null:
+	if bridge.get_exception() != null:
 		return ""
 	var trim := int(trim_field.getInt(process_info))
 	var low := int(bool(low_field.getBoolean(memory_info)))
-	if JavaClassWrapper.get_exception() != null:
+	if bridge.get_exception() != null:
 		return ""
 	if trim == last_trim and low == last_low:
 		return ""
