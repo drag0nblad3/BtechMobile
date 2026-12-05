@@ -272,7 +272,10 @@ func _build_views(state: GameState) -> void:
 		units_layer.build_one(state, u, see_hidden, true, prepared)
 	preload_jobs = queue.jobs_completed
 	if CrashMonitor.journal != null:
-		DiagnosticMetrics.log_geometry(map_view, units_layer)
+		var geometry := DiagnosticMetrics.geometry_summary(map_view, units_layer)
+		for category in geometry:
+			var n: Vector3i = geometry[category]
+			CrashMonitor.note("GEOMETRY", "%s batches=%d instances=%d triangles=%d (scene total)" % [category, n.x, n.y, n.z])
 	queue.queue_free()
 	await _loading.step("Restoring battlefield history and effects", 84.0)
 	add_child(scars)
