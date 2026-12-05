@@ -273,3 +273,15 @@ func test_reinforcement_preserves_authored_negative_spaces() -> void:
 	check(int(report["mass_reinforced"]) > 0, "joint grows a multi-face socket")
 	check(VxIntegrity._solid_contact(arm, parent)["strong"],
 			"reinforcement builds continuous contact mass")
+
+
+func test_component_traversal_keeps_original_seed_order() -> void:
+	var cells := {}
+	for x in [20, 21, 0, 1, 10, 11]:
+		cells[Vector3i(x, 0, 0)] = true
+	var groups := VxIntegrity.components(cells)
+	check_eq(groups.size(), 3)
+	# Equal-size groups use the same seed sequence as the former BFS.
+	check(groups[0].has(Vector3i(20, 0, 0)))
+	check(groups[1].has(Vector3i(0, 0, 0)))
+	check(groups[2].has(Vector3i(10, 0, 0)))

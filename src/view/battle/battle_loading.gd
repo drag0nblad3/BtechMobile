@@ -1,7 +1,8 @@
 class_name BattleLoading
 extends CanvasLayer
 ## Main-thread loading feedback. Stage values measure completed work, not time.
-## Yield two frames so the new label is drawn before expensive work begins.
+## Show the initial cover and final ready frame before releasing input; between
+## stages a single frame keeps feedback responsive without an extra idle frame.
 
 static var force_staged := false  ## Dedicated headless smoke uses the real staged path.
 var stage := 0.0
@@ -10,6 +11,8 @@ var bar: ProgressBar
 var heading := "DEPLOYMENT  /  PREPARING BATTLE"
 var _activity: Label
 var _clock := 0.0
+var _stage_started_ms := -1
+var _previous_stage := ""
 
 
 static func staged() -> bool:
@@ -62,10 +65,17 @@ func _process(delta: float) -> void:
 
 
 func step(message: String, completed: float) -> void:
+	var now := Time.get_ticks_msec()
+	var first := _stage_started_ms < 0
+	if not first:
+		CrashMonitor.note("LOAD_TIMING", "%s | %s elapsed=%dms" % [heading, _previous_stage, now - _stage_started_ms])
+	_stage_started_ms = now
+	_previous_stage = message
 	stage = maxf(stage, clampf(completed, 0.0, 100.0))
 	status.text = message
 	bar.value = stage
 	CrashMonitor.note("LOADING", "%s | %.0f%% | %s" % [heading, stage, message])
 	if staged():
 		await get_tree().process_frame
-		await get_tree().process_frame
+		if first or completed >= 100.0:
+			await get_tree().process_frame

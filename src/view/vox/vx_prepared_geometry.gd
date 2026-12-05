@@ -4,8 +4,10 @@ extends RefCounted
 
 
 static func prepare(path: String) -> Dictionary:
+	var started := Time.get_ticks_msec()
 	var model := VxModel.load_file(path)
-	var result := {"model": model, "parts": {}}
+	var raster_ms := Time.get_ticks_msec() - started
+	var result := {"model": model, "parts": {}, "raster_ms": raster_ms, "surface_ms": 0}
 	if not model.errors.is_empty():
 		return result
 	var owner_of := {}
@@ -26,6 +28,7 @@ static func prepare(path: String) -> Dictionary:
 		data["touching"] = touching
 		data["paint_bounds"] = VxPart.bounds_of(cells)
 		result["parts"][part_name] = data
+	result["surface_ms"] = Time.get_ticks_msec() - started - raster_ms
 	return result
 
 
