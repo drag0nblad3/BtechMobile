@@ -35,7 +35,7 @@ static func process_memory() -> String:
 	return "rss=%s peak_rss=%s" % [fields.get("VmRSS", "unavailable"), fields.get("VmHWM", "unavailable")]
 
 
-static func log_geometry(map_view: Node3D, units: Node3D) -> void:
+static func geometry_summary(map_view: Node3D, units: Node3D) -> Dictionary:
 	var cached := {}
 	var categories := {}
 	for child in map_view.get_children():
@@ -46,9 +46,7 @@ static func log_geometry(map_view: Node3D, units: Node3D) -> void:
 		var previous: Vector3i = categories.get(category, Vector3i.ZERO)
 		categories[category] = previous + subtotal
 	categories["Units"] = count_geometry(units, cached)
-	for category in categories:
-		var n: Vector3i = categories[category]
-		CrashMonitor.note("GEOMETRY", "%s batches=%d instances=%d triangles=%d (scene total)" % [category, n.x, n.y, n.z])
+	return categories
 
 
 ## x: mesh batches, y: mesh instances, z: triangles including instances.
