@@ -2,7 +2,7 @@ class_name GroundScatter
 extends RefCounted
 ## Voxel clutter on hex tops so the ground isn't bare: grass tufts and
 ## flowers on clear ground, undergrowth in woods, rocks on rough ground,
-## concrete chunks on rubble. One MultiMesh per prop variant; seeded per hex.
+## concrete chunks on rubble. One MultiMesh per prop variant and spatial chunk; seeded per hex.
 
 ## Props per hex by terrain: [kind, count or chance below 1].
 const MIX := {
@@ -19,7 +19,7 @@ const PLANTS := ["tuft", "flower", "bush"]
 static func build(map: BattleMap) -> Node3D:
 	var root := Node3D.new()
 	root.name = "GroundScatter"
-	var by_mesh := {}  # [kind, variant] -> Array[Transform3D]
+	var by_mesh := {}  # [kind, variant, chunk] -> Array[Transform3D]
 	for t: MapTile in map.tiles.values():
 		if not MIX.has(t.terrain.id) or t.building != null or t.surface == "snow":
 			continue
@@ -40,7 +40,7 @@ static func build(map: BattleMap) -> Node3D:
 				var r := sqrt(rng.randf()) * 0.72
 				var s := rng.randf_range(0.8, 1.3)
 				var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s))
-				var key := [entry[0], rng.randi() % VxPlants.VARIANTS]
+				var key := [entry[0], rng.randi() % VxPlants.VARIANTS, WoodsProps.chunk_for(t.coord)]
 				by_mesh.get_or_add(key, []).append(Transform3D(basis, top + Vector3(cos(a) * r, 0.0, sin(a) * r)))
 	for key: Array in by_mesh:
 		root.add_child(_layer(key, by_mesh[key]))
