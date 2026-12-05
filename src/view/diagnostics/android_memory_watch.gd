@@ -33,8 +33,14 @@ func setup() -> bool:
 	var reflection = bridge.wrap("java.lang.Class")
 	if manager == null or activity_class == null or process_class == null or memory_class == null or reflection == null:
 		return false
-	process_info = process_class.RunningAppProcessInfo()
-	memory_info = memory_class.MemoryInfo()
+	# JavaClassWrapper uses the binary simple name, including the outer
+	# class and dollar sign for nested classes (Godot 4.5 source).
+	process_info = process_class.call("ActivityManager$RunningAppProcessInfo")
+	if bridge.get_exception() != null or process_info == null:
+		return false
+	memory_info = memory_class.call("ActivityManager$MemoryInfo")
+	if bridge.get_exception() != null or memory_info == null:
+		return false
 	var process_type = reflection.forName("android.app.ActivityManager$RunningAppProcessInfo")
 	var memory_type = reflection.forName("android.app.ActivityManager$MemoryInfo")
 	if process_info == null or memory_info == null or process_type == null or memory_type == null:
