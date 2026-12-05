@@ -14,10 +14,12 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	journal = DiagnosticJournal.new()
 	journal.start(_previous_engine_tail())
-	note("DEVICE", "%s | %s | Godot %s | %s / %s | RAM=%d MiB" % [
+	note("BUILD", DiagnosticMetrics.build_revision())
+	var ram := int(OS.get_memory_info().get("physical", 0))
+	note("DEVICE", "%s | %s | Godot %s | %s / %s | RAM=%s" % [
 		OS.get_name(), OS.get_version(), Engine.get_version_info().get("string", ""),
 		RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version(),
-		int(OS.get_memory_info().get("physical", 0)) / 1048576])
+		("%.0f MiB" % (ram / 1048576.0)) if ram > 0 else "unavailable"])
 	note("RENDERER", "%s | %s | model=%s | screen=%s" % [
 		RenderingServer.get_current_rendering_method(), RenderingServer.get_current_rendering_driver_name(),
 		OS.get_model_name(), str(DisplayServer.screen_get_size())])
@@ -39,12 +41,12 @@ func _process(delta: float) -> void:
 	var pose := "no camera"
 	if is_instance_valid(camera):
 		pose = "camera=%s rotation=%s" % [str(camera.global_position), str(camera.global_rotation_degrees)]
-	note("SAMPLE", "fps=%d static=%.1fMiB video=%.1fMiB objects=%d draw_calls=%d primitives=%d | %s" % [
+	note("SAMPLE", "fps=%d static=%.1fMiB video=%.1fMiB objects=%d draw_calls=%d primitives=%d | %s | %s" % [
 		Engine.get_frames_per_second(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
-		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), pose])
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), pose, DiagnosticMetrics.process_memory()])
 
 
 func _notification(what: int) -> void:
