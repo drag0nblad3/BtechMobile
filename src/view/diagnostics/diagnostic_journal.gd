@@ -13,17 +13,33 @@ func _init(path: String = ROOT) -> void:
 	folder = path
 
 
-func start(engine_tail: String = "") -> void:
+func start(engine_tail: String = "", exit_report: Dictionary = {}) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var old := read("current.log")
 	if not old.is_empty():
 		_write("previous.log", old)
+		_rotate_artifact("current.repro", "previous.repro")
 		var status := end_status(old)
 		if status != "clean":
 			_write("last-interrupted.txt", "PREVIOUS SESSION: " + status + "\n" + old +
+				"\n--- Android exit information ---\n" + str(exit_report.get("summary", "Unavailable")) +
 				"\n--- Previous engine log tail (if available) ---\n" + engine_tail)
+			_rotate_artifact("previous.repro", "last-interrupted.repro", false)
+			_write("last-interrupted.trace", str(exit_report.get("trace", "")))
 	session = FileAccess.open(folder.path_join("current.log"), FileAccess.WRITE)
 	append("SESSION_START", "diagnostics active")
+	_write("session.json", JSON.stringify(AndroidExitReport.session_identity()))
+
+
+## Copy only artifacts associated with the rotated session, clearing stale targets.
+func _rotate_artifact(source: String, target: String, remove_source := true) -> void:
+	var src := folder.path_join(source)
+	var dst := folder.path_join(target)
+	if FileAccess.file_exists(src):
+		if DirAccess.copy_absolute(ProjectSettings.globalize_path(src), ProjectSettings.globalize_path(dst)) == OK and remove_source:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(src))
+	elif FileAccess.file_exists(dst):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dst))
 
 
 func append(kind: String, detail: String = "") -> void:
