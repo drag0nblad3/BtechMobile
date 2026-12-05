@@ -21,7 +21,15 @@ var _counter := 0
 func setup(state: GameState) -> void:
 	_state = state
 	for key: String in BANK:
-		_streams[key] = load(BANK[key])
+		# These are finite Ogg cues, never PCM loops. Keep imported resources
+		# immutable and ensure accidental import loop flags cannot repeat a cue.
+		var clip := load(BANK[key]) as AudioStreamOggVorbis
+		if clip == null:
+			push_warning("Missing or invalid audio cue: " + key)
+			continue
+		var one_shot := clip.duplicate() as AudioStreamOggVorbis
+		one_shot.loop = false
+		_streams[key] = one_shot
 	for i in MAX_VOICES:
 		var player := AudioStreamPlayer.new()
 		player.name = "Voice%d" % i
