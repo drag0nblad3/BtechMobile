@@ -77,6 +77,7 @@ func _ready() -> void:
 	var design_ids: Array = state.all_units().map(func(u: Unit) -> String: return u.def.id)
 	CrashMonitor.note("BATTLE_MAP", "%s %dx%d | units=%s | voxels=%s cinematic=%s" % [
 		state.map.name, state.map.width, state.map.height, str(design_ids), GameSettings.voxel_mechs, GameSettings.cinematic_camera])
+	CrashMonitor.note("COMBAT_RNG", "seed=%s state=%s" % [str(controller.dice._rng.seed), str(controller.dice._rng.state)])
 	await _loading.step("Preparing mission and command systems", 18.0)
 	bots = BotDriver.new()
 	bots.controller = controller
@@ -270,6 +271,8 @@ func _build_views(state: GameState) -> void:
 		CrashMonitor.note("MODEL", "building unit=%d design=%s" % [u.id, u.def.id])
 		units_layer.build_one(state, u, see_hidden, true, prepared)
 	preload_jobs = queue.jobs_completed
+	if CrashMonitor.journal != null:
+		DiagnosticMetrics.log_geometry(map_view, units_layer)
 	queue.queue_free()
 	await _loading.step("Restoring battlefield history and effects", 84.0)
 	add_child(scars)
