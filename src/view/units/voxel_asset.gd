@@ -80,37 +80,57 @@ static func build_record_squad(def: UnitDef, side: int) -> Node3D:
 	return _build_file("res://data/voxels/battle_armor/" + def.id + ".json", side)
 
 
-static func _build_file(path: String, side: int) -> Node3D:
-	if not VxRecipeStore.exists(path):
-		return null
-	var id := path.get_file().get_basename()
+## Support recipes use a different painter/validator from Mechs and bake
+## their original per-team vertex tint into the surface arrays.
+static func model_path(def: UnitDef) -> String:
+	if def.asset != null:
+		var id := recipe_for(def)
+		return DIR + id + ".json" if not id.is_empty() else ""
+	if def.vehicle != null:
+		return "res://data/voxels/vehicles/" + def.id + ".json"
+	if def.battle_armor != null:
+		return "res://data/voxels/battle_armor/" + def.id + ".json"
+	return ""
+
+
+static func baked_key(path: String, side: int) -> String:
+	return "%s#team=%d" % [path, posmod(side, PlaceholderMech.SIDE_COLORS.size())]
+
+
+static func prepare(path: String, side: int) -> Dictionary:
+	var started := Time.get_ticks_msec()
 	var data: Variant = VxRecipeStore.read(path)
 	if not data is Dictionary:
-		return null
+		return {}
 	var model := model_from_dict(data)
 	if not model.errors.is_empty() or model.cell_count() > MAX_VOXELS:
-		push_warning("VoxelAsset %s: %s" % [id, model.errors])
-		return null  # Keep existing placeholder rather than display an invalid mesh.
-	var color: Color = PlaceholderMech.SIDE_COLORS[side % PlaceholderMech.SIDE_COLORS.size()]
+		push_warning("VoxelAsset %s: %s" % [path, model.errors])
+		return {}
+	var color: Color = PlaceholderMech.SIDE_COLORS[posmod(side, PlaceholderMech.SIDE_COLORS.size())]
 	for i in model.colors.size():
 		if model.roles[i] == "armor":
 			model.colors[i] = model.colors[i].lerp(color, 0.18)
+	return VxPreparedGeometry.prepare_model(model, Time.get_ticks_msec() - started)
+
+
+static func _build_file(path: String, side: int) -> Node3D:
+	if not VxRecipeStore.exists(path):
+		return null
+	var prepared := VxBakedGeometry.load_bundled(baked_key(path, side))
+	if prepared.is_empty():
+		prepared = prepare(path, side)
+	else:
+		CrashMonitor.note("MODEL_BAKE", "%s team=%d decoded=%dms" % [path, side, int(prepared.get("decode_ms", 0))])
+	if prepared.is_empty():
+		return null
+	var model: VxModel = prepared["model"]
 	var root := Node3D.new()
-	root.name = "VoxelAsset_" + id
-	var meshes := {}
-	var owner := {}
+	root.name = "VoxelAsset_" + path.get_file().get_basename()
 	for spec: Dictionary in model.parts:
 		var part := VxPart.new()
-		part.setup(spec, model)
+		var entry: Dictionary = prepared["parts"][spec["name"]]
+		part.setup(spec, model, entry["paint_bounds"])
 		root.add_child(part)
-		meshes[part.part_name] = part
-		for c: Vector3i in spec["cells"]:
-			owner[c] = spec["name"]
-	for part: VxPart in meshes.values():
-		for c: Vector3i in part.original:
-			for delta: Vector3i in VxPart.DIRS:
-				var other: String = owner.get(c + delta, part.part_name)
-				if other != part.part_name:
-					part.touching[c + delta] = true
-		part.rebuild()
+		part.touching = entry["touching"]
+		part.apply_surface(entry)
 	return root

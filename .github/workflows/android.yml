@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       voxel_catalog:
-        description: 'Precompile starter models (recommended trial) or all playable Mechs'
+        description: 'Precompile all playable unit models (default) or starter Mechs only'
         type: choice
-        options: [starter, all]
-        default: starter
+        options: [all, starter]
+        default: all
   workflow_run:
     workflows: [CI]
     branches: [main]
@@ -23,7 +23,7 @@ jobs:
     name: Debug APK
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && contains(github.event.workflow_run.head_commit.message, '[android-build]')) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -86,7 +86,7 @@ jobs:
 
       - name: Bake voxel battle geometry
         env:
-          VOXEL_CATALOG: ${{ inputs.voxel_catalog || 'starter' }}
+          VOXEL_CATALOG: ${{ inputs.voxel_catalog || 'all' }}
         run: |
           set -o pipefail
           "$GODOT" --headless -s tools/bake_voxel_geometry.gd -- "$VOXEL_CATALOG" 2>&1 | tee voxel-bake.log

@@ -1,16 +1,17 @@
 # Build-time voxel geometry
 
-The Android export can package precompiled ordinary battle models. The default trial
-bakes all starter-formation Mech paths plus the default skirmish. Manual Android
-workflow dispatch can select `all` for every distinct playable Mech path. Support
-units and the separate opt-in 150k display tier are unchanged.
+The Android export defaults to all distinct playable battle model paths: Mechs,
+vehicles, battle armor and battlefield support assets. Support geometry is baked
+for both playable team palettes. Manual dispatch may select `starter` for a
+smaller experimental package. The separate opt-in 150k display tier and
+placeholder-only units are unchanged.
 
 After stamping data/build_info.json and importing the project with Godot 4.5.2:
 
 ```sh
-godot --headless -s tools/bake_voxel_geometry.gd -- starter
-# or: -- all (larger package and longer build)
-# or: -- smoke (one real Atlas used by CI)
+godot --headless -s tools/bake_voxel_geometry.gd -- all
+# or: -- starter (smaller package)
+# or: -- smoke (one real Atlas and a support asset in both team colors)
 ```
 
 The compiler runs the existing recipe rasterizer, connectivity repair and CPU
@@ -29,9 +30,9 @@ The editor always reads recipes unless an integration test explicitly opts in.
 The bounded compressed envelope and checksum detect truncated/corrupt files.
 No GPU resources are stored on disk and Android cache limits are unchanged.
 
-CI bakes one real Atlas and exercises compiled and fallback paths together in
+CI bakes one real Atlas and a support asset in both colors, and exercises compiled and fallback paths together in
 the staged battle smoke. A separate unit test checks exact data, damage order,
 revision mismatch, checksum rejection and missing-file fallback. The compiler
 prints per-model byte/time counts, total coverage and size. Startup diagnostics
 record MODEL_BAKE decode time. Measure actual cold-start elapsed time on device
-before claiming a speedup or expanding the default catalog.
+before claiming a speedup. Invalid or over-limit recipes are reported as skips and use the existing fallback.

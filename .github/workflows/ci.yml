@@ -34,7 +34,7 @@ jobs:
         run: |
           set -o pipefail
           godot --headless -s tools/bake_voxel_geometry.gd -- smoke 2>&1 | tee voxel-bake-smoke.log
-          grep -q 'VOXEL_BAKE_COMPLETE|mode=smoke|models=1|skipped=0' voxel-bake-smoke.log
+          grep -q 'VOXEL_BAKE_COMPLETE|mode=smoke|models=3|skipped=0' voxel-bake-smoke.log
           ! grep -E 'SCRIPT ERROR|Parse Error|VOXEL_BAKE_(FAILED|MISMATCH)' voxel-bake-smoke.log
       - name: Staged battle loading smoke
         run: |

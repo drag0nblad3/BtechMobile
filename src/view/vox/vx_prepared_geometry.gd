@@ -6,7 +6,12 @@ extends RefCounted
 static func prepare(path: String) -> Dictionary:
 	var started := Time.get_ticks_msec()
 	var model := VxModel.load_file(path)
-	var raster_ms := Time.get_ticks_msec() - started
+	return prepare_model(model, Time.get_ticks_msec() - started)
+
+
+## Also used by the support-unit compiler after its original team tint.
+static func prepare_model(model: VxModel, raster_ms: int = 0) -> Dictionary:
+	var started := Time.get_ticks_msec()
 	var result := {"model": model, "parts": {}, "raster_ms": raster_ms, "surface_ms": 0}
 	if not model.errors.is_empty():
 		return result
@@ -28,7 +33,7 @@ static func prepare(path: String) -> Dictionary:
 		data["touching"] = touching
 		data["paint_bounds"] = VxPart.bounds_of(cells)
 		result["parts"][part_name] = data
-	result["surface_ms"] = Time.get_ticks_msec() - started - raster_ms
+	result["surface_ms"] = Time.get_ticks_msec() - started
 	return result
 
 

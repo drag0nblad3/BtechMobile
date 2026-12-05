@@ -1,7 +1,7 @@
 extends SceneTree
 ## Compile precisely the ordinary battle tier, not the opt-in 150k display
 ## tier. Starter formations and the smoke scenario first; -- all adds every
-## distinct playable Mech path. -- smoke compiles one actual model for CI.
+## distinct playable Mech and support path. -- smoke compiles an Atlas and a support model for CI.
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var mode := "all" if args.has("all") else ("smoke" if args.has("smoke") else "starter")
+	var mode := "smoke" if args.has("smoke") else ("starter" if args.has("starter") else "all")
 	var revision := DiagnosticMetrics.build_revision()
 	if revision.begins_with("unknown"):
 		_fail("build revision not stamped")
@@ -38,6 +38,17 @@ func _run() -> void:
 		var path := UnitVoxels.model_path(d)
 		if VxRecipeStore.exists(path) and not paths.has(path):
 			paths.append(path)
+	var support_paths: Array[String] = []
+	if mode == "all":
+		for catalog: Dictionary in [db.assets, db.vehicles, db.battle_armor]:
+			for def: UnitDef in catalog.values():
+				var path := VoxelAsset.model_path(def)
+				if not path.is_empty() and VxRecipeStore.exists(path) and not support_paths.has(path):
+					support_paths.append(path)
+	elif mode == "smoke":
+		support_paths.append(VoxelAsset.DIR + "tracked_tank.json")
+	paths.sort()
+	support_paths.sort()
 	if paths.is_empty():
 		_fail("no playable voxel recipes found")
 		return
@@ -61,17 +72,33 @@ func _run() -> void:
 			continue
 		total_bytes += result
 		baked += 1
-	if baked == 0 or (mode == "smoke" and skipped != 0):
+	var support_baked := 0
+	for path: String in support_paths:
+		# Both playable teams use a different original vertex-color palette.
+		for side in 2:
+			var key := VoxelAsset.baked_key(path, side)
+			var result := _bake(key, revision, path, side)
+			if result < 0:
+				skipped += 1
+				continue
+			total_bytes += result
+			support_baked += 1
+	print("VOXEL_BAKE_COVERAGE|mech_paths=%d|support_paths=%d|support_bundles=%d|requested_bundles=%d" % [
+		paths.size(), support_paths.size(), support_baked, paths.size() + support_paths.size() * 2])
+	if baked == 0 or (mode == "smoke" and (skipped != 0 or support_baked != 2)):
 		_fail("no usable compiled geometry")
 		return
 	print("VOXEL_BAKE_COMPLETE|mode=%s|models=%d|skipped=%d|bytes=%d|elapsed_ms=%d" % [
-		mode, baked, skipped, total_bytes, Time.get_ticks_msec() - started])
+		mode, baked + support_baked, skipped, total_bytes, Time.get_ticks_msec() - started])
 	quit(0)
 
 
-func _bake(path: String, revision: String) -> int:
+func _bake(path: String, revision: String, support_path: String = "", side: int = 0) -> int:
 	var started := Time.get_ticks_msec()
-	var prepared := VxPreparedGeometry.prepare(path)
+	var prepared := VxPreparedGeometry.prepare(path) if support_path.is_empty() else VoxelAsset.prepare(support_path, side)
+	if prepared.is_empty():
+		print("VOXEL_BAKE_SKIP|%s|invalid support recipe" % path)
+		return -1
 	var model: VxModel = prepared["model"]
 	if not model.errors.is_empty():
 		print("VOXEL_BAKE_SKIP|%s|invalid recipe" % path)
