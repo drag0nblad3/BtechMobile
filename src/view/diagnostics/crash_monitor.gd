@@ -8,12 +8,21 @@ static var journal: DiagnosticJournal
 static var battle_active := false
 var _elapsed := 0.0
 var _background := false
+var _memory := AndroidMemoryWatch.new()
+var _memory_ready := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	journal = DiagnosticJournal.new()
-	journal.start(_previous_engine_tail())
+	var old_identity: Variant = JSON.parse_string(journal.read("session.json")) if not journal.read("session.json").is_empty() else {}
+	var exit_report := {}
+	if not journal.read("current.log").is_empty() and DiagnosticJournal.end_status(journal.read("current.log")) != "clean":
+		exit_report = AndroidExitReport.collect(old_identity if old_identity is Dictionary else {})
+	journal.start(_previous_engine_tail(), exit_report)
+	_memory_ready = _memory.setup()
+	if OS.get_name() == "Android" and not _memory_ready:
+		note("MEMORY_PRESSURE", "Android trim polling unavailable")
 	note("BUILD", DiagnosticMetrics.build_revision())
 	var ram := int(OS.get_memory_info().get("physical", 0))
 	note("DEVICE", "%s | %s | Godot %s | %s / %s | RAM=%s" % [
@@ -37,6 +46,7 @@ func _process(delta: float) -> void:
 	if _elapsed < PERIOD:
 		return
 	_elapsed = 0.0
+	_sample_memory_pressure()
 	var camera := get_viewport().get_camera_3d()
 	var pose := "no camera"
 	if is_instance_valid(camera):
@@ -49,13 +59,22 @@ func _process(delta: float) -> void:
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), pose, DiagnosticMetrics.process_memory()])
 
 
+func _sample_memory_pressure() -> void:
+	if _memory_ready:
+		var detail := _memory.sample()
+		if not detail.is_empty():
+			note("MEMORY_PRESSURE", detail)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		_background = true
+		_sample_memory_pressure()
 		note("SESSION_PAUSED")
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_background = false
 		note("SESSION_RESUMED")
+		_sample_memory_pressure()
 
 
 func _exit_tree() -> void:
@@ -89,3 +108,15 @@ static func report(mode: int) -> String:
 		1: return journal.read("previous.log")
 		_: return journal.read("current.log") + "\n--- Current engine log tail ---\n" + DiagnosticJournal.file_tail(
 			String(ProjectSettings.get_setting("debug/file_logging/log_path", "user://logs/godot.log")))
+
+
+static func reproduction(mode: int) -> String:
+	if journal == null:
+		return ""
+	return journal.read(["last-interrupted.repro", "previous.repro", "current.repro"][clampi(mode, 0, 2)])
+
+
+static func native_trace(mode: int) -> String:
+	if journal == null or mode != 0:
+		return ""
+	return journal.read("last-interrupted.trace")

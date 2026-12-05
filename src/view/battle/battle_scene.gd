@@ -42,6 +42,8 @@ var _auto_move_pending := false
 var _auto_selecting := false
 var _loading: BattleLoading
 var preload_jobs := 0
+var _repro := CrashReproduction.new()
+var _repro_elapsed := 0.0
 
 
 func _ready() -> void:
@@ -85,6 +87,9 @@ func _ready() -> void:
 	bots.skill = int(saved["skill"]) if not saved.is_empty() \
 			else (BattleLaunch.bot_level if BattleLaunch.bot_level >= 0 else GameSettings.ai_level)
 	BattleLaunch.bot_level = -1
+	if CrashMonitor.journal != null:
+		if not _repro.begin(controller, bots.bot_sides, bots.skill, CrashMonitor.journal.folder):
+			CrashMonitor.note("REPRO", "initial checkpoint unavailable")
 	explainer = Explainer.new(GameSettings.explain_level)
 	_tutorial_path = String(saved.get("tutorial", BattleLaunch.tutorial_path))
 	BattleLaunch.tutorial_path = ""
@@ -127,10 +132,29 @@ func _ready() -> void:
 	# Keep the cover through the initial deferred autosave and first render.
 	await _loading.step("Battle ready", 100.0)
 	startup_complete = true
+	_checkpoint_repro()
 	CrashMonitor.note("BATTLE_READY", "turn=%d phase=%d" % [state.turn, state.phase])
 	_loading.hide()
 	_loading.queue_free()
 	bots.set_process(true)
+
+
+func _process(delta: float) -> void:
+	if not startup_complete or CrashMonitor.journal == null:
+		return
+	_repro_elapsed += delta
+	if _repro_elapsed >= 2.0:
+		_repro_elapsed = 0.0
+		if _repro.dirty or (is_instance_valid(rig) and rig.capture_pose() != _repro.last_pose):
+			_checkpoint_repro()
+
+
+func _checkpoint_repro() -> void:
+	if CrashMonitor.journal == null or controller == null or bots == null:
+		return
+	var pose := rig.capture_pose() if is_instance_valid(rig) else {}
+	if not _repro.checkpoint(controller, bots.bot_sides, bots.skill, CrashMonitor.journal.folder, pose):
+		CrashMonitor.note("REPRO", "checkpoint unavailable; previous successful checkpoint retained")
 
 
 func _exit_tree() -> void:
@@ -550,6 +574,8 @@ func _cycle_explain() -> void:
 
 
 func _on_event(e: GameEvent) -> void:
+	if CrashMonitor.journal != null:
+		_repro.record(e, controller.state)
 	if e.type in [GameEvent.TURN_STARTED, GameEvent.PHASE_CHANGED, GameEvent.UNIT_MOVED,
 			GameEvent.FIRE_DECLARED, GameEvent.WEAPON_FIRED, GameEvent.UNIT_DESTROYED, GameEvent.GAME_OVER]:
 		CrashMonitor.note("GAME_EVENT", "%s turn=%d phase=%d" % [e.type, controller.state.turn, controller.state.phase])
