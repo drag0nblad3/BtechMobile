@@ -25,10 +25,11 @@ static func collect(identity: Dictionary) -> Dictionary:
 		return {}
 	if identity.is_empty():
 		return {"summary": "No saved process identity; cannot safely match previous exit."}
-	var runtime = Engine.get_singleton("AndroidRuntime")
-	if runtime == null:
+	var runtime = Engine.get_singleton("AndroidRuntime") if Engine.has_singleton("AndroidRuntime") else null
+	var bridge = Engine.get_singleton("JavaClassWrapper") if Engine.has_singleton("JavaClassWrapper") else null
+	if runtime == null or bridge == null:
 		return {"summary": "AndroidRuntime unavailable."}
-	var version = JavaClassWrapper.wrap("android.os.Build$VERSION")
+	var version = bridge.wrap("android.os.Build$VERSION")
 	if version == null or int(version.SDK_INT) < 30:
 		return {"summary": "Historical exit reasons require Android 11 (API 30)."}
 	var context = runtime.getApplicationContext()
@@ -38,7 +39,7 @@ static func collect(identity: Dictionary) -> Dictionary:
 	if manager == null:
 		return {"summary": "ActivityManager unavailable."}
 	var records = manager.getHistoricalProcessExitReasons(context.getPackageName(), int(identity.get("pid", 0)), 8)
-	if JavaClassWrapper.get_exception() != null or records == null:
+	if bridge.get_exception() != null or records == null:
 		return {"summary": "Android exit history unavailable."}
 	var now := int(Time.get_unix_time_from_system() * 1000.0)
 	for i in mini(int(records.size()), 8):
@@ -53,27 +54,27 @@ static func collect(identity: Dictionary) -> Dictionary:
 		var summary := "reason=%d (%s) status=%s timestamp_ms=%d pid=%d importance=%s PSS=%sKiB RSS=%sKiB description=%s" % [
 			reason, REASONS.get(reason, "unrecognized"), str(record.getStatus()), stamp, pid,
 			str(record.getImportance()), str(record.getPss()), str(record.getRss()), str(record.getDescription()).left(2048)]
-		var trace := _trace(record, int(version.SDK_INT))
+		var trace := _trace(record, int(version.SDK_INT), bridge)
 		return {"summary": summary + "\n" + str(trace.get("note", "")), "trace": trace.get("data", "")}
 	return {"summary": "No Android exit record matched the previous PID and session start."}
 
 
-static func _trace(record, sdk: int) -> Dictionary:
+static func _trace(record, sdk: int, bridge) -> Dictionary:
 	var stream = record.getTraceInputStream()
-	if JavaClassWrapper.get_exception() != null or stream == null:
+	if bridge.get_exception() != null or stream == null:
 		return {"note": "No native/ANR trace retained by Android."}
 	var data := PackedByteArray()
 	var failed := false
 	if sdk >= 33:
 		var raw = stream.readNBytes(TRACE_LIMIT + 1)
-		failed = JavaClassWrapper.get_exception() != null
+		failed = bridge.get_exception() != null
 		if raw is PackedByteArray:
 			data = raw
 	else:
 		# ByteBuffer stays on Java side; do not rely on JNI copying mutations
 		# back into a GDScript byte array. Channels are available before API 30.
-		var channels = JavaClassWrapper.wrap("java.nio.channels.Channels")
-		var buffers = JavaClassWrapper.wrap("java.nio.ByteBuffer")
+		var channels = bridge.wrap("java.nio.channels.Channels")
+		var buffers = bridge.wrap("java.nio.ByteBuffer")
 		var channel = channels.newChannel(stream)
 		var buffer = buffers.allocate(TRACE_LIMIT + 1)
 		if channel != null and buffer != null:
@@ -81,7 +82,7 @@ static func _trace(record, sdk: int) -> Dictionary:
 				if int(buffer.remaining()) <= 0:
 					break
 				var read_count := int(channel.read(buffer))
-				if JavaClassWrapper.get_exception() != null:
+				if bridge.get_exception() != null:
 					failed = true
 					break
 				if read_count <= 0:
