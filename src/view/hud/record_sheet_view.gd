@@ -6,7 +6,7 @@ extends RefCounted
 
 ## `on_power(want)`: if given, a button to shut down or restart by choice,
 ## and heat sink switches (want "sinks:<n>").
-static func build(u: Unit, on_power: Callable = Callable()) -> Control:
+static func build(u: Unit, on_power: Callable = Callable(), on_expand: Callable = Callable()) -> Control:
 	if u.def.is_support():
 		return _rich(AssetSheetView.text(u) if u.asset != null else VehicleSheetView.text(u) if u.vehicle != null else BaSheetView.text(u))
 	var box := VBoxContainer.new()
@@ -15,6 +15,9 @@ static func build(u: Unit, on_power: Callable = Callable()) -> Control:
 	var full := text(u)
 	var split := full.find("\n")
 	box.add_child(_rich(full.substr(0, split)))
+	if on_expand.is_valid():
+		var expand := UiKit.button(box, "Expanded record sheet", on_expand, Vector2(0, 52), "selected")
+		expand.name = "ExpandRecordSheet"
 	var doll := MechDamageDoll.new()
 	doll.unit = u
 	doll.name = "MechDamageDoll"

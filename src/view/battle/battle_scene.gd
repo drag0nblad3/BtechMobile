@@ -21,6 +21,7 @@ var movement: MovementInput
 var attacks: AttackInput
 var explainer: Explainer
 var sheet_unit: Unit
+var expanded_sheet: ExpandedRecordSheet
 var bots: BotDriver
 var tutorial: Tutorial
 var practice: TrainingPractice
@@ -210,6 +211,9 @@ func _save_battle() -> void:
 
 
 func _toggle_pause() -> void:
+	if is_instance_valid(expanded_sheet):
+		_close_expanded_sheet()
+		return
 	var opening := not hud.pause_menu.visible
 	hud.pause_menu.visible = opening
 	if opening:
@@ -472,7 +476,7 @@ func _look_at_mine() -> void:
 
 ## On the player's movement turn, bring their next 'Mech on screen.
 func _look_at_my_turn() -> void:
-	if not _auto_move_pending:
+	if is_instance_valid(expanded_sheet) or not _auto_move_pending:
 		return
 	var s := controller.state
 	if bots.is_bot_turn() or s.game_over or s.phase != Phase.Kind.MOVEMENT:
@@ -554,7 +558,36 @@ func _show_sheet_if_open() -> void:
 			else:
 				controller.request_power(sheet_unit, want)
 			_show_sheet_if_open()
-		hud.show_side(RecordSheetView.build(sheet_unit, Callable() if bots.bot_sides.has(sheet_unit.side) else power))
+		hud.show_side(RecordSheetView.build(sheet_unit,
+			Callable() if bots.bot_sides.has(sheet_unit.side) else power, _open_expanded_sheet.bind(sheet_unit)))
+
+
+## Inspect a stable live sheet without advancing the battle or allocating another
+## model viewport unless requested. The existing quick sheet stays underneath.
+func _open_expanded_sheet(u: Unit) -> void:
+	if is_instance_valid(expanded_sheet) or get_tree().paused or u == null or u.def.is_support() or controller.state.game_over:
+		return
+	expanded_sheet = ExpandedRecordSheet.new()
+	expanded_sheet.unit = u
+	expanded_sheet.closed.connect(_close_expanded_sheet)
+	hud.add_child(expanded_sheet)
+	get_tree().paused = true
+	audio.set_paused(true)
+	atmosphere.set_paused(true)
+
+
+func _close_expanded_sheet() -> void:
+	if not is_instance_valid(expanded_sheet):
+		return
+	expanded_sheet.hide()
+	expanded_sheet.queue_free()
+	expanded_sheet = null
+	get_tree().paused = false
+	audio.set_paused(false)
+	atmosphere.set_paused(false)
+	_show_sheet_if_open()
+	if _auto_move_pending:
+		_look_at_my_turn.call_deferred()
 
 
 func _toggle_cinematic() -> void:
@@ -665,6 +698,8 @@ func _on_event(e: GameEvent) -> void:
 
 ## Wait for the existing presentation queue, not the rules or campaign writeback.
 func _show_results(result: String, after: String) -> void:
+	if is_instance_valid(expanded_sheet):
+		_close_expanded_sheet()
 	while units_layer.is_busy():
 		await units_layer.busy_changed
 	var detail := BattleResultSummary.describe(controller.state, recorder.frames, bots.bot_sides)
