@@ -59,13 +59,23 @@ func test_trees_stay_small_and_inside_their_hex() -> void:
 			check(box.size.x < 0.65, tag + " width %.2f" % box.size.x)
 
 
-func test_woods_use_one_multimesh_per_tree_variant() -> void:
+func test_woods_batch_by_chunk_and_tree_variant() -> void:
 	var map := MapLoader.load_file("res://data/maps/dense_forest.json", terrain())
 	var woods := WoodsProps.build(map)
 	var trees := 0
 	for c in woods.get_children():
 		trees += (c as MultiMeshInstance3D).multimesh.instance_count
-	check(woods.get_child_count() <= VxTrees.CONIFERS + VxTrees.BROADLEAF, "layers: %d" % woods.get_child_count())
+	var chunks := {}
+	var expected := 0
+	for tile: MapTile in map.tiles.values():
+		var count: int = WoodsProps.TREES.get(tile.terrain.id, 0)
+		if count > 0:
+			chunks[WoodsProps.chunk_for(tile.coord)] = true
+			expected += count
+	var max_layers := chunks.size() * (VxTrees.CONIFERS + VxTrees.BROADLEAF)
+	check(woods.get_child_count() <= max_layers, "chunk/variant layers: %d" % woods.get_child_count())
+	check(woods.get_child_count() > VxTrees.CONIFERS + VxTrees.BROADLEAF, "forest spans multiple batches")
+	check_eq(trees, expected, "all trees retained")
 	check(trees > 50, "trees: %d" % trees)
 	woods.free()
 
