@@ -6,6 +6,11 @@ extends RefCounted
 
 const ROOT := "res://data/voxels"
 const INDEX := "_catalog/index.json"
+# Exported res:// is immutable. Cache only the small logical-path index, never
+# recipe dictionaries or geometry. Worker and main thread share read-only data.
+static var _index_lock := Mutex.new()
+static var _packaged_entries: Dictionary = {}
+static var _index_loaded := false
 
 
 static func exists(path: String, root: String = ROOT) -> bool:
@@ -74,6 +79,20 @@ static func _key(path: String, root: String) -> String:
 
 
 static func _entries(root: String) -> Dictionary:
+	# Authoring tools and fixture roots can change during a run.
+	if root != ROOT or OS.has_feature("editor"):
+		return _read_entries(root)
+	_index_lock.lock()
+	if not _index_loaded:
+		_packaged_entries = _read_entries(root)
+		_packaged_entries.make_read_only()
+		_index_loaded = true
+	var entries := _packaged_entries
+	_index_lock.unlock()
+	return entries
+
+
+static func _read_entries(root: String) -> Dictionary:
 	var index_path := root.path_join(INDEX)
 	if not FileAccess.file_exists(index_path):
 		return {}

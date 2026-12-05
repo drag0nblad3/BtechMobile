@@ -9,6 +9,16 @@ static func build(db: UnitDb, rng: RandomNumberGenerator) -> GameState:
 	var picks := pick(rng)
 	if picks.is_empty():
 		return null
+	if db == null:
+		var ids: Array[String] = []
+		for form: Dictionary in picks:
+			for id in form.get("units", []):
+				if not ids.has(String(id)):
+					ids.append(String(id))
+		db = UnitDb.load_selected_mechs(ids)
+		# Preserve the full loader as a fallback for changed or unusual presets.
+		if ids.any(func(id: String) -> bool: return db.get_def(id) == null):
+			db = UnitDb.load_dir()
 	var fb := ForceBuilder.new(db, ForceBuilder.BUDGETS.back())
 	for side in 2:
 		for id in picks[side].get("units", []):

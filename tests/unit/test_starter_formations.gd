@@ -99,3 +99,19 @@ func test_presets_preserve_opposition_at_large_sizes() -> void:
 
 func test_advanced_tiers_exist_in_order() -> void:
 	check_eq(ForceBuilder.BUDGETS, [2000, 3000, 4500, 6000, 8000, 10000, 12000])
+
+
+func test_quick_battle_selected_catalog_matches_full_catalog() -> void:
+	var full := designs()
+	var ids: Array[String] = ["locust_lct1v", "timber_wolf_prime"]
+	var partial := UnitDb.load_selected_mechs(ids)
+	check_eq(partial.by_id.size(), ids.size())
+	check(partial.assets.is_empty() and partial.vehicles.is_empty() and partial.battle_armor.is_empty())
+	for id: String in ids:
+		var actual := partial.get_def(id)
+		var expected := full.get_def(id)
+		check(actual != null and expected != null, id)
+		if actual != null and expected != null:
+			check_eq(actual.bv, expected.bv)
+			check_eq(actual.armor, expected.armor)
+			check_eq(actual.weapon_mounts.size(), expected.weapon_mounts.size())

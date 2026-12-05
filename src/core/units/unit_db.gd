@@ -30,6 +30,32 @@ static func load_dir(dir_path: String = DEFAULT_DIR, weapon_db: WeaponDb = null)
 	return db
 
 
+## Quick battle already knows its two formations. Parse the authored catalog,
+## but only construct the requested Mech definitions (no support catalogs).
+## The full catalog loader remains unchanged for all other screens.
+static func load_selected_mechs(ids: Array[String]) -> UnitDb:
+	var db := UnitDb.new()
+	db.weapons = WeaponDb.load_file()
+	var wanted := {}
+	for id in ids:
+		wanted[id] = true
+	for record: Dictionary in UnitCatalog.records(DEFAULT_DIR):
+		var match_found := wanted.has(String(record.get("id", "")))
+		if record.has("configs"):
+			match_found = false
+			for config: Dictionary in record["configs"]:
+				if wanted.has(OmniConfig.config_id(record["id"], config["model"])):
+					match_found = true
+					break
+		if not match_found:
+			continue
+		for d: Dictionary in OmniConfig.expand(record):
+			if wanted.has(String(d.get("id", ""))):
+				var def := UnitDef.from_dict(d, db.weapons)
+				db.by_id[def.id] = def
+	return db
+
+
 ## Loads Asset cards from a folder (kept apart from the 'Mech catalog).
 func add_assets(dir_path: String) -> void:
 	for path in JsonFile.list_dir(dir_path):

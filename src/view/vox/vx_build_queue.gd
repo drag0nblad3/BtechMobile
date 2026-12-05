@@ -34,12 +34,17 @@ func _start_next() -> void:
 func take(path: String) -> Dictionary:
 	if path.is_empty() or path != _active or _thread == null:
 		return {}
+	var wait_started := Time.get_ticks_msec()
 	while _thread.is_alive():
 		await get_tree().process_frame
 	var result: Variant = _thread.wait_to_finish()
 	_thread = null
 	_active = ""
 	jobs_completed += 1
+	if result is Dictionary:
+		CrashMonitor.note("MODEL_TIMING", "%s raster=%dms surface=%dms wait=%dms" % [path,
+			int(result.get("raster_ms", 0)), int(result.get("surface_ms", 0)),
+			Time.get_ticks_msec() - wait_started])
 	_start_next()
 	return result if result is Dictionary else {}
 

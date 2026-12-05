@@ -15,9 +15,12 @@ static func components(cells: Dictionary) -> Array[Dictionary]:
 	for c: Vector3i in cells:
 		remaining[c] = true
 	var groups: Array[Dictionary] = []
-	while not remaining.is_empty():
-		var seed: Vector3i = remaining.keys()[0]
-		remaining.erase(seed)
+	# The original algorithm selected the first unvisited insertion-order key.
+	# Walk the original keys once instead of allocating the shrinking dictionary's
+	# complete key array for each disconnected fragment. Same seeds and BFS.
+	for seed: Vector3i in cells:
+		if not remaining.erase(seed):
+			continue
 		var group: Dictionary = {}
 		group[seed] = true
 		var queue: Array[Vector3i] = [seed]

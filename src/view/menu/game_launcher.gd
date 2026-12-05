@@ -178,10 +178,9 @@ func _quick_battle() -> void:
 	await _begin_loading("Quick battle")
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var db := UnitDb.load_dir()
 	await _loading.step("Selecting matched forces and battlefield", 40.0)
 	CrashMonitor.note("QUICK_BATTLE", "rng_seed=%d" % rng.seed)
-	var state := QuickBattle.build(db, rng)
+	var state := QuickBattle.build(null, rng)
 	var path := BATTLE_MENU
 	if state != null:
 		BattleLaunch.pending = state
