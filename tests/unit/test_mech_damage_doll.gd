@@ -67,3 +67,37 @@ func test_record_sheet_contains_doll_without_power_controls() -> void:
 	if doll != null:
 		check_eq(doll.unit, u)
 	sheet.free()
+
+
+func test_expanded_pips_use_live_points_and_rear_facing() -> void:
+	var u := _unit(true)
+	u.armor[Location.CT] = 12
+	u.rear_armor[Location.CT] = 3
+	u.rear_partial[Location.CT] = 1
+	u.structure[Location.CT] -= 2
+	check_eq(ExpandedRecordSheet.pip_counts(u, Location.CT, false), Vector3i(12, 20, 0))
+	check_eq(ExpandedRecordSheet.pip_counts(u, Location.CT, false, true), Vector3i(3, 8, 1))
+	check_eq(ExpandedRecordSheet.pip_counts(u, Location.CT, true).x, u.structure[Location.CT])
+
+
+func test_expanded_critical_slots_distinguish_empty_hit_and_lost_location() -> void:
+	var slot := CritSlot.new(CritSlot.Kind.ENGINE, "Engine")
+	check_eq(ExpandedRecordSheet.slot_text(slot, 0, false), "01  Engine")
+	check(ExpandedRecordSheet.slot_text(slot, 0, true).contains("[s]Engine[/s]"))
+	slot.hit = true
+	check(ExpandedRecordSheet.slot_text(slot, 0, false).contains("[s]Engine[/s]"))
+	var empty := CritSlot.new(CritSlot.Kind.EMPTY, "")
+	check(ExpandedRecordSheet.slot_text(empty, 5, true).contains("06"))
+	check(not ExpandedRecordSheet.slot_text(empty, 5, true).contains("[s]"))
+
+
+func test_quick_sheet_expand_is_optional_and_wired() -> void:
+	var u := _unit()
+	var called := [false]
+	var sheet := RecordSheetView.build(u, Callable(), func(): called[0] = true)
+	var expand := sheet.find_child("ExpandRecordSheet", true, false) as Button
+	check(expand != null)
+	if expand != null:
+		expand.pressed.emit()
+		check(called[0])
+	sheet.free()

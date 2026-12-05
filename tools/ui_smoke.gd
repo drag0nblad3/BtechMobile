@@ -6,6 +6,7 @@ extends SceneTree
 
 var _scene: Node
 var _frames := 0
+var _expanded_checked := false
 
 
 func _initialize() -> void:
@@ -26,6 +27,12 @@ func _process(_delta: float) -> bool:
 	if _frames < 3 or _scene.units_layer.is_busy():
 		return false
 	var gc: GameController = _scene.controller
+	if not _expanded_checked and _scene.startup_complete:
+		_expanded_checked = true
+		if not _check_expanded_sheet():
+			push_error("Expanded record sheet failed to open or return to quick view")
+			quit(1)
+			return true
 	if gc.state.game_over or gc.state.turn > 4:
 		var intents := gc.history.filter(func(e): return e.type == GameEvent.INTENT).size()
 		var bshots := gc.history.filter(func(e): return e.type == GameEvent.WEAPON_FIRED and e.data.has("target_hex")).size()
@@ -75,3 +82,32 @@ func _process(_delta: float) -> bool:
 				quit(1)
 				return true
 	return false
+
+
+func _check_expanded_sheet() -> bool:
+	var u: Unit = null
+	for candidate: Unit in _scene.controller.state.units:
+		if not candidate.def.is_support():
+			u = candidate
+			break
+	if u == null:
+		return false
+	_scene.sheet_unit = u
+	if not _scene.hud.sheet_open:
+		_scene._toggle_sheet()
+	else:
+		_scene._show_sheet_if_open()
+	var button := _scene.hud.side_box.find_child("ExpandRecordSheet", true, false) as Button
+	if button == null:
+		return false
+	button.pressed.emit()
+	var overlay: Control = _scene.expanded_sheet
+	if overlay == null or not paused or overlay.find_child("LoadSheetModel", true, false) == null:
+		return false
+	var back := overlay.find_child("MenuBack", true, false) as Button
+	if back == null:
+		return false
+	back.pressed.emit()
+	var ok: bool = not paused and _scene.expanded_sheet == null and _scene.hud.sheet_open and _scene.hud.side_panel.visible
+	_scene._toggle_sheet()
+	return ok
