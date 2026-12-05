@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: 4.5.1
+  GODOT_VERSION: 4.5.2
 
 jobs:
   debug-apk:
@@ -65,6 +65,9 @@ jobs:
           export/android/debug_keystore_pass = "$KEYSTORE_PASSWORD"
           SETTINGS
           done
+      - name: Stamp build revision
+        run: printf '{"commit":"%s"}\n' "$(git rev-parse HEAD)" > data/build_info.json
+
       - name: Import project
         run: '"$GODOT" --headless --import'
 

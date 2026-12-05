@@ -43,7 +43,7 @@ func build_staged(battle_map: BattleMap, progress: Callable) -> void:
 func _build_tasks() -> Array:
 	return [
 		["Building terrain", _build_terrain],
-		["Placing woods", func(): add_child(WoodsProps.build(map))],
+		["Placing woods", func(): add_child(WoodsProps.build(map, OS.get_name() != "Android"))],
 		["Placing ground details", func(): add_child(GroundScatter.build(map))],
 		["Preparing water", func(): add_child(WaterSurfaces.build(map))],
 		["Constructing bridges", _build_bridges],
