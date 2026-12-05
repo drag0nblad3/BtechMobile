@@ -30,6 +30,9 @@ var _centers: Dictionary = {}  ## Location -> grid center of its first part
 
 
 static func from_file(path: String, fine: bool = false, prepared: Dictionary = {}) -> VxMech:
+	# Reserve/replay/readout and worker-failure paths can use the same bundle.
+	if not fine and prepared.is_empty() and not VxRenderCache.ready(path):
+		prepared = VxBakedGeometry.load_bundled(path)
 	var m := VxMech.new()
 	m.cache_path = "" if fine else path
 	m.model = VxFineCatalog.build(path) if fine else VxRenderCache.model_at(path, prepared.get("model"))

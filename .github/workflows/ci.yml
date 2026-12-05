@@ -30,11 +30,17 @@ jobs:
           timeout 120s godot --headless -s tools/landscape_layout_smoke.gd 2>&1 | tee landscape-layout.log
           grep -q "landscape layout smoke ok" landscape-layout.log
           ! grep -E "SCRIPT ERROR|Parse Error|LAYOUT_FAILED" landscape-layout.log
+      - name: Compile and round-trip one real battle model
+        run: |
+          set -o pipefail
+          godot --headless -s tools/bake_voxel_geometry.gd -- smoke 2>&1 | tee voxel-bake-smoke.log
+          grep -q 'VOXEL_BAKE_COMPLETE|mode=smoke|models=1|skipped=0' voxel-bake-smoke.log
+          ! grep -E 'SCRIPT ERROR|Parse Error|VOXEL_BAKE_(FAILED|MISMATCH)' voxel-bake-smoke.log
       - name: Staged battle loading smoke
         run: |
           set -o pipefail
           export XDG_DATA_HOME="$(mktemp -d)"
-          timeout 120s godot --headless -s tools/battle_loading_smoke.gd 2>&1 | tee battle-loading.log
+          timeout 120s godot --headless -s tools/battle_loading_smoke.gd -- baked 2>&1 | tee battle-loading.log
           grep -q "battle loading smoke ok" battle-loading.log
           ! grep -E "SCRIPT ERROR|Parse Error|BATTLE_LOADING_FAILED" battle-loading.log
       - name: Quick battle camera navigation (real Mobile renderer)
