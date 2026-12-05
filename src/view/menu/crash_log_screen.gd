@@ -23,7 +23,7 @@ func _ready() -> void:
 	_report = TextEdit.new()
 	_report.editable = false
 	_report.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	_report.custom_minimum_size.y = 300
+	_report.custom_minimum_size.y = 240
 	_report.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_report.add_theme_font_size_override("font_size", 16)
 	box.add_child(_report)
@@ -36,6 +36,8 @@ func _ready() -> void:
 	box.add_child(exports)
 	_repro_button = UiKit.button(exports, "COPY REPRODUCTION DATA", _copy_repro, Vector2(300, 48))
 	_trace_button = UiKit.button(exports, "COPY NATIVE TRACE", _copy_trace, Vector2(240, 48))
+	_repro_button.name = "CopyCrashReproduction"
+	_trace_button.name = "CopyNativeTrace"
 	_select(0)
 
 
