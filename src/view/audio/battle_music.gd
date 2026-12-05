@@ -4,6 +4,7 @@ extends Node
 ## Synchronized loops crossfade according to current combat intensity.
 const RATE := 22050
 const LOOP := 8.0
+const GUARD_FRAMES := 16  ## Godot 4.5 PCM mixer may decode the loop endpoint.
 var _players: Array[AudioStreamPlayer] = []
 var _energy := 0.0
 var _finished := false
@@ -49,7 +50,7 @@ func set_paused(on: bool) -> void:
 static func _make_loop(layer: int) -> AudioStreamWAV:
 	var count := int(RATE * LOOP)
 	var data := PackedByteArray()
-	data.resize(count * 2)
+	data.resize((count + GUARD_FRAMES) * 2)
 	var notes := [55.0, 65.5, 49.0, 73.5]
 	for i in count:
 		var t := float(i) / RATE
@@ -62,11 +63,18 @@ static func _make_loop(layer: int) -> AudioStreamWAV:
 			sample = sin(TAU * 80.0 * beat) * exp(-beat * 18.0) * 0.2
 			sample += sin(TAU * f * 2.0 * t) * exp(-beat * 5.0) * 0.07
 		data.encode_s16(i * 2, roundi(clampf(sample, -1.0, 1.0) * 32767))
+	# Godot 4.5.2 audio_stream_wav.cpp computes an inclusive decode limit
+	# despite wrapping at offset >= loop_end. Make that endpoint real PCM
+	# (and pad with the beginning of the next cycle for resampler lookahead).
+	# Preserve the exact musical loop length, not the padded allocation length.
+	for i in GUARD_FRAMES:
+		data.encode_s16((count + i) * 2, data.decode_s16(i * 2))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = RATE
 	wav.stereo = false
 	wav.data = data
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wav.loop_end = count
+	wav.loop_begin = 0
+	wav.loop_end = count  # Strictly inside the padded data, never its end.
 	return wav
