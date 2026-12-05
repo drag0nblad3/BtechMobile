@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	BattleLoading.force_staged = true
+	VxBakedGeometry.force_baked = OS.get_cmdline_user_args().has("baked")
 	GameSettings.load_settings()
 	GameSettings.set_voxel_mechs(true)
 	VxRenderCache.clear()
@@ -38,6 +39,8 @@ func _run() -> void:
 	if not _check(samples.size() >= 5 and battle.hud != null and battle.units_layer != null, "stages completed and HUD ready"):
 		return
 	if not _check(battle.preload_jobs > 0, "worker prepared real battle geometry"):
+		return
+	if VxBakedGeometry.force_baked and not _check(battle.baked_preload_jobs == 1 and battle.preload_jobs > 1, "compiled Atlas and recipe fallback both prepared"):
 		return
 	await process_frame
 	if state.phase == Phase.Kind.MOVEMENT and not battle.controller.pending_units().is_empty():

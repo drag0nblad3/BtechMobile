@@ -4,6 +4,12 @@ name: Android APK
 # run for a commit whose message includes [android-build]. No PR builds.
 on:
   workflow_dispatch:
+    inputs:
+      voxel_catalog:
+        description: 'Precompile starter models (recommended trial) or all playable Mechs'
+        type: choice
+        options: [starter, all]
+        default: starter
   workflow_run:
     workflows: [CI]
     branches: [main]
@@ -17,7 +23,7 @@ jobs:
     name: Debug APK
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && contains(github.event.workflow_run.head_commit.message, '[android-build]')) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,12 +84,33 @@ jobs:
       - name: Import project
         run: '"$GODOT" --headless --import'
 
+      - name: Bake voxel battle geometry
+        env:
+          VOXEL_CATALOG: ${{ inputs.voxel_catalog || 'starter' }}
+        run: |
+          set -o pipefail
+          "$GODOT" --headless -s tools/bake_voxel_geometry.gd -- "$VOXEL_CATALOG" 2>&1 | tee voxel-bake.log
+          grep -q 'VOXEL_BAKE_COMPLETE|' voxel-bake.log
+          ! grep -E 'SCRIPT ERROR|Parse Error|VOXEL_BAKE_(FAILED|MISMATCH)' voxel-bake.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voxel-bake-report
+          path: voxel-bake.log
       - name: Export debug APK
         run: |
           mkdir -p build/android
           "$GODOT" --headless --export-debug "Android" build/android/BtechMobile-debug.apk
           test -s build/android/BtechMobile-debug.apk
           ls -la build/android
+          # Godot's Android exporter places non-resource project files in assets/.
+          python3 - <<'PY'
+          import pathlib, zipfile
+          expected = {p.name for p in pathlib.Path('data/voxel_baked').glob('*.vxb')}
+          with zipfile.ZipFile('build/android/BtechMobile-debug.apk') as apk:
+              actual = {pathlib.PurePosixPath(n).name for n in apk.namelist() if '/voxel_baked/' in n and n.endswith('.vxb')}
+          assert expected and expected == actual, f'Baked APK coverage mismatch: {len(expected)} vs {len(actual)}'
+          print(f'APK contains {len(actual)} compiled voxel blobs')
+          PY
 
       - name: Verify exported APK uses the persistent certificate
         run: |

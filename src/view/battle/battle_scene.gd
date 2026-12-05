@@ -42,6 +42,7 @@ var _auto_move_pending := false
 var _auto_selecting := false
 var _loading: BattleLoading
 var preload_jobs := 0
+var baked_preload_jobs := 0
 var _repro := CrashReproduction.new()
 var _repro_elapsed := 0.0
 
@@ -292,6 +293,9 @@ func _build_views(state: GameState) -> void:
 		var prepared := {}
 		if UnitsLayer.on_field(state, u, see_hidden):
 			prepared = await queue.take(UnitVoxels.startup_path(u.def))
+			if prepared.get("baked", false):
+				baked_preload_jobs += 1
+				CrashMonitor.note("MODEL_BAKE", "%s decoded=%dms" % [u.def.id, int(prepared.get("decode_ms", 0))])
 		CrashMonitor.note("MODEL", "building unit=%d design=%s" % [u.id, u.def.id])
 		units_layer.build_one(state, u, see_hidden, true, prepared)
 	preload_jobs = queue.jobs_completed

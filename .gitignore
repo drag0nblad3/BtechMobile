@@ -6,3 +6,5 @@
 *.keystore
 *.jks
 *.tmp
+
+/data/voxel_baked/

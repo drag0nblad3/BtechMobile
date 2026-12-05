@@ -22,7 +22,7 @@ func _start_next() -> void:
 		if VxRenderCache.ready(path):
 			continue
 		var worker := Thread.new()
-		if worker.start(VxPreparedGeometry.prepare.bind(path), Thread.PRIORITY_LOW) == OK:
+		if worker.start(VxBakedGeometry.prepare.bind(path), Thread.PRIORITY_LOW) == OK:
 			_thread = worker
 			_active = path
 			jobs_started += 1
