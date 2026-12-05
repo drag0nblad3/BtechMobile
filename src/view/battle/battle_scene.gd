@@ -145,7 +145,7 @@ func _process(delta: float) -> void:
 	_repro_elapsed += delta
 	if _repro_elapsed >= 2.0:
 		_repro_elapsed = 0.0
-		if _repro.dirty:
+		if _repro.dirty or (is_instance_valid(rig) and rig.capture_pose() != _repro.last_pose):
 			_checkpoint_repro()
 
 
