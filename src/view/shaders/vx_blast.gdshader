@@ -10,9 +10,11 @@ uniform vec4 smoke_color : source_color = vec4(0.08, 0.075, 0.07, 1.0);
 uniform vec4 debris_color : source_color = vec4(0.12, 0.11, 0.1, 1.0);
 
 varying float kind;
+varying float cool;  // Each fireball cube burns out at its own pace.
 
 void vertex() {
 	kind = INSTANCE_CUSTOM.w;
+	cool = fract(INSTANCE_CUSTOM.x * 7.31 + INSTANCE_CUSTOM.z * 3.17) * 0.32;
 	vec3 v = INSTANCE_CUSTOM.xyz;
 	float size;
 	vec3 move;
@@ -33,9 +35,10 @@ void vertex() {
 
 void fragment() {
 	if (kind < 0.25) {
-		vec3 c = mix(hot.rgb, burn.rgb, smoothstep(0.05, 0.45, t));
+		vec3 c = mix(hot.rgb, burn.rgb, smoothstep(0.0, 0.45, t + cool));
+		c *= 1.0 - 0.75 * smoothstep(0.42, 0.75, t + cool);  // crusts over into soot
 		ALBEDO = c;
-		EMISSION = c * 1.2;
+		EMISSION = c * 0.75;
 	} else if (kind < 0.75) {
 		ALBEDO = smoke_color.rgb * (1.0 + t);
 		ROUGHNESS = 1.0;

@@ -7,6 +7,10 @@ uniform vec4 badge_ink : source_color = vec4(0.97, 0.92, 0.78, 1.0);
 uniform vec4 team_mark : source_color = vec4(0.9, 0.25, 0.25, 1.0);
 uniform int paint_pattern = 1;
 uniform int badge_shape = 4;
+uniform float lamp_glow = 0.8;
+
+const float PLATE = 0.17;            // World size of one tone step.
+const float STRIPE_MIN_SPAN = 0.42;  // Narrower parts stay in the primary color.
 
 // Per-part instance parameters: dozens of articulated parts can use one
 // cached material while their markings stay aligned with their own armor.
@@ -24,15 +28,26 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 authored = COLOR.rgb;
-	ALBEDO = authored;
-	ROUGHNESS = 0.79;
+	// Recipes store sRGB hex; Mobile lights in linear space.
+	vec3 authored = OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2));
+	vec3 span = max(panel_span, vec3(0.01));
+	vec3 rel = (paint_pos - panel_min) / span;
+	// Cheap stand-in for ambient occlusion: every part darkens toward its
+	// lower edge, so stacked plates, arms and legs read as separate masses.
+	float shade = mix(0.62, 1.0, smoothstep(0.0, 0.45, rel.y));
+	// Slight tone steps between plates; follows the part, never the camera.
+	vec3 plate = floor(paint_pos / PLATE + paint_normal * 0.01);
+	shade *= 0.93 + 0.12 * fract(sin(dot(plate, vec3(12.99, 78.23, 37.72))) * 43758.5);
+	ALBEDO = authored * shade;
+	ROUGHNESS = 0.72;
 	METALLIC = 0.15;
+	// Cockpit glass, eyes and sensor lights are the only strongly colored
+	// unpainted cells; let them glow so the face of the 'Mech reads at night.
+	float tone = max(authored.r, max(authored.g, authored.b)) - min(authored.r, min(authored.g, authored.b));
+	EMISSION = authored * smoothstep(0.12, 0.35, tone) * (1.0 - step(0.5, UV2.x)) * lamp_glow;
 	// UV2.x is the armor/structure role from the mesher. Weapons, joints,
 	// exposed internals and scorched cavities keep their authored colors.
 	if (UV2.x > 0.5) {
-	vec3 span = max(panel_span, vec3(0.01));
-	vec3 rel = (paint_pos - panel_min) / span;
 	float accent = 0.0;
 	if (paint_pattern == 1) { // broad diagonal sash
 		accent = 1.0 - step(0.16, abs(rel.y - (0.21 + 0.62 * rel.x)));
@@ -44,7 +59,10 @@ void fragment() {
 		vec2 block = floor(paint_pos.xz * 6.0 + paint_pos.y * 2.0);
 		accent = step(0.56, fract(sin(dot(block, vec2(12.7, 78.2))) * 43758.5));
 	}
-	float source_value = clamp(dot(authored, vec3(0.30, 0.59, 0.11)) * 1.65, 0.57, 1.05);
+	// Stripes belong on broad plates. On barrels, shins and fingers the same
+	// band repeated per part turned the whole 'Mech into tiger stripes.
+	accent *= step(STRIPE_MIN_SPAN, min(max(span.x, span.z), span.y));
+	float source_value = clamp(dot(COLOR.rgb, vec3(0.30, 0.59, 0.11)) * 1.65, 0.57, 1.05);
 	vec3 armor = mix(authored, paint_primary.rgb * source_value, 0.87);
 	armor = mix(armor, paint_secondary.rgb * source_value, accent * 0.86);
 
@@ -83,6 +101,6 @@ void fragment() {
 			rel.y > 0.13 && rel.y < 0.19 && rel.x > 0.17 && rel.x < 0.83) {
 		armor = mix(armor, team_mark.rgb, 0.88);
 	}
-	ALBEDO = armor;
+	ALBEDO = armor * shade;
 	}
 }

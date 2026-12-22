@@ -3,6 +3,8 @@ extends Node3D
 ## Dice-authoritative location impacts, camera kick and visible heat.
 ## The GameEvent's loc/rear and transfer steps are the only hit sources.
 
+const HEAVY_HIT := 10  ## Damage in one location that earns the larger burst.
+
 var _state: GameState
 var _units: UnitsLayer
 var _camera: CameraRig
@@ -64,7 +66,7 @@ func _impact(d: Dictionary, at: Vector3 = Vector3.INF) -> void:
 	_hits += 1
 	var amount := int(d.get("amount", 0))
 	var seed := id * 119 + loc * 37 + _hits * 501 + int(d.get("rear", false)) * 79
-	VxBlast.spawn(self, point, "impact", seed)
+	VxBlast.spawn(self, point, "impact_heavy" if amount >= HEAVY_HIT else "impact", seed)
 	if d.get("breached", false) or d.get("destroyed", false):
 		smoke.scar(id, loc)
 	var power := clampf(float(amount) / 35.0, 0.0, 0.25)

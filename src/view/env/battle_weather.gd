@@ -76,7 +76,7 @@ func _searchlights(units: UnitsLayer) -> void:
 		spot.position = Vector3(0, 1.15, -0.27)
 		spot.rotation_degrees.x = -12.0
 		spot.light_color = Color("#c4deff")
-		spot.light_energy = 0.5
+		spot.light_energy = 1.6
 		spot.spot_range = 5.5
 		spot.spot_angle = 31.0
 		spot.shadow_enabled = false

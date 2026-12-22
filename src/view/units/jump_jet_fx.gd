@@ -62,4 +62,6 @@ static func animate(plume: Node3D, fraction: float) -> void:
 	plume.scale.y = maxf(0.05, power * flicker)
 	for part in plume.get_children():
 		if part is MeshInstance3D:
-			(part as MeshInstance3D).transparency = 0.10 + t * 0.40
+			# Thin out by scale: the Mobile renderer ignores `transparency`.
+			var girth := 1.0 - t * 0.45
+			(part as MeshInstance3D).scale = Vector3(girth, 1.0, girth)

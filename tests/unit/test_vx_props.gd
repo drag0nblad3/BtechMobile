@@ -156,3 +156,11 @@ func test_voxel_bridges_fit_the_hex_and_take_scars() -> void:
 	var p := props.scar(Hex.from_label("0909"), Vector3(-5, 0, 0), 10)
 	check(p != Vector3.ZERO and props.scars.has(Hex.from_label("0909")), "scar recorded")
 	props.free()
+
+
+## Burley + GGX and Lambert + no specular both lose the sun on Mesa Vulkan.
+func test_shared_voxel_materials_use_the_safe_lighting_pair() -> void:
+	for m: StandardMaterial3D in [VxGrid.material(), VxPart.shared_material()]:
+		check_eq(m.diffuse_mode, BaseMaterial3D.DIFFUSE_LAMBERT)
+		check_eq(m.specular_mode, BaseMaterial3D.SPECULAR_SCHLICK_GGX)
+		check(m.vertex_color_is_srgb, "palettes are sRGB hex")

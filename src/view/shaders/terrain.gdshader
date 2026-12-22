@@ -49,7 +49,7 @@ vec3 top_pattern(vec2 p) {
 	if (pattern == 0 || pattern == 5) {  // grass or leaf litter: speckled blades, bare patches
 		base *= 0.95 + 0.1 * fine;
 		float dirt = smoothstep(0.62, 0.7, n2(q + 17.0, tex_scale * 2.0));
-		vec3 soil = pattern == 5 ? vec3(0.27, 0.2, 0.12) : vec3(0.36, 0.3, 0.2);
+		vec3 soil = pattern == 5 ? vec3(0.085, 0.055, 0.028) : vec3(0.17, 0.135, 0.07);
 		base = mix(base, soil * (0.85 + 0.3 * fine), dirt * (pattern == 5 ? 0.8 : 0.55));
 		if (fine > 0.96) base *= pattern == 5 ? 0.8 : 1.12;  // light blade tips / dark leaves
 	} else if (pattern == 1) {  // rocks: stones split by dark cracks

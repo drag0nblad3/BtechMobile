@@ -44,6 +44,7 @@ static func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, s: 
 static func _mat(c: Color, emissive: bool = false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT  # see VxGrid.material
 	m.roughness = 0.6
 	m.metallic = 0.3
 	if emissive:

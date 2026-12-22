@@ -48,6 +48,11 @@ static func material() -> StandardMaterial3D:
 		_material = StandardMaterial3D.new()
 		_material.vertex_color_use_as_albedo = true
 		_material.vertex_color_is_srgb = true  # palettes are written as sRGB hex
+		# Lambert + GGX, like our own shaders. Two other pairings (Burley + GGX,
+		# Lambert + no specular) lose the sun on Mesa's Vulkan driver in the
+		# Mobile renderer and draw every prop near-black.
+		_material.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+		_material.metallic_specular = 0.2
 		_material.roughness = 0.9
-		_material.albedo_color = Color(0.7, 0.7, 0.7)  # the map is lit brightly; keeps light walls from washing out
+		_material.albedo_color = Color(0.85, 0.85, 0.85)  # keeps light walls from washing out
 	return _material
