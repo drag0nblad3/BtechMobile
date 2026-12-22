@@ -10,37 +10,40 @@ const SHEET_ROWS := 17
 ## Mapsheets across x down. Two side by side is the standard battlefield.
 const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 2)]
 
+const RESEED_STEP := 104729  ## Added to the seed for the last-resort layout.
 
-const MAX_CANDIDATES := 3
 
-
-## Keep good seeds untouched. Retry only gross tactical failures; the
-## original requested seed remains the stable identity of the battlefield.
+## Keeps good seeds untouched. A layout with gross mobility problems is
+## tried again with river fords, then with another layout seed, and the best
+## of the three wins. The requested seed stays the battlefield's identity.
 static func generate(t: MapTheme, sheets: Vector2i, seed_value: int, terrain: TerrainDb = null) -> Dictionary:
 	if terrain == null:
 		terrain = TerrainDb.load_file()
-	var best := {}
-	var best_penalty := INF
-	var original := {}
-	for attempt in MAX_CANDIDATES:
-		var layout_seed := seed_value + maxi(0, attempt - 1) * 104729
-		var candidate := generate_raw(t, sheets, layout_seed, attempt > 0)
-		if attempt == 0:
-			original = candidate.duplicate(true)
-		elif attempt == 1 and candidate == original:
-			continue  # No river repair was needed; avoid auditing identical terrain.
-		var report := MapTactics.assess(MapLoader.from_dict(candidate, terrain), false)
-		var p := MapTactics.penalty(report)
+	var best := generate_raw(t, sheets, seed_value)
+	var best_penalty := _penalty(best, terrain)
+	var layout_seed := seed_value
+	var repaired := false
+	for retry_seed: int in [seed_value, seed_value + RESEED_STEP]:
+		if best_penalty <= 0.0:
+			break
+		var candidate := generate_raw(t, sheets, retry_seed, true)
+		if candidate == best:
+			continue  # No river to ford: the same terrain again.
+		var p := _penalty(candidate, terrain)
 		if p < best_penalty:
 			best = candidate
 			best_penalty = p
-			best["layout_seed"] = layout_seed
-			best["layout_repaired"] = attempt > 0
-		if best_penalty <= 0.0:
-			break
+			layout_seed = retry_seed
+			repaired = true
 	best["name"] = "%s #%d" % [t.name, seed_value]
 	best["seed"] = seed_value
+	best["layout_seed"] = layout_seed
+	best["layout_repaired"] = repaired
 	return best
+
+
+static func _penalty(d: Dictionary, terrain: TerrainDb) -> float:
+	return MapTactics.penalty(MapTactics.assess(MapLoader.from_dict(d, terrain), false))
 
 
 ## Unfiltered baseline for regression comparisons and generator tuning.

@@ -44,7 +44,7 @@ static func relax(g: GenGrid) -> void:
 	while changed:
 		changed = false
 		for i in g.size():
-			if g.token[i] == "w":
+			if g.token[i] == GenGrid.WATER:
 				continue
 			for n in g.neighbors(i):
 				if g.level[i] > g.level[n] + MAX_STEP:
@@ -55,28 +55,18 @@ static func relax(g: GenGrid) -> void:
 ## Each lake's surface sits at its lowest shore; the lowest-ranked share
 ## `deep` of all lake hexes is Depth 2, the bottom quarter of those Depth 3.
 static func _flood(g: GenGrid, lake: Array, e: PackedFloat32Array, deep: float) -> void:
-	var is_lake := {}
 	for i: int in lake:
-		is_lake[i] = true
-	var seen := {}
-	for start: int in lake:
-		if seen.has(start):
+		g.make_water(i, 0, 1)
+	for patch: Array in g.patches(lake):
+		var shore: Array[int] = []
+		for i: int in patch:
+			for n in g.neighbors(i):
+				if g.token[n] != GenGrid.WATER:
+					shore.append(g.level[n])
+		if shore.is_empty():
 			continue
-		var comp: Array = [start]
-		seen[start] = true
-		var shore := 99
-		var k := 0
-		while k < comp.size():
-			for n in g.neighbors(comp[k]):
-				if is_lake.has(n):
-					if not seen.has(n):
-						seen[n] = true
-						comp.append(n)
-				else:
-					shore = mini(shore, g.level[n])
-			k += 1
-		for i: int in comp:
-			g.make_water(i, 0 if shore == 99 else shore, 1)
+		for i: int in patch:
+			g.level[i] = shore.min()
 	var low_first := GenNoise.ranked(e, lake)
 	low_first.reverse()
 	var n2 := int(round(lake.size() * deep))

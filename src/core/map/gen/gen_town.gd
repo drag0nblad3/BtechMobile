@@ -25,8 +25,8 @@ static func buildings(g: GenGrid, t: MapTheme, rng: RandomNumberGenerator) -> vo
 	if t.buildings <= 0.0:
 		return
 	var spots: Array = []
-	for i in g.size():
-		if g.is_open_ground(i) and not g.near_home_edge(i):
+	for i: int in g.open_ground():
+		if not g.near_home_edge(i):
 			spots.append(i)
 	if t.street_every > 0:
 		for i: int in spots:
@@ -49,18 +49,16 @@ static func buildings(g: GenGrid, t: MapTheme, rng: RandomNumberGenerator) -> vo
 static func rubble(g: GenGrid, t: MapTheme, rng: RandomNumberGenerator) -> void:
 	if t.rubble <= 0.0:
 		return
-	for i in g.size():
-		if not g.is_open_ground(i):
-			continue
+	for i: int in g.open_ground():
 		for n in g.neighbors(i):
 			if g.buildings.has(n) and rng.randf() < t.rubble * 3.0:
-				g.token[i] = "u"
+				g.token[i] = GenGrid.RUBBLE
 				break
 
 
 static func _beside_road(g: GenGrid, i: int) -> bool:
 	for n in g.neighbors(i):
-		if g.token[n] == "p":
+		if g.token[n] == GenGrid.PAVED:
 			return true
 	return false
 
