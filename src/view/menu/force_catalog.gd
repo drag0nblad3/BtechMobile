@@ -51,15 +51,18 @@ func build(parent: Control) -> void:
 	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	outer.add_theme_constant_override("separation", 8)
 	scroll.add_child(outer)
-	UiSkin.label(UiKit.label(outer, "UNIT CATALOG", 23), "section")
+	var search_row := HBoxContainer.new()
+	search_row.add_theme_constant_override("separation", 6)
+	outer.add_child(search_row)
 	var search := LineEdit.new()
 	search.name = "UnitSearch"
 	search.placeholder_text = "Search name, model, weapons…"
 	search.clear_button_enabled = true
-	search.custom_minimum_size.y = 52
+	search.custom_minimum_size.y = 56
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.add_theme_font_size_override("font_size", 20)
 	search.text_changed.connect(func(t: String): query = t; rebuild())
-	outer.add_child(search)
+	search_row.add_child(search)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 4)
 	outer.add_child(tabs)
@@ -68,7 +71,7 @@ func build(parent: Control) -> void:
 		var tab := UiKit.button(tabs, TYPES[i], func(): _change_type(index),
 			Vector2(0, 49), "subtle")
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.add_theme_font_size_override("font_size", 16)
+		tab.add_theme_font_size_override("font_size", 18)
 		tab.clip_text = true
 		_tab_buttons.append(tab)
 	var filters := HBoxContainer.new()
@@ -82,7 +85,7 @@ func build(parent: Control) -> void:
 		rebuild(), Vector2(0, 48), "subtle")
 	for b in [_tech, _historical]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_font_size_override("font_size", 17)
 		b.clip_text = true
 	_class_row = HBoxContainer.new()
 	_class_row.add_theme_constant_override("separation", 4)
@@ -93,13 +96,13 @@ func build(parent: Control) -> void:
 			weight = index
 			rebuild(), Vector2(0, 46), "subtle")
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chip.add_theme_font_size_override("font_size", 15)
+		chip.add_theme_font_size_override("font_size", 17)
 		chip.clip_text = true
 		_class_buttons.append(chip)
-	_sort = UiKit.button(_class_row, "", func():
+	_sort = UiKit.button(search_row, "", func():
 		sort_by = (sort_by + 1) % ForceCatalogQuery.SORTS.size()
-		rebuild(), Vector2(118, 46), "subtle")
-	_sort.add_theme_font_size_override("font_size", 15)
+		rebuild(), Vector2(150, 56), "subtle")
+	_sort.add_theme_font_size_override("font_size", 17)
 	_counter = UiKit.label(outer, "", 17)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 8)

@@ -33,15 +33,15 @@ func build(parent: Control, side: int, on_select: Callable,
 	_templates = MenuButton.new()
 	_templates.name = "StarterFormations"
 	_templates.text = "LOAD FORMATION  ▾"
+	_templates.flat = false
 	_templates.tooltip_text = "Browse ready-made lances and Clan stars by BV tier."
-	_templates.custom_minimum_size.y = 48
-	_templates.add_theme_font_size_override("font_size", 16)
+	_templates.custom_minimum_size.y = 56
+	_templates.add_theme_font_size_override("font_size", 18)
 	UiSkin.button(_templates, "subtle")
 	box.add_child(_templates)
 	var popup := _templates.get_popup()
-	popup.add_theme_font_size_override("font_size", 19)
 	_templates.about_to_popup.connect(_populate_templates)
-	_summary = UiKit.label(box, "", 17)
+	_summary = UiKit.label(box, "", 18)
 	UiSkin.label(_summary, "muted")
 	_budget = ProgressBar.new()
 	_budget.show_percentage = false
@@ -77,7 +77,6 @@ func _populate_templates() -> void:
 			continue
 		var menu := PopupMenu.new()
 		menu.name = "BV%d" % tier
-		menu.add_theme_font_size_override("font_size", 18)
 		popup.add_child(menu)
 		popup.add_submenu_node_item("%d BV  ·  %d formations" % [
 			tier, matches.size()], menu)
@@ -116,7 +115,7 @@ func refresh(builder: ForceBuilder, db: UnitDb, active: bool) -> void:
 	UiKit.clear(_rows)
 	var roster: Array = builder.rosters[_side]
 	if roster.is_empty():
-		UiSkin.label(UiKit.label(_rows, "No units yet. Choose one from the catalog.", 16), "muted")
+		UiSkin.label(UiKit.label(_rows, "No units yet. Choose one from the catalog.", 18), "muted")
 	for i in UnitFavorites.indices(roster, func(id: String) -> String: return id):
 		var idx := i
 		var d: UnitDef = db.get_def(roster[i])
@@ -127,7 +126,7 @@ func refresh(builder: ForceBuilder, db: UnitDb, active: bool) -> void:
 			var report := builder.availability_for(_side, d.id)
 			if report["status"] != "available":
 				history = "  [!] " + String(report["reason"])
-		var name := UiKit.label(row, d.display_name() + history, 17)
+		var name := UiKit.label(row, d.display_name() + history, 18)
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name.max_lines_visible = 2
 		UiSkin.label(name)

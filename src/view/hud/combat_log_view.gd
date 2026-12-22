@@ -2,7 +2,8 @@ class_name CombatLogView
 extends PanelContainer
 ## Scrolling battle log. Tap "Log" to cycle small -> large -> hidden.
 
-const HEIGHTS := [112, 400, 0]  ## Small keeps ~3 lines over the map.
+const HEIGHTS := [122, 122, 0]  ## Minimums: three whole lines; large also takes free space.
+const LARGE := 1
 const MAX_LINES := 300
 
 var text: RichTextLabel
@@ -18,11 +19,12 @@ func _ready() -> void:
 		UiSkin.panel_style(Color("#0a1723e8"), UiSkin.BORDER, 8))
 	custom_minimum_size = Vector2(500, HEIGHTS[0])
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	var contents := VBoxContainer.new()
 	contents.add_theme_constant_override("separation", 4)
 	add_child(contents)
 	var header := Label.new()
-	header.text = "COMBAT TELEMETRY    /    LIVE"
+	header.text = "COMBAT LOG"
 	header.add_theme_font_size_override("font_size", 16)
 	UiSkin.label(header, "section")
 	contents.add_child(header)
@@ -83,5 +85,7 @@ func cycle_size() -> void:
 	_size_index = (_size_index + 1) % HEIGHTS.size()
 	visible = HEIGHTS[_size_index] > 0
 	custom_minimum_size.y = HEIGHTS[_size_index]
+	size_flags_vertical = Control.SIZE_EXPAND_FILL if _size_index == LARGE \
+			else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	if visible:
 		_flush()

@@ -26,14 +26,14 @@ static func refresh(ai: AttackInput) -> void:
 	if ai.attacker.arms_flipped:
 		twist = "  (arms flipped: arm weapons fire backwards)"
 	if ai.target_hex != Hex.INVALID and not weapon:
-		ai.hud.set_info("%s -> building %s" % [Names.unit(ai.attacker), Hex.label(ai.target_hex)])
+		ai.hud.set_info("%s → building %s" % [Names.unit(ai.attacker), Hex.label(ai.target_hex)])
 		ai.hud.set_tip("Buildings can't dodge: punches, kicks and swings always hit them.")
 		if not ai.hud.sheet_open:
 			ai.hud.show_side(AttackPanel.build("Physical attack on building " + Hex.label(ai.target_hex),
 				AttackRows.physical(ai.controller.state, ai.attacker, null, ai.target_hex), ai.physical, level, ai._toggle))
 		return
 	if ai.target_hex != Hex.INVALID:
-		ai.hud.set_info("%s -> %s %s (%d hexes)%s" % [Names.unit(ai.attacker), _noun(ai), Hex.label(ai.target_hex),
+		ai.hud.set_info("%s → %s %s (%d hexes)%s" % [Names.unit(ai.attacker), _noun(ai), Hex.label(ai.target_hex),
 				Hex.distance(ai.attacker.coord, ai.target_hex), twist])
 		ai.hud.set_tip("")
 		if not ai.hud.sheet_open:
@@ -54,7 +54,7 @@ static func refresh(ai: AttackInput) -> void:
 		if not ai.hud.sheet_open:
 			ai.hud.show_side(null)
 		return
-	ai.hud.set_info("%s -> %s (%d hexes)%s" % [Names.unit(ai.attacker), Names.unit(ai.target),
+	ai.hud.set_info("%s → %s (%d hexes)%s" % [Names.unit(ai.attacker), Names.unit(ai.target),
 			Hex.distance(ai.attacker.coord, ai.target.coord), twist])
 	if weapon:
 		ai.hud.set_tip("")

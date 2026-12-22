@@ -8,7 +8,6 @@ var map_picker := MapPicker.new()
 var catalog: ForceCatalog
 var bot_sides := [1]
 var _rosters: Array[ForceRosterPanel] = []
-var _side_buttons: Array[Button] = []
 var _active_side := 0
 var _status: Label
 var _feedback: Label
@@ -68,6 +67,7 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 8)
 	margin.add_child(layout)
 	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 14)
 	layout.add_child(heading)
 	UiKit.button(heading, "BACK", _back, Vector2(110, 52), "subtle").name = "MenuBack"
 	var title := UiKit.label(heading, "FORCE BUILDER  /  SKIRMISH", 27)
@@ -75,7 +75,7 @@ func _ready() -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	UiSkin.label(title, "heading")
-	var steps := UiKit.label(heading, "SEARCH → ADD → DEPLOY", 16)
+	var steps := UiKit.label(heading, "SEARCH → ADD → DEPLOY", 18)
 	steps.autowrap_mode = TextServer.AUTOWRAP_OFF
 	UiSkin.label(steps, "section")
 	UiSkin.rule(layout)
@@ -99,7 +99,7 @@ func _ready() -> void:
 		var page := i
 		var tab := UiKit.button(tab_row, "", func(): _show_page(page), Vector2(0, 50), "subtle")
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.add_theme_font_size_override("font_size", 17)
+		tab.add_theme_font_size_override("font_size", 18)
 		tab.clip_text = true
 		_tabs.append(tab)
 	_tabs[1].name = "BattlefieldTab"
@@ -111,18 +111,6 @@ func _ready() -> void:
 	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(field)
 	_pages = [forces, field]
-	var side_row := HBoxContainer.new()
-	forces.add_child(side_row)
-	var add_to := UiKit.label(side_row, "ADD TO:", 18)
-	add_to.autowrap_mode = TextServer.AUTOWRAP_OFF
-	UiSkin.label(add_to, "section")
-	for side in 2:
-		var idx := side
-		var choose := UiKit.button(side_row, "", func(): _select_side(idx),
-			Vector2(150, 52))
-		choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		choose.add_theme_font_size_override("font_size", 19)
-		_side_buttons.append(choose)
 	var roster_row := HBoxContainer.new()
 	roster_row.custom_minimum_size.y = 180
 	roster_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -147,7 +135,7 @@ func _ready() -> void:
 		Vector2(275, 68), "primary")
 	_start_button.name = "StartBattle"
 	if _has_saved_battle:
-		var resume := UiKit.button(footer, "CONTINUE", _continue_saved, Vector2(190, 68), "selected")
+		var resume := UiKit.button(footer, "RESUME SAVED", _continue_saved, Vector2(220, 68), "selected")
 		resume.tooltip_text = "Resume your saved battle"
 		footer.move_child(resume, _start_button.get_index())
 	_starter_confirm = ConfirmationDialog.new()
@@ -265,8 +253,6 @@ func _on_add(side: int, def_id: String) -> void:
 func _refresh() -> void:
 	for side in 2:
 		_rosters[side].refresh(builder, db, side == _active_side)
-		_side_buttons[side].text = Names.side(side).to_upper()
-		UiSkin.button(_side_buttons[side], "selected" if side == _active_side else "subtle")
 	catalog.refresh()
 	if _setup != null and _pages[1].visible:
 		_setup.refresh()

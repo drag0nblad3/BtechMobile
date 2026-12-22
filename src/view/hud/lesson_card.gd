@@ -4,6 +4,7 @@ extends CanvasLayer
 ## without discarding them; the small Lessons button resumes the queue.
 
 const WIDTH := 500.0
+const TOP := 136.0  ## Just under the battle HUD's button row.
 
 var _queue: Array[Dictionary] = []
 var _current: Dictionary = {}
@@ -20,8 +21,6 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	center.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	center.offset_top = 156
-	center.offset_right = -18
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_box = UiKit.panel(center)
@@ -43,12 +42,21 @@ func _ready() -> void:
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(overlay)
-	_resume_button = UiKit.button(overlay, "Lessons", _resume, Vector2(170, 52), "secondary")
+	_resume_button = UiKit.button(overlay, "Lessons", _resume, Vector2(170, 56), "secondary")
 	_resume_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_resume_button.offset_left = -188
-	_resume_button.offset_right = -18
-	_resume_button.offset_top = 156
-	_resume_button.offset_bottom = 208
+	var fit := func() -> void:
+		var safe := SafeArea.insets(get_viewport())
+		var right := -18.0 - float(safe["right"])
+		var top := TOP + float(safe["top"])
+		center.offset_right = right
+		center.offset_top = top
+		_resume_button.offset_left = right - 170.0
+		_resume_button.offset_right = right
+		_resume_button.offset_top = top
+		_resume_button.offset_bottom = top + UiKit.TOUCH_MIN
+	fit.call()
+	get_viewport().size_changed.connect(fit)
+	SafeArea.watch(self, fit)
 	_resume_button.visible = false
 
 

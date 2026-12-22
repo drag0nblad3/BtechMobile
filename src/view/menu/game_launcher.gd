@@ -41,7 +41,7 @@ func _ready() -> void:
 	var scroll := UiKit.landscape_scroll(self)
 	_menu = scroll.get_parent()
 	var box := UiKit.panel(scroll)
-	box.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	(box.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 12)
 	var eyebrow := UiKit.label(box, "FIELD OPERATIONS  /  COMMAND INTERFACE", 18)
 	UiSkin.label(eyebrow, "section")
@@ -58,6 +58,7 @@ func _ready() -> void:
 	_continue.name = "ContinueButton"
 	_refresh_continue()
 	var groups := HBoxContainer.new()
+	groups.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	groups.add_theme_constant_override("separation", 12)
 	box.add_child(groups)
 	var play := UiKit.panel(groups)
@@ -77,14 +78,19 @@ func _ready() -> void:
 	UiKit.label(campaigns, "Command lances, capture territory and fight encounters.", 18)
 	var tools := HBoxContainer.new()
 	box.add_child(tools)
-	var drills := UiKit.button(tools, "RULES DRILLS", _open_drills, Vector2(0, 48), "subtle")
+	var drills := UiKit.button(tools, "RULES DRILLS", _open_drills, Vector2(0, 62), "subtle")
 	drills.name = "DrillsButton"
-	var reference := UiKit.button(tools, "TECHNICAL READOUT", _open_reference, Vector2(0, 48), "subtle")
+	var reference := UiKit.button(tools, "TECHNICAL READOUT", _open_reference, Vector2(0, 62), "subtle")
 	reference.name = "TechnicalReadoutButton"
-	var slots := UiKit.button(tools, "SAVE SLOTS", _open_slots, Vector2(0, 48), "subtle")
+	var slots := UiKit.button(tools, "SAVE SLOTS", _open_slots, Vector2(0, 62), "subtle")
 	slots.name = "SaveSlotsButton"
-	var diagnostics := UiKit.button(tools, "CRASH LOGS", _open_diagnostics, Vector2(0, 48), "subtle")
+	var diagnostics := UiKit.button(tools, "CRASH LOGS", _open_diagnostics, Vector2(0, 62), "subtle")
 	diagnostics.name = "CrashLogsButton"
+	# On taller screens the main choices grow instead of leaving a dead strip.
+	for group: VBoxContainer in [play, campaigns]:
+		for node in group.get_children():
+			if node is Button:
+				node.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for b: Button in [drills, reference, slots, diagnostics]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 19)
@@ -211,12 +217,11 @@ func _latest() -> String:
 
 func _refresh_continue() -> void:
 	var latest := _latest()
-	_continue.disabled = latest.is_empty()
+	_continue.visible = not latest.is_empty()
 	match latest:
 		BattleSave.SAVE_PATH: _continue.text = "CONTINUE  ·  SAVED BATTLE"
 		CampaignStore.PATH: _continue.text = "CONTINUE  ·  MERCENARY CAMPAIGN"
 		MapCampaignStore.PATH: _continue.text = "CONTINUE  ·  MAP CAMPAIGN"
-		_: _continue.text = "CONTINUE  ·  NO SAVED OPERATION"
 
 
 func _resume_latest() -> void:

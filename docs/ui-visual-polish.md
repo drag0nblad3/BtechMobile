@@ -34,3 +34,21 @@ than decorative. Every visual token is in `src/view/menu/ui_skin.gd`.
 - Run `godot --headless --import`, `godot --headless -s tests/run_tests.gd`,
   `godot --headless -s tools/ui_smoke.gd` and launcher/Academy smoke scenes.
 - No combat rules, save formats, voxel models, or APK generation are included.
+
+## Phone layout rules (December 2026)
+
+- The HUD is 720 units tall, and a phone is about 7 cm tall in landscape, so 56
+  units is roughly 5 mm. `UiKit.TOUCH_MIN` is the floor for every `UiKit.button`.
+- `UiSkin.install()` styles stock controls (text boxes, drop-downs, pop-up menus,
+  tabs, scroll bars). Do not restyle them per screen. `MenuButton` needs
+  `flat = false`, or it looks like plain text.
+- Battle bar: choices on the left, Cancel/Confirm and Hold Fire/Fire on the
+  right under the thumb. The bar swallows taps that miss a button.
+- Unit info and advice share one panel, capped at `BattleHud.TIP_LINES`. The large log takes only free
+  space, so neither can push the action bar off screen.
+- A full-screen control that positions itself in `_ready` must use
+  `set_anchors_and_offsets_preset`. Anchors alone keep its zero size (this
+  made the pause menu invisible).
+- `SafeArea.watch` re-applies notch insets when the phone is flipped between the
+  two landscape sides.
+- `tools/landscape_layout_smoke.gd` checks these at 1280x720 and 1600x720.

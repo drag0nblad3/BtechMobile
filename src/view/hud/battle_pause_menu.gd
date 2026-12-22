@@ -16,7 +16,8 @@ var _shake_button: Button
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Offsets too: anchors alone keep the zero size this has on entering the tree.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var shade := ColorRect.new()
 	shade.color = Color(0.015, 0.02, 0.03, 0.83)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -57,8 +58,8 @@ func _ready() -> void:
 	settings.size_flags_horizontal = SIZE_EXPAND_FILL
 	settings.add_theme_constant_override("separation", 12)
 	split.add_child(settings)
-	_voxel_button = _add_button(settings, "Voxel 'Mechs: On", func(): voxel_toggled.emit())
-	_shake_button = _add_button(settings, "Camera shake: On", func(): shake_toggled.emit())
+	_voxel_button = _add_button(actions, "Voxel 'Mechs: On", func(): voxel_toggled.emit())
+	_shake_button = _add_button(actions, "Camera shake: On", func(): shake_toggled.emit())
 	var audio_settings := BattleAudioSettings.new()
 	settings.add_child(audio_settings)
 

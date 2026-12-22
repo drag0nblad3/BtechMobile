@@ -5,7 +5,7 @@ extends SceneTree
 ## first enemy targeted) · sheet (record sheet open) · menu (force builder) · setupmenu (its Battlefield page) · clanmenu (its Clan list) ·
 ## map=<id> (battle start on that map) · gen=<theme>[:seed] (generated two-sheet map) ·
 ## jump (mid-air jump-jet preview) · tutorial (training battle, first lesson) · rolls (sample roll feed) ·
-## launcher (first screen) · training (the training campaign screen) · notebook (its notebook, two missions played) ·
+## launcher (first screen) · readout · saves · audio (pause menu) · training (the training campaign screen) · notebook (its notebook, two missions played) ·
 ## campaign (company screen after one battle; replaces user://campaign.json) ·
 ## mapcampaign (a fresh map campaign; replaces user://map_campaign.json).
 
@@ -71,7 +71,7 @@ func _initialize() -> void:
 		_sample_company()
 	if _mode == "mapcampaign":
 		_sample_map_campaign()
-	var path := "res://scenes/launcher.tscn" if _mode == "launcher" else "res://scenes/menu.tscn" if _mode.ends_with("menu") or BattleLaunch.open_training or BattleLaunch.open_campaign or BattleLaunch.open_map_campaign else "res://scenes/main.tscn"
+	var path := "res://scenes/launcher.tscn" if _mode in ["launcher", "readout", "saves"] else "res://scenes/menu.tscn" if _mode.ends_with("menu") or BattleLaunch.open_training or BattleLaunch.open_campaign or BattleLaunch.open_map_campaign else "res://scenes/main.tscn"
 	_scene = load(path).instantiate()
 	root.add_child(_scene)
 
@@ -128,6 +128,10 @@ func _process(_delta: float) -> bool:
 				_to_weapon_phase()
 			"notebook":
 				_scene.get_child(_scene.get_child_count() - 1)._show_notebook()
+			"readout":
+				_scene._open_reference()
+			"saves":
+				_scene._open_slots()
 			"setupmenu":
 				_scene._show_page(1)
 			"clanmenu":

@@ -286,16 +286,16 @@ func _refresh() -> void:
 		aim_guide.show_arcs(selected, pos, facing)
 	hud.set_mode_label(AssetMove.mode_name(selected, mode))
 	var spent: int = options.cost[preview] if has_preview else 0
-	var where := Hex.label(MoveOptions.coord_of(preview)) if has_preview else "-"
+	var where := "  ·  to " + Hex.label(MoveOptions.coord_of(preview)) if has_preview else ""
 	var heat_text := ""
 	if selected.asset == null and selected.vehicle == null and selected.ba == null:
 		var heat_gain := 0
 		if has_preview:
 			heat_gain = 1 if mode == MoveMode.Kind.WALK else 2 if mode == MoveMode.Kind.RUN else maxi(3, MoveOptions.hexes_entered(options.path_to(preview), selected.coord))
-		heat_text = "  |  heat %d (+%d)" % [selected.heat, heat_gain]
-	hud.set_info("%s  |  %s %d/%d MP  |  to %s%s%s" % [selected.def.display_name(),
+		heat_text = "  ·  heat %d (+%d)" % [selected.heat, heat_gain]
+	hud.set_info("%s  ·  %s %d/%d MP%s%s%s" % [selected.def.display_name(),
 			AssetMove.mode_name(selected, mode), spent, options.budget, where, heat_text,
-			"  |  prone: standing costs 2 MP and a roll" if selected.prone else ""])
+			"  ·  prone: standing costs 2 MP and a roll" if selected.prone else ""])
 	var ct := charge_target()
 	hud.charge_button.visible = ct != null
 	hud.charge_button.text = "Death from Above" if mode == MoveMode.Kind.JUMP else "Charge"

@@ -16,6 +16,10 @@ func _run() -> void:
 			for frame in 4:
 				await process_frame
 			var bounds := Rect2(Vector2.ZERO, Vector2(dimensions))
+			if screen is BattlePauseMenu and screen.size != bounds.size:
+				printerr("LAYOUT_FAILED: pause menu covers ", screen.size, " of ", dimensions)
+				quit(1)
+				return
 			var count := 0
 			for node in screen.find_children("*", "Button", true, false):
 				var button := node as Button
@@ -73,6 +77,46 @@ func _run() -> void:
 					quit(1)
 					return
 			screen.free()
+		if not await _check_battle_hud(viewport, dimensions):
+			quit(1)
+			return
 		viewport.free()
 	print("landscape layout smoke ok")
 	quit(0)
+
+
+## Long advice, a large log and an open side panel together must leave every
+## battle button on screen and big enough for a finger.
+func _check_battle_hud(viewport: SubViewport, dimensions: Vector2i) -> bool:
+	var hud := BattleHud.new()
+	viewport.add_child(hud)
+	hud.undo_button.visible = true
+	hud.log_view.cycle_size()  # large
+	for i in 40:
+		hud.log_view.add_line("Line %d of a long battle log." % i)
+	hud.set_info("Hunchback HBK-4G  ·  Walk 4/4 MP  ·  to 0613  ·  heat 12 (+1)")
+	hud.set_tip("Moving three hexes makes you harder to hit, but spoils your own aim. ".repeat(20))
+	var filler := Control.new()
+	filler.custom_minimum_size = Vector2(500, 1200)
+	hud.show_side(filler)
+	var ok := true
+	var bounds := Rect2(Vector2.ZERO, Vector2(dimensions))
+	for attacking: bool in [false, true]:
+		hud.show_move_controls(not attacking)
+		hud.show_attack_controls(attacking)
+		hud.flip_button.visible = attacking
+		for frame in 4:
+			await process_frame
+		if hud.tip.size.y < 100.0:
+			printerr("LAYOUT_FAILED: advice text collapsed to ", hud.tip.size)
+			ok = false
+		for node in hud.find_children("*", "Button", true, false):
+			var button := node as Button
+			if not button.is_visible_in_tree():
+				continue
+			var rect := button.get_global_rect()
+			if not bounds.encloses(rect) or minf(rect.size.x, rect.size.y) < UiKit.TOUCH_MIN:
+				printerr("LAYOUT_FAILED ", dimensions, " battle button ", button.text, " ", rect)
+				ok = false
+	hud.free()
+	return ok
