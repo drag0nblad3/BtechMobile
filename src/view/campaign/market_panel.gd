@@ -13,7 +13,7 @@ static func market(list: VBoxContainer, c: Campaign, db: UnitDb, rules: ChaosRul
 	rng.randomize()
 	if c.market.is_empty():
 		MechMarket.stock(c, db, rules, rng)
-		CampaignStore.save(c)
+		CampaignStore.update(c)
 	var row := SupportPanel.flow(list)
 	for i in UnitFavorites.indices(c.market, func(id: String) -> String: return id):
 		var def := db.get_def(c.market[i])

@@ -11,7 +11,7 @@ static func advance(mc: MapCampaign, db: UnitDb, rng: RandomNumberGenerator) -> 
 	for l in mc.lances_of(0):
 		if not MapRepair.lost(mc, l):
 			survivors.append(l)
-	if survivors.is_empty() or mc.player.ready_mechs().is_empty():
+	if survivors.is_empty():  # knocked-out 'Mechs can still take a Repair order
 		return false
 	mc.log.append("Region %d secured on day %d (%d points)." % [mc.operation, mc.turn - 1, mc.region.points(0)])
 	mc.operation += 1

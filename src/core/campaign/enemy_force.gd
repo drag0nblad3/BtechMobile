@@ -11,7 +11,7 @@ const TRIES := 80
 
 ## Design ids for side 1 of `fb` (uses that side's skill for BV).
 static func pick(fb: ForceBuilder, target_bv: int, rng: RandomNumberGenerator,
-		allowed: Array[UnitDef] = []) -> Array[String]:
+		allowed: Array[UnitDef] = [], count: int = LANCE) -> Array[String]:
 	var pool: Array[UnitDef] = allowed
 	if pool.is_empty():
 		pool = designs(fb.units)
@@ -22,7 +22,7 @@ static func pick(fb: ForceBuilder, target_bv: int, rng: RandomNumberGenerator,
 	for t in TRIES:
 		var ids: Array[String] = []
 		var bv := 0
-		for i in LANCE:
+		for i in count:
 			var def: UnitDef = pool[rng.randi_range(0, pool.size() - 1)]
 			ids.append(def.id)
 			bv += fb.unit_bv(1, def)

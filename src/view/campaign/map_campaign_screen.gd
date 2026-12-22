@@ -22,6 +22,8 @@ var _chosen := ""  ## Selected lance id.
 var _order := ""  ## Order waiting for a zone tap.
 var _note := ""
 var _confirm_quit := false
+var _confirm_leave := false
+var _pending := false  ## A battle is saved part-way.
 var _map_mode := 0
 var _zoom := 1.0
 var _inspected := Vector2i(-1, -1)
@@ -38,6 +40,10 @@ var _transitions: Array[Dictionary] = []
 func _ready() -> void:
 	rng.randomize()
 	mc = MapCampaignStore.load_campaign()
+	if mc != null and not MapCampaignStore.pending().is_empty():
+		_pending = BattleSave.has_game()
+		if not _pending:
+			MapCampaignStore.drop_pending()
 	if mc != null and db == null:
 		db = UnitDb.load_dir()
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -86,11 +92,15 @@ func _build() -> void:
 	_list.add_child(progress)
 	if mc.winner >= 0:
 		UiKit.label(_list, "You took the region!" if mc.winner == 0 else "The campaign is lost.", 28)
+		UiKit.label(_list, MapCampaignSummary.text(mc), UiKit.SMALL).name = "CampaignSummary"
 		if mc.winner == 0 and mc.operation < int(mc.rules.get("operations", 1)):
 			UiKit.button(_list, "NEXT REGION", _advance, Vector2(0, 58), "primary")
+		else:
+			UiKit.button(_list, "TAP AGAIN TO CLOSE THIS CAMPAIGN" if _confirm_quit else "START ANOTHER CAMPAIGN",
+					_quit, Vector2(0, 58), "primary").name = "NewMapCampaign"
 	var tabs := HBoxContainer.new()
 	_list.add_child(tabs)
-	UiKit.button(tabs, "MAP", func(): _headquarters = false; _history = false; _build(), Vector2(0, 42), "subtle")
+	UiKit.button(tabs, "MAP", func(): _headquarters = false; _history = false; _confirm_quit = false; _build(), Vector2(0, 42), "subtle")
 	UiKit.button(tabs, "COMPANY HQ", func(): _headquarters = true; _history = false; _build(), Vector2(0, 42), "subtle")
 	UiKit.button(tabs, "HISTORY", func(): _headquarters = false; _history = true; _build(), Vector2(0, 42), "subtle").name = "CampaignHistory"
 	if _history:
@@ -141,8 +151,10 @@ func _build() -> void:
 	var command := VBoxContainer.new()
 	command.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(command)
-	if not mc.battles.is_empty():
-		MapLancePanel.battles(command, mc, _fight)
+	if _pending:
+		BattleInProgress.add(command, "This battle is saved part-way.", "Restart it from the beginning", _confirm_leave, _drop_battle)
+	elif not mc.battles.is_empty():
+		MapBattlePanel.add(command, mc, db, _fight, _delegate)
 	elif mc.winner < 0:
 		UiKit.button(command, "END DAY", _end_turn, Vector2(0, 58), "primary").name = "EndTurn"
 	if not _note.is_empty():
@@ -168,6 +180,17 @@ func _build() -> void:
 			preview.show_map(MapBattle.battlefield(mc, _inspected, 1))
 	else:
 		MapLancePanel.lances(command, mc, _chosen, _select, _pick_order, mc.battles.is_empty() and mc.winner < 0)
+
+
+## Forgets the saved battle; the meeting goes back on the list.
+func _drop_battle() -> void:
+	if not _confirm_leave:
+		_confirm_leave = true
+	else:
+		_confirm_leave = false
+		_pending = false
+		MapCampaignStore.drop_pending()
+	_build()
 
 
 func _add_abandon() -> void:
@@ -277,6 +300,23 @@ func _fight(index: int) -> void:
 	get_tree().change_scene_to_file(BattleLaunch.BATTLE_SCENE)
 
 
+## The computer fights meeting `index` for both sides (MapAutoplay).
+func _delegate(index: int) -> void:
+	var battle := MapAutoplay.begin(mc, mc.battles[index], db, rng.randi(), GameSettings.ai_level)
+	if battle == null:
+		_note = "That battle can't be set up."
+		_build()
+		return
+	var overlay := AutoplayOverlay.new(battle)
+	overlay.finished.connect(_delegated.bind(index))
+	add_child(overlay)
+
+
+func _delegated(battle: MapAutoplay, index: int) -> void:
+	_note = MapCampaignStore.settle(mc, index, battle.controller.state, battle.rosters, battle.winner(), battle.kills())
+	_build()
+
+
 func _quit() -> void:
 	if not _confirm_quit:
 		_confirm_quit = true
@@ -300,7 +340,9 @@ func _advance() -> void:
 		_order = ""
 		_note = "Next region: surviving company and damage retained."
 		MapCampaignStore.save(mc)
-		_build()
+	else:
+		_note = "No lance is left to go on to the next region."
+	_build()
 
 
 func _show_history_page(page: int) -> void:

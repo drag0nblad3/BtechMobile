@@ -18,6 +18,21 @@ static func load_company(path: String = PATH) -> Campaign:
 	return Campaign.from_dict(d) if d is Dictionary else null
 
 
+## Saves changes made on the campaign screen, keeping any battle in progress.
+static func update(c: Campaign, path: String = PATH) -> bool:
+	return save(c, pending_roster(path), path)
+
+
+## A contract whose battle can't be resumed (no saved battle, or its link
+## was lost) would block the company for good: refund it. True if it did.
+static func recover(c: Campaign, chaos: ChaosRules, path: String = PATH) -> bool:
+	if c.contract == null or (not pending_roster(path).is_empty() and BattleSave.has_game()):
+		return false
+	Warchest.refund(c, chaos)
+	save(c, {}, path)
+	return true
+
+
 static func save(c: Campaign, roster: Dictionary = {}, path: String = PATH) -> bool:
 	var d := c.to_dict()
 	if not roster.is_empty():
@@ -64,7 +79,7 @@ static func finish(state: GameState, player_side: int, winner: int, frames: Arra
 		return ""
 	var kills := CampaignBattle.kill_credit_from_frames(frames)
 	var report := CampaignBattle.finish(c, state, roster, winner == player_side, kills,
-			ChaosRules.load_file(), player_side)
+			ChaosRules.load_file(), player_side, winner < 0)
 	c.offers.clear()  # a new board after every contract
 	save(c, {}, path)
 	return "\n".join(report)

@@ -91,3 +91,59 @@ func test_store_waits_for_final_meeting() -> void:
 		if mc.battles.size() != 1 - i:
 			break
 	MapCampaignStore.delete(path)
+
+
+func test_beaten_garrison_leaves_its_location() -> void:
+	var m := _meeting()
+	var mc: MapCampaign = m[0]
+	var foe: MapLance = m[3]
+	var mine: MapLance = m[2]
+	foe.zone = mc.region.locations[0]["zone"]  # the capital, its own home
+	mine.zone = foe.zone
+	mc.battles[0]["zone"] = foe.zone
+	mc.lances = [mine, foe] as Array[MapLance]
+	var built := MapBattle.build(mc, m[1], designs(), 5)
+	var report := MapBattle.finish(mc, m[1], built["state"], built["rosters"], 0)
+	check(foe.zone != mine.zone, "gives up the capital: " + report[-1])
+	MapTurn.finish(mc, designs())
+	check_eq(int(mc.region.locations[0]["owner"]), 0, "the capital falls")
+
+
+func test_no_repairs_while_the_enemy_is_there() -> void:
+	var m := _meeting()
+	var mc: MapCampaign = m[0]
+	var foe: MapLance = m[3]
+	var city: Dictionary = mc.region.locations[0]
+	foe.zone = city["zone"]
+	m[2].zone = city["zone"]
+	mc.battles.clear()
+	var hurt := mc.enemy.mech(foe.mech_ids[0])
+	hurt.condition = {"engine_hits": 1}
+	MapTurn.finish(mc, designs())
+	check(not hurt.condition.is_empty(), "contested: no free repair")
+	mc.lances = [foe] as Array[MapLance]
+	MapTurn.finish(mc, designs())
+	check(hurt.condition.is_empty(), "alone again: repaired")
+
+
+func test_computer_fights_a_meeting() -> void:
+	var m := _meeting()
+	var mc: MapCampaign = m[0]
+	m[1]["mission"] = "annihilation"
+	var a := MapAutoplay.begin(mc, m[1], designs(), 5, BotSkill.Level.REGULAR)
+	var kept := {}
+	for u in a.controller.state.all_units():  # one against one, nearly beaten, to keep the test short
+		if kept.has(u.side):
+			Damage.destroy_unit(u, "engine destroyed")
+			continue
+		kept[u.side] = true
+		u.armor.fill(0)
+		u.structure.fill(1)
+	var guard := 0
+	while a.step() and guard < 3000:
+		guard += 1
+	check(a.done, "the battle ends")
+	check(a.controller.state.turn <= MapAutoplay.MAX_TURNS + 1)
+	var report := MapBattle.finish(mc, m[1], a.controller.state, a.rosters, a.winner(), a.kills())
+	check(mc.battles.is_empty() and mc.reports.size() == 1, report[0])
+	check(MapCampaignSummary.text(mc).begins_with("Battles: "))
