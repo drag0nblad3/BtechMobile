@@ -26,7 +26,7 @@ static func check(map: BattleMap, from: Unit, to: Unit) -> Dictionary:
 
 ## Line of sight from a unit to a building hex whose roof is at `height`.
 static func check_hex(map: BattleMap, from: Unit, c: Vector2i, height: int) -> Dictionary:
-	if _submerged(map, from):
+	if WaterCombat.zone(map, from) == WaterCombat.Zone.UNDER:  # can't shoot a building across the water line
 		var out := _blank()
 		out["blocked"] = true
 		out["reason"] = "underwater"
@@ -126,11 +126,3 @@ static func none() -> Dictionary:
 
 static func _blank() -> Dictionary:
 	return {"blocked": false, "reason": "", "woods": 0, "light": 0, "heavy": 0, "smoke": 0, "cover": Hex.INVALID}
-
-
-## Fully under water: it can't shoot a building across the water line.
-static func _submerged(map: BattleMap, u: Unit) -> bool:
-	var tile := map.get_tile(u.coord)
-	if tile == null or not tile.is_water():
-		return false
-	return tile.depth >= 2 or (tile.depth == 1 and u.prone)

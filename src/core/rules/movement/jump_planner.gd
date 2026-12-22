@@ -2,7 +2,7 @@ class_name JumpPlanner
 extends RefCounted
 ## Jumping (book p. 50): 1 MP per hex along any shortest path, landing facing
 ## any way, ignoring terrain costs. No hex on the way (or the landing hex) may
-## be higher than the start level + jump MP; woods don't count, buildings do.
+## be higher than the start level + jump MP; woods don't count, buildings and bridge decks do.
 ## In water the start level is the bottom; a 'Mech in depth 2+ can't jump and
 ## leg jump jets don't work in depth 1. It can't land on another 'Mech.
 ## Landing in depth 1+ water costs a piloting roll (MovePsr).
@@ -51,7 +51,7 @@ static func jump_mp(state: GameState, unit: Unit) -> int:
 	if unit.prone:
 		return 0
 	var tile := state.map.get_tile(unit.coord)
-	if tile != null and tile.is_water():
+	if tile != null and tile.is_water() and not unit.on_bridge:
 		if tile.depth >= 2:
 			return 0
 		return maxi(0, unit.jump_mp() - unit.leg_jump_jets())
@@ -62,4 +62,6 @@ static func jump_mp(state: GameState, unit: Unit) -> int:
 ## (a civilian building is simply jumped through, p. 132).
 static func _height(tile: MapTile) -> int:
 	var b := tile.building
+	if tile.bridge != null:
+		return maxi(tile.level, tile.bridge.level)
 	return tile.level + (b.height if b != null and not b.type.civilian else 0)

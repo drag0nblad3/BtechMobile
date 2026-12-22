@@ -4,9 +4,12 @@ extends RefCounted
 ## hit locations and damage. `emit` is GameController._emit (type, data).
 
 
-## Resolves every shot declared this phase, in declaration order.
+## Resolves every shot declared this phase, in declaration order. They count
+## as simultaneous, so all their ammo is drawn first: a bin that blows up
+## later in the phase doesn't silence a shot already declared.
 ## Each attacker's building damage is checked once its shots are done.
 static func resolve_declared(state: GameState, dice: Dice, emit: Callable) -> void:
+	load_declared(state)
 	ArrowIv.resolve_due(state, dice, emit)
 	var prev := -1
 	for d in state.declared_fire:
@@ -19,6 +22,8 @@ static func resolve_declared(state: GameState, dice: Dice, emit: Callable) -> vo
 			continue
 		resolve(state, dice, emit, a, a.weapons[d["weapon_index"]],
 				state.unit_by_id(d["target_id"]), d["to_hit"])
+	for d in state.declared_fire:
+		state.unit_by_id(d["attacker_id"]).weapons[d["weapon_index"]].loaded = -1
 	state.declared_fire.clear()
 	PpcCapacitor.end_phase(state, emit)
 	BuildingDamage.end_phase(state, dice, emit)
@@ -48,7 +53,6 @@ static func resolve(state: GameState, dice: Dice, emit: Callable, attacker: Unit
 	if decoy != null:  # an enemy Nemesis pod pulls the missiles onto a friend
 		target = decoy
 		th = ToHitCalc.weapon(state, attacker, w, decoy)
-	var kind := WeaponModes.ammo_kind(w)
 	var shots := take_shots(attacker, w)
 	if shots == 0:
 		emit.call(GameEvent.WEAPON_FIRED, {"attacker_id": attacker.id, "target_id": target.id,
@@ -85,7 +89,8 @@ static func resolve(state: GameState, dice: Dice, emit: Callable, attacker: Unit
 			if w.def.one_shot:
 				w.spent = false  # an OS Streak launcher keeps its shot without a lock
 			else:
-				attacker.refund_ammo(w.def, kind)
+				if w.loaded_bin != null:
+					w.loaded_bin.shots += 1
 			data["streak_held"] = true
 		emit.call(GameEvent.WEAPON_FIRED, data)
 		return
@@ -171,8 +176,21 @@ static func resolve(state: GameState, dice: Dice, emit: Callable, attacker: Unit
 		hit_with(state, dice, emit, target, arc_id, p, attacker.id, w.def.name, hl, th.cover_hex, ArmorTypes.weapon_attack(w.def))
 
 
+## Draws the ammo for every declared shot.
+static func load_declared(state: GameState) -> void:
+	for d in state.declared_fire:
+		var a := state.unit_by_id(d["attacker_id"])
+		var w := a.weapons[d["weapon_index"]]
+		w.loaded = take_shots(a, w)
+
+
 ## Spends ammo for the shots this weapon fires; returns how many (0 = none).
+## Declared shots have theirs waiting (`load_declared`).
 static func take_shots(attacker: Unit, w: MountedWeapon) -> int:
+	if w.loaded >= 0:
+		var ready := w.loaded
+		w.loaded = -1
+		return ready
 	var want := WeaponModes.shots(w)
 	if w.def.one_shot:  # p. 182: once a game
 		if w.spent:
@@ -183,7 +201,11 @@ static func take_shots(attacker: Unit, w: MountedWeapon) -> int:
 		return want
 	var kind := WeaponModes.ammo_kind(w)
 	var got := 0
-	while got < want and attacker.use_ammo(w.def, kind):
+	while got < want:
+		var bin := attacker.use_ammo(w.def, kind)
+		if bin == null:
+			break
+		w.loaded_bin = bin
 		got += 1
 	return got
 

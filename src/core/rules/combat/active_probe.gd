@@ -5,9 +5,8 @@ extends RefCounted
 ## lets its 'Mech ignore the to-hit modifiers of smoke and fog (not their
 ## line-of-sight blocking, p. 124) and the low visibility +1 (p. 121) when
 ## the target is within the probe's range and the probe isn't inside hostile
-## ECM. Hidden units and minefields, which probes also reveal, aren't in the
-## game. TODO(rules): weights and slots are construction data (not in the
-## Core Rulebook); probes are activated items but are always on here.
+## ECM. TODO(rules): probes don't reveal hidden units or minefields; weights
+## and slots are construction data (not in the Core Rulebook); probes are activated items but are always on here.
 
 const KINDS := {
 	"beagle_probe": {"name": "Beagle Active Probe", "range": 4, "tons": 1.5, "slots": 2},
@@ -24,7 +23,7 @@ static func working(u: Unit) -> bool:
 	if u.def.probe == "" and EcmTypes.probe_range(u.def) > 0:
 		return Ecm.working(u)  # Watchdog CEWS
 	return u.def.probe != "" and not u.probe_lost and not u.destroyed and not u.shutdown \
-			and not u.is_location_destroyed(u.def.probe_loc)
+			and not u.is_location_out(u.def.probe_loc)
 
 
 ## Does the attacker's probe cut through smoke, fog and murk to this target?

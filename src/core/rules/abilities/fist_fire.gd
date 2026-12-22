@@ -58,6 +58,14 @@ static func follow_up(state: GameState, dice: Dice, emit: Callable, a: Unit, t: 
 	var dmg := w.def.damage
 	if not w.def.damage_by_range.is_empty():
 		dmg = w.def.damage_at(Hex.distance(a.coord, t.coord), 0)
+	if w.def.rifle:
+		dmg = RifleCannon.damage(dmg, t)
+	if PpcCapacitor.has(w) and w.cap_charged:  # holding it already cost its heat this turn
+		w.cap_charged = false
+		w.cap_released = true
+		dmg += PpcCapacitor.DAMAGE
+	if w.def.heat_damage:
+		t.outside_heat += w.def.heat_points
 	var arc_id := FiringArc.arc(t.coord, t.facing, a.coord)
 	WeaponFire.hit_with(state, dice, emit, t, arc_id, dmg, a.id, w.def.name,
 			{"loc": hl["loc"], "rear": hl.get("rear", false), "tac": false, "roll": 0, "no_cover": true},

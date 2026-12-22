@@ -93,7 +93,8 @@ static func resolve(state: GameState, dice: Dice, emit: Callable, attacker: Unit
 			ams = true
 			break
 	var r := dice.roll_2d6()
-	var n := ClusterTable.hits(w.def.missiles, r + (AntiMissile.CLUSTER_MOD if ams else 0))
+	var total := r + (AntiMissile.CLUSTER_MOD if ams else 0)
+	var n := 0 if total < 2 else ClusterTable.hits(w.def.missiles, total)
 	var dmg := roundi(n / 3.0)
 	data.merge({"missiles": n, "cluster_roll": r, "ams": ams, "saturation_damage": dmg})
 	emit.call(GameEvent.WEAPON_FIRED, data)

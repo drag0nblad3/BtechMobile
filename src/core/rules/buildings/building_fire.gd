@@ -27,8 +27,17 @@ static func to_hit(state: GameState, attacker: Unit, w: MountedWeapon, c: Vector
 	if tile == null:
 		th.impossible = "No building there"
 		return th
-	if w.def.ams or not attacker.can_fire(w) or w.mode == PpcCapacitor.CHARGE:
+	if w.def.ams or w.def.artillery or w.def.beacon or not attacker.can_fire(w) or w.mode == PpcCapacitor.CHARGE:
 		th.impossible = "%s can't fire at a building" % w.def.name
+		return th
+	if attacker.flat_out:
+		th.impossible = SpeedDemon.NO_ATTACK
+		return th
+	if attacker.carry_arm >= 0 and w.loc == attacker.carry_arm:
+		th.impossible = "%s is in the arm carrying the objective" % w.def.name
+		return th
+	if WaterCombat.submerged(state.map, attacker, w.loc):
+		th.impossible = "Shots can't cross the water line"
 		return th
 	if ProneFire.blocked(attacker, w) != "":
 		th.impossible = ProneFire.blocked(attacker, w)
@@ -42,9 +51,10 @@ static func to_hit(state: GameState, attacker: Unit, w: MountedWeapon, c: Vector
 		th.impossible = "No line of sight (%s)" % los["reason"]
 		return th
 	var dist := Hex.distance(attacker.coord, c)
-	var br := Atm.profile(w).bracket(dist)
+	var p := Atm.profile(w)  # ATM and MML munitions change the numbers
+	var br := p.bracket(dist)
 	if br == WeaponDef.Bracket.OUT:
-		th.impossible = "Out of range (%d hexes, max %d)" % [dist, Atm.profile(w).long_range]
+		th.impossible = "Out of range (%d hexes, max %d)" % [dist, p.long_range]
 		return th
 	th.add("Gunnery", attacker.pilot.gunnery, "Your MechWarrior's gunnery skill is the base number.")
 	ToHitCalc.add_attacker_movement(th, attacker)
@@ -53,8 +63,13 @@ static func to_hit(state: GameState, attacker: Unit, w: MountedWeapon, c: Vector
 		th.add("medium range", 2, "%d hexes is medium range for %s." % [dist, w.def.name])
 	elif br == WeaponDef.Bracket.LONG:
 		th.add("long range", 4, "%d hexes is long range for %s." % [dist, w.def.name])
-	if w.def.min_range > 0 and dist <= w.def.min_range:
-		th.add("minimum range", w.def.min_range - dist + 1, "Inside %s's minimum range." % w.def.name)
+	if p.min_range > 0 and dist <= p.min_range:
+		th.add("minimum range", p.min_range - dist + 1, "Inside %s's minimum range." % w.def.name)
+	var own := w.def.to_hit_at(br) + WeaponModes.to_hit_mod(w)
+	if own != 0:
+		th.add(w.def.name, own, "%s is %s accurate than a standard weapon: %+d to hit." % [
+				w.def.name, "more" if own < 0 else "less", own])
+	NarcPods.add_haywire(th, state, attacker)
 	ToHitCalc.add_attacker_conditions(th, attacker, los)
 	if Location.is_arm_of(attacker.def, w.loc):
 		ToHitCalc.add_arm_actuators(th, attacker, w.loc)
@@ -89,12 +104,13 @@ static func resolve(state: GameState, dice: Dice, emit: Callable, attacker: Unit
 	data["hit"] = data["roll"] >= th.target() and tile != null
 	if data["hit"] and Bridges.structure(tile) == null:  # woods: only the heat counts
 		emit.call(GameEvent.WEAPON_FIRED, data)
-		Fire.add_heat(state, c, w.def.damage)
+		Fire.add_heat(state, c, w.def.heat_points)
 		return
-	var dmg := w.def.damage * shots + extra  # every shot or pellet finds a building
-	if data["hit"] and w.def.is_cluster():
-		data["missiles"] = w.def.missiles  # every missile finds a building
-		dmg = data["missiles"] * w.def.damage
+	var p := Atm.profile(w)
+	var dmg := p.damage_at(Hex.distance(attacker.coord, c)) * shots + extra  # every shot or pellet finds a building
+	if data["hit"] and p.is_cluster():
+		data["missiles"] = p.missiles  # every missile finds a building
+		dmg = p.missiles * p.damage
 	emit.call(GameEvent.WEAPON_FIRED, data)
 	if not data["hit"]:
 		return
@@ -102,7 +118,7 @@ static func resolve(state: GameState, dice: Dice, emit: Callable, attacker: Unit
 			"damage": dmg, "unit_id": attacker.id})
 	BuildingDamage.add(state, attacker.id, c, dmg)
 	if w.def.heat_damage:
-		Fire.add_heat(state, c, w.def.damage)
+		Fire.add_heat(state, c, w.def.heat_points)
 
 
 ## Level of the top of what is being shot: woods, a building or a bridge deck.

@@ -40,7 +40,7 @@ static func steps(state: GameState, u: Unit, c: Vector2i, f: int, mode: int, ind
 	for d: int in dirs:
 		var to := Hex.neighbor(c, Hex.rotate(f, d))
 		var back := absi(d) == 2
-		var mp := MoveCost.enter_cost(state.map, c, to, mode, MovePlanner.max_level_change(u, back))
+		var mp := MovePlanner.enter_cost(state, u, c, to, mode, MovePlanner.max_level_change(u, back))
 		if mp != MoveCost.PROHIBITED and MovePlanner.can_pass(state, u, to, indexed):
 			out.append([MoveOptions.key(to, f), mp + extra_mp(u)])
 	return out

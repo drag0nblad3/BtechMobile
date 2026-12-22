@@ -28,6 +28,10 @@ static func is_arrow(w: MountedWeapon) -> bool:
 
 
 static func to_hit(state: GameState, attacker: Unit, w: MountedWeapon, target: Unit) -> ToHit:
+	if WaterCombat.submerged(state.map, attacker, w.loc):
+		var wet := ToHit.new()
+		wet.impossible = "Only energy weapons fire under water"
+		return wet
 	if WeaponModes.ammo_kind(w) == ArrowHoming.KIND:
 		return ArrowHoming.to_hit(attacker, w, target.coord)
 	var th := ToHit.new()

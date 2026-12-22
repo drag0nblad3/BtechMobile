@@ -266,14 +266,13 @@ static func target_movement_mod(hexes: int, jumped: bool = false) -> int:
 	return 0
 
 
-## Shut down, MechWarrior unconscious, or no MP left from damage (both legs
-## gone), book p. 49. Heat alone taking MP to 0 doesn't count.
+## Shut down, MechWarrior unconscious, or no MP left from damage (every leg
+## gone: two, or all four of a quad's), book p. 49. Heat alone taking MP to 0 doesn't count.
 static func is_immobile(u: Unit) -> bool:
-	return u.shutdown or not u.pilot.conscious or u.legs_destroyed() >= 2 \
+	return u.shutdown or not u.pilot.conscious or u.legs_destroyed() >= Location.legs(u.def).size() \
 			or (u.vehicle != null and (u.vehicle.immobile or u.vehicle.crew_stunned > 0))
 
 
-## Standing in depth 1 water.
+## Standing in depth 1 water (not on a bridge over it).
 static func in_partial_cover(map: BattleMap, u: Unit) -> bool:
-	var tile := map.get_tile(u.coord)
-	return tile != null and tile.is_water() and tile.depth == 1 and not u.prone
+	return WaterCombat.zone(map, u) == WaterCombat.Zone.WADING

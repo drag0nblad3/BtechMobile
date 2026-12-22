@@ -54,6 +54,8 @@ static func flood(state: GameState, emit: Callable, u: Unit, loc: int, roll := 0
 			var e := _disable(u, s)
 			if e != "":
 				effects.append(e)
+	for i in u.lose_heat_sinks_in(loc):
+		effects.append("heat sink")
 	emit.call(GameEvent.HULL_BREACH, {"unit_id": u.id, "loc": loc, "roll": roll,
 			"flooded": true, "effects": effects})
 	if u.engine_hits >= CritEffects.ENGINE_KILL:
@@ -85,9 +87,6 @@ static func _disable(u: Unit, s: CritSlot) -> String:
 		CritSlot.Kind.LIFE_SUPPORT:
 			s.hit = true
 			return "life support"
-		CritSlot.Kind.HEAT_SINK:
-			u.lose_heat_sink(s)
-			return "heat sink"
 		CritSlot.Kind.WEAPON:
 			u.weapons[s.ref].destroyed = true
 			return s.name

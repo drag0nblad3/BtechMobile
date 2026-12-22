@@ -156,7 +156,7 @@ func go_prone(unit: Unit) -> bool:
 	if not _may_act(unit, Phase.Kind.MOVEMENT) or unit.prone or unit.masc_used or unit.sc_used \
 			or unit.def.is_support() or state.reserves.has(unit):
 		return false
-	MoveExecutor.go_prone(_emit_cb, unit)
+	MoveExecutor.go_prone(state, _emit_cb, unit)
 	BaShakeOff.drop_prone(state, dice, _emit_cb, unit)
 	MobileObjectives.drop_prone(state, dice, _emit_cb, unit)
 	_unit_done()

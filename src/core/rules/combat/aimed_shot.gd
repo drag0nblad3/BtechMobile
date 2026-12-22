@@ -18,6 +18,8 @@ const NEEDS := 4
 ## Why `w` can't aim at `loc` on `target` ("" = it can).
 static func problem(_state: GameState, w: MountedWeapon, target: Unit, loc: int, th: ToHit,
 		attacker: Unit = null) -> String:
+	if target.def.is_support():
+		return "only 'Mechs can be aimed at"
 	if not ToHitCalc.is_immobile(target):
 		if not _has(th, "targeting computer") and not Marksman.ready(attacker):
 			return "only an immobile target (shut down, pilot out, or legless) can be aimed at"

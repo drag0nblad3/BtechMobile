@@ -321,6 +321,18 @@ func lose_heat_sink(slot: CritSlot) -> bool:
 	return true
 
 
+## Every heat sink mounted in a location stops working (blown off or flooded).
+## Sinks a critical hit already took don't count again. Returns how many.
+func lose_heat_sinks_in(loc: int) -> int:
+	var seen := {}
+	for s: CritSlot in slots[loc]:
+		if s.kind == CritSlot.Kind.HEAT_SINK:
+			seen[s.ref] = seen.get(s.ref, false) or s.hit
+	var lost := seen.values().count(false)
+	heat_sinks_lost += lost
+	return lost
+
+
 ## Walking MP after leg damage, then heat (book pp. 90, 99): each hip, upper
 ## leg, lower leg or foot hit is -1, but leg damage can't go below 1; a
 ## destroyed leg sets the base to 1; both legs gone is 0.
@@ -398,24 +410,19 @@ func ammo_for(w: WeaponDef, kind: String = "") -> int:
 	return n
 
 
-## Uses one shot, from the first bin that still has some. False if empty.
-func use_ammo(w: WeaponDef, kind: String = "") -> bool:
+## Uses one shot, from the first bin that still has some; returns that bin,
+## or null if there is none left.
+func use_ammo(w: WeaponDef, kind: String = "") -> AmmoBin:
 	for a in ammo:
 		if (a.weapon == w or a.weapon.id == w.id) and a.kind == kind and not a.destroyed and a.shots > 0:
 			a.shots -= 1
-			return true
-	return false
-
-
-## Puts back a shot that wasn't fired after all (a Streak that didn't lock).
-func refund_ammo(w: WeaponDef, kind: String = "") -> void:
-	for a in ammo:
-		if (a.weapon == w or a.weapon.id == w.id) and a.kind == kind and not a.destroyed:
-			a.shots += 1
-			return
+			return a
+	return null
 
 
 func can_fire(w: MountedWeapon) -> bool:
+	if w.loaded > 0:
+		return true  # its shot this phase is already on the way (WeaponFire.load_declared)
 	if sensor_hits >= 2 or w.destroyed or w.jammed or w.spent or is_location_out(w.loc):
 		return false
 	return not w.def.uses_ammo() or ammo_for(w.def, WeaponModes.ammo_kind(w)) > 0

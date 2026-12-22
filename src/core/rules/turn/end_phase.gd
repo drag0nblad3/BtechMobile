@@ -30,7 +30,4 @@ static func run(state: GameState, dice: Dice, emit: Callable) -> void:
 
 ## Fully under water: standing in depth 2+, or prone in depth 1+.
 static func submerged(state: GameState, u: Unit) -> bool:
-	var tile := state.map.get_tile(u.coord)
-	if tile == null or not tile.is_water():
-		return false
-	return tile.depth >= 2 or (tile.depth >= 1 and u.prone)
+	return WaterCombat.zone(state.map, u) == WaterCombat.Zone.UNDER
