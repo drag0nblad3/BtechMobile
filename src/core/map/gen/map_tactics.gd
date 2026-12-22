@@ -6,8 +6,8 @@ extends RefCounted
 
 static func assess(m: BattleMap, sight := true) -> Dictionary:
 	var center := MapMobility.center_cells(m)
-	var ns := MapMobility.axis(m, 0, center, sight)
-	var ew := MapMobility.axis(m, 2, center, sight)
+	var ns := MapMobility.axis(m, MapMobility.Edge.TOP, center, sight)
+	var ew := MapMobility.axis(m, MapMobility.Edge.LEFT, center, sight)
 	var out := {"north_south": ns, "east_west": ew, "center_cells": center.size()}
 	if sight:
 		out["sight"] = sightlines(m)
@@ -53,8 +53,8 @@ static func sightlines(m: BattleMap) -> Dictionary:
 			var band := 0 if d <= 6 else 1 if d <= 12 else 2
 			var la := Bridges.stand_level(m.get_tile(a))
 			var lb := Bridges.stand_level(m.get_tile(b))
-			for direction in 2:
-				var r := LineOfSight._best(m, a, b, la + 2, lb + 2, lb) if direction == 0 else LineOfSight._best(m, b, a, lb + 2, la + 2, la)
+			for r: Dictionary in [LineOfSight._best(m, a, b, la + 2, lb + 2, lb),
+					LineOfSight._best(m, b, a, lb + 2, la + 2, la)]:
 				samples[band] += 1
 				if not r["blocked"]:
 					clear[band] += 1

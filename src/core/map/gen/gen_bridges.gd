@@ -6,25 +6,14 @@ extends RefCounted
 
 
 static func apply(g: GenGrid, t: MapTheme) -> void:
-	var seen := {}
-	for start: int in g.bridged:
-		if seen.has(start):
-			continue
-		var span: Array = [start]
-		seen[start] = true
+	for span: Array in g.patches(g.bridged.keys()):
+		var surface := g.level[span[0]]
 		var banks: Array[int] = []
-		var surface := g.level[start]
-		var k := 0
-		while k < span.size():
-			for n in g.neighbors(span[k]):
-				if g.bridged.has(n):
-					if not seen.has(n):
-						seen[n] = true
-						span.append(n)
-				elif g.token[n] == "p":
+		for i: int in span:
+			surface = maxi(surface, g.level[i])
+			for n in g.neighbors(i):
+				if g.token[n] == GenGrid.PAVED:
 					banks.append(g.level[n])
-			surface = maxi(surface, g.level[span[k]])
-			k += 1
 		var deck := surface
 		if not banks.is_empty():
 			deck = maxi(surface, mini(banks.max(), banks.min() + GenElevation.MAX_STEP))

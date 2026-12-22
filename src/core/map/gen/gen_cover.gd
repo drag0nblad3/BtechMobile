@@ -12,34 +12,25 @@ static func apply(g: GenGrid, t: MapTheme, seed_value: int) -> void:
 
 static func _woods(g: GenGrid, t: MapTheme, seed_value: int) -> void:
 	var f := GenNoise.field(g, seed_value, t.woods_scale, 2)
-	var open := _open(g)
-	if open.is_empty():
-		return
-	var share := minf(1.0, t.woods * g.size() / open.size())
-	var woods := GenNoise.top(f, open, share)
+	var woods := _best_ground(g, f, t.woods)
 	for i: int in woods:
-		g.token[i] = "L"
+		g.token[i] = GenGrid.LIGHT_WOODS
 	for i: int in GenNoise.top(f, woods, t.heavy):
-		g.token[i] = "H"
+		g.token[i] = GenGrid.HEAVY_WOODS
 
 
 static func _rough(g: GenGrid, t: MapTheme, seed_value: int) -> void:
 	var f := GenNoise.field(g, seed_value, 0.3, 2)
 	for i in g.size():
 		f[i] += 0.12 * g.level[i] + 0.15 * _steepness(g, i)
-	var open := _open(g)
-	if open.is_empty():
-		return
-	for i: int in GenNoise.top(f, open, minf(1.0, t.rough * g.size() / open.size())):
-		g.token[i] = "r"
+	for i: int in _best_ground(g, f, t.rough):
+		g.token[i] = GenGrid.ROUGH
 
 
-static func _open(g: GenGrid) -> Array:
-	var out: Array = []
-	for i in g.size():
-		if g.is_open_ground(i):
-			out.append(i)
-	return out
+## The open hexes ranking highest in `f`, enough to cover `share` of the map.
+static func _best_ground(g: GenGrid, f: PackedFloat32Array, share: float) -> Array:
+	var open := g.open_ground()
+	return GenNoise.top(f, open, minf(1.0, share * g.size() / maxi(1, open.size())))
 
 
 static func _steepness(g: GenGrid, i: int) -> int:

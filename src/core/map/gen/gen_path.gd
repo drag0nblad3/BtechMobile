@@ -1,24 +1,25 @@
 class_name GenPath
 extends RefCounted
-## Cheapest path across the generator grid, from any start hex to the
-## first hex `is_goal` accepts. Rivers and roads use it with their own
-## step costs (`cost.call(from, to)`, at least 1).
+## Cheapest path across the generator grid, from a start hex to the first
+## of the `goals` it reaches. Rivers and roads use it with their own step
+## costs (`cost.call(from, to)`, at least 1).
 
 
-static func find(g: GenGrid, starts: Array, is_goal: Callable, cost: Callable) -> Array:
-	var dist := {}
+static func find(g: GenGrid, start: int, goals: Array, cost: Callable) -> Array:
+	var is_goal := {}
+	for i: int in goals:
+		is_goal[i] = true
+	var dist := {start: 0}
 	var prev := {}
 	var heap := MinHeap.new()
-	for s: int in starts:
-		dist[s] = 0
-		heap.push(0, s)
+	heap.push(0, start)
 	while not heap.is_empty():
 		var top := heap.pop()
 		var d: int = top[0]
 		var i: int = top[1]
 		if d > dist[i]:
 			continue
-		if is_goal.call(i):
+		if is_goal.has(i):
 			return _walk_back(prev, i)
 		for n in g.neighbors(i):
 			var nd := d + maxi(1, int(cost.call(i, n)))

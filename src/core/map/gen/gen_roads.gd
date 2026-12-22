@@ -5,7 +5,9 @@ extends RefCounted
 ## join where they meet.
 
 const CLIMB := 5     ## Cost per level of climb or descent.
-const WET := 14      ## Extra cost to bridge a water hex, plus 6 per depth.
+const WET := 14      ## Extra cost to bridge a water hex,
+const DEEP := 6      ## plus this per depth.
+const CLIFF := 200   ## A step too steep to walk: only if there is no other way.
 
 
 static func apply(g: GenGrid, t: MapTheme, rng: RandomNumberGenerator) -> void:
@@ -16,31 +18,25 @@ static func apply(g: GenGrid, t: MapTheme, rng: RandomNumberGenerator) -> void:
 			continue
 		var lo := int(edge.size() * 0.15)
 		var start: int = edge[rng.randi_range(lo, edge.size() - 1 - lo)]
-		var goal := GenPath.opposite(side)
-		var goal_hexes := {}
-		for i: int in GenPath.edge(g, goal):
-			goal_hexes[i] = true
-		pave(g, GenPath.find(g, [start], func(i: int) -> bool: return goal_hexes.has(i),
+		pave(g, GenPath.find(g, start, GenPath.edge(g, GenPath.opposite(side)),
 				func(a: int, b: int) -> int: return step_cost(g, a, b)))
 
 
 static func step_cost(g: GenGrid, a: int, b: int) -> int:
-	if g.token[b] == "p" or g.bridged.has(b):
+	if g.token[b] == GenGrid.PAVED or g.bridged.has(b):
 		return 1
 	var climb := absi(g.level[b] - g.level[a])
 	if climb > GenElevation.MAX_STEP:
-		return 200
+		return CLIFF
 	var c := 3 + CLIMB * climb
 	if g.is_water(b):
-		c += WET + 6 * g.depth[b]
+		c += WET + DEEP * g.depth[b]
 	return c
 
 
 static func pave(g: GenGrid, path: Array) -> void:
 	for i: int in path:
-		g.buildings.erase(i)
 		if g.is_water(i):
 			g.bridged[i] = true
 		else:
-			g.token[i] = "p"
-
+			g.token[i] = GenGrid.PAVED

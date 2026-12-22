@@ -6,28 +6,43 @@ extends RefCounted
 
 const UNREACHABLE := 1 << 28
 const STEP_LIMIT := 4
+const EDGE_DEPTH := 2  ## Rows or columns in a deployment edge.
+
+## An axis is a side and the one after it: TOP/BOTTOM or LEFT/RIGHT.
+enum Edge { TOP, BOTTOM, LEFT, RIGHT }
 
 
 static func usable(t: MapTile) -> bool:
 	return t != null and t.building == null and (t.bridge != null or t.depth < 2)
 
 
-static func edge(m: BattleMap, side: int) -> Array[Vector2i]:
+## Usable hexes in the deployment strip along one side.
+static func edge(m: BattleMap, side: Edge) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for c: Vector2i in m.coords():
 		var o := Hex.to_offset(c)
-		if (side == 0 and o.y < 2 or side == 1 and o.y >= m.height - 2
-				or side == 2 and o.x < 2 or side == 3 and o.x >= m.width - 2):
-			if usable(m.get_tile(c)):
-				out.append(c)
+		var inside := false
+		match side:
+			Edge.TOP:
+				inside = o.y < EDGE_DEPTH
+			Edge.BOTTOM:
+				inside = o.y >= m.height - EDGE_DEPTH
+			Edge.LEFT:
+				inside = o.x < EDGE_DEPTH
+			Edge.RIGHT:
+				inside = o.x >= m.width - EDGE_DEPTH
+		if inside and usable(m.get_tile(c)):
+			out.append(c)
 	return out
 
 
-static func costs(m: BattleMap, starts: Array[Vector2i], limit: int = STEP_LIMIT, axis_side := -1, band := -1) -> Dictionary:
+## Cheapest walk from any of `starts` to every hex it can reach: hex -> MP.
+## Steps dearer than `limit` are closed (slow 'Mechs can't take them).
+static func costs(m: BattleMap, starts: Array[Vector2i], limit: int = STEP_LIMIT) -> Dictionary:
 	var dist := {}
 	var heap := MinHeap.new()
 	for c in starts:
-		if usable(m.get_tile(c)) and _in_band(m, c, axis_side, band):
+		if usable(m.get_tile(c)):
 			dist[c] = 0
 			heap.push(0, c)
 	while not heap.is_empty():
@@ -38,7 +53,7 @@ static func costs(m: BattleMap, starts: Array[Vector2i], limit: int = STEP_LIMIT
 			continue
 		for f in 6:
 			var n := Hex.neighbor(c, f)
-			if not usable(m.get_tile(n)) or not _in_band(m, n, axis_side, band):
+			if not usable(m.get_tile(n)):
 				continue
 			var step := MoveCost.enter_cost(m, c, n, MoveMode.Kind.WALK)
 			if step <= 0 or step > limit:
@@ -49,19 +64,6 @@ static func costs(m: BattleMap, starts: Array[Vector2i], limit: int = STEP_LIMIT
 	return dist
 
 
-## Count independent-ish approach bands: each third of the opposite edge
-## must be reachable. This measures exits, not disjoint graph paths.
-static func exit_bands(m: BattleMap, dist: Dictionary, side: int) -> int:
-	var bands := {}
-	for c in edge(m, side):
-		if dist.has(c):
-			var o := Hex.to_offset(c)
-			var along := o.x if side < 2 else o.y
-			var size := m.width if side < 2 else m.height
-			bands[mini(2, floori(3.0 * along / maxi(1, size)))] = true
-	return bands.size()
-
-
 static func nearest(dist: Dictionary, cells: Array[Vector2i]) -> int:
 	var best := UNREACHABLE
 	for c in cells:
@@ -69,7 +71,9 @@ static func nearest(dist: Dictionary, cells: Array[Vector2i]) -> int:
 	return best
 
 
+## Usable hexes within 2 of the middle of the map.
 static func center_cells(m: BattleMap) -> Array[Vector2i]:
+	@warning_ignore("integer_division")
 	var center := Hex.from_offset(Vector2i(m.width / 2, m.height / 2))
 	var out: Array[Vector2i] = []
 	for c: Vector2i in m.coords():
@@ -78,56 +82,11 @@ static func center_cells(m: BattleMap) -> Array[Vector2i]:
 	return out
 
 
-## Count traversable, non-overlapping thirds perpendicular to the advance.
-## A genuine alternative route in a different band cannot share a choke hex.
-static func _in_band(m: BattleMap, c: Vector2i, side: int, band: int) -> bool:
-	if side < 0 or band < 0:
-		return true
-	var o := Hex.to_offset(c)
-	var along := o.x if side < 2 else o.y
-	var size := m.width if side < 2 else m.height
-	return mini(2, floori(3.0 * along / maxi(1, size))) == band
-
-
-static func routes(m: BattleMap, side: int, starts: Array[Vector2i], ends: Array[Vector2i]) -> int:
-	var count := 0
-	var goals := {}
-	for c in ends:
-		goals[c] = true
-	for band in 3:
-		if _band_crosses(m, side, band, starts, goals):
-			count += 1
-	return count
-
-
-static func _band_crosses(m: BattleMap, side: int, band: int, starts: Array[Vector2i], goals: Dictionary) -> bool:
-	var queue: Array[Vector2i] = []
-	var seen := {}
-	for c in starts:
-		if _in_band(m, c, side, band):
-			seen[c] = true
-			queue.append(c)
-	var i := 0
-	while i < queue.size():
-		var c := queue[i]
-		i += 1
-		if goals.has(c):
-			return true
-		for f in 6:
-			var n := Hex.neighbor(c, f)
-			if seen.has(n) or not usable(m.get_tile(n)) or not _in_band(m, n, side, band):
-				continue
-			var forward := MoveCost.enter_cost(m, c, n, MoveMode.Kind.WALK)
-			var reverse := MoveCost.enter_cost(m, n, c, MoveMode.Kind.WALK)
-			if forward > 0 and reverse > 0 and maxi(forward, reverse) <= STEP_LIMIT:
-				seen[n] = true
-				queue.append(n)
-	return false
-
-
-static func axis(m: BattleMap, side: int, center: Array[Vector2i], detailed := false) -> Dictionary:
+## Both ways along one axis: `side` (TOP or LEFT) and the side facing it.
+static func axis(m: BattleMap, side: Edge, center: Array[Vector2i], detailed := false) -> Dictionary:
 	var a := edge(m, side)
-	var b := edge(m, side + 1)
+	var far := (side + 1) as Edge
+	var b := edge(m, far)
 	var da := costs(m, a)
 	var db := costs(m, b)
 	var common := 0
@@ -145,10 +104,10 @@ static func axis(m: BattleMap, side: int, center: Array[Vector2i], detailed := f
 		if da.has(c) and db.has(c):
 			shared_center += 1
 	var out := {"deploy_a": a.size(), "deploy_b": b.size(), "shared": float(common) / maxi(1, usable_count),
-		"exits": mini(exit_bands(m, da, side + 1), exit_bands(m, db, side)),
+		"exits": mini(MapBands.reached(m, side, b, da), MapBands.reached(m, side, a, db)),
 		"center_a": ca, "center_b": cb, "center_balance": ratio, "shared_center": shared_center,
-		"cross_mp": maxi(nearest(da, b), nearest(db, a))}
-	out["independent_bands"] = routes(m, side, a, b)
+		"cross_mp": maxi(nearest(da, b), nearest(db, a)),
+		"independent_bands": MapBands.crossable(m, side, a, b)}
 	if detailed:
 		var slow_a := costs(m, a, 3)
 		var slow_b := costs(m, b, 3)
