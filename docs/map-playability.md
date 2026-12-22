@@ -3,7 +3,8 @@
 The generator keeps its original terrain pipeline and seed identity. It now
 screens each raw layout for gross mobility problems using the existing
 `MoveCost` rules. Both possible deployment axes are assessed. A good first
-candidate is retained unchanged. Otherwise it may try a local shallow-ford
+candidate is retained unchanged. Water never stands above the ground beside it
+(`GenElevation.raise_banks`). Otherwise it may try a local shallow-ford
 repair, then a deterministic alternative seed; it keeps the lowest-penalty
 candidate of at most three layouts. This is a preference, not a guarantee
 that every route is viable. Nothing in the battle rules or RNG is changed.

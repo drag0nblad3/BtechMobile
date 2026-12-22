@@ -42,7 +42,8 @@ Themes for generated battlefields (`MapGenerator`, `src/core/map/gen/`). Each en
   otherwise `buildings` is the share of the map with (farm) buildings, mostly beside roads.
 - Generated maps are whole mapsheets (15 x 17 hexes, book p. 223): 1, 2 side by side
   (the standard battlefield) or 2 x 2. The generator writes the `data/maps` format above,
-  plus `theme`, `seed` and `sheets`. Same theme + size + seed = same map.
+  plus `theme`, `seed`, `sheets`, and which layout the mobility check picked (`layout_seed`,
+  `layout_repaired`; see `map-playability.md`). Same theme + size + seed = same map.
   `godot --headless -s tools/map_report.gd -- <theme|all> <seed> [wide] [high]` prints them.
 
 ## `data/weapons.json`

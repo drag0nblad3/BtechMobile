@@ -54,6 +54,7 @@ static func generate_raw(t: MapTheme, sheets: Vector2i, seed_value: int, repair 
 	GenElevation.apply(g, t, seed_value)
 	GenRiver.apply(g, t, rng, seed_value, repair)
 	GenElevation.relax(g)
+	GenElevation.raise_banks(g)
 	GenTown.streets(g, t, rng)
 	GenRoads.apply(g, t, rng)
 	GenBridges.apply(g, t)

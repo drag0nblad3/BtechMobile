@@ -66,6 +66,29 @@ func test_forces_deploy_on_a_generated_map() -> void:
 		check(tile.depth < 2 and tile.building == null, "unit %d on %s" % [u.id, Hex.label(u.coord)])
 
 
+func test_water_never_stands_above_its_banks() -> void:
+	for id in ["river_valley", "coastal"]:
+		for s in range(1, 9):
+			for fords in [false, true]:
+				var d := MapGenerator.generate_raw(_theme(id), Vector2i(2, 1), s, fords)
+				var why := _spill(MapLoader.from_dict(d, terrain()))
+				check(why == "", "%s seed %d: %s" % [id, s, why])
+
+
+func test_farm_buildings_reach_the_theme_share() -> void:
+	for id in ["agricultural", "coastal", "alpine"]:
+		var t := _theme(id)
+		for s in range(1, 5):
+			var d := MapGenerator.generate_raw(t, Vector2i(2, 1), s)
+			check_eq(d["buildings"].size(), roundi(15 * 2 * 17 * t.buildings), "%s seed %d" % [id, s])
+
+
+func test_patches_group_touching_hexes() -> void:
+	var g := GenGrid.new(5, 5)
+	var groups := g.patches([g.idx(0, 0), g.idx(4, 4), g.idx(0, 1), g.idx(0, 2)])
+	check_eq(groups, [[g.idx(0, 0), g.idx(0, 1), g.idx(0, 2)], [g.idx(4, 4)]] as Array[Array])
+
+
 func test_generated_map_round_trips_as_json() -> void:
 	var d := MapGenerator.generate(_theme("urban"), Vector2i(1, 1), 8)
 	var copy: Variant = JSON.parse_string(JSON.stringify(d))
@@ -109,4 +132,15 @@ func _problem(m: BattleMap) -> String:
 			var n := m.get_tile(Hex.neighbor(c, f))
 			if n != null and not n.terrain.is_water and t.level - n.level > GenElevation.MAX_STEP:
 				return "cliff at %s" % Hex.label(c)
+	return ""
+
+
+## "" unless dry ground lies lower than the water next to it.
+func _spill(m: BattleMap) -> String:
+	for c: Vector2i in m.coords():
+		var t := m.get_tile(c)
+		for f in 6:
+			var n := m.get_tile(Hex.neighbor(c, f))
+			if t.is_water() and n != null and not n.is_water() and n.level < t.level:
+				return "water above the bank at %s" % Hex.label(n.coord)
 	return ""

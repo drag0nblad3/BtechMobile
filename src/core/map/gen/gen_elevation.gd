@@ -52,6 +52,22 @@ static func relax(g: GenGrid) -> void:
 					changed = true
 
 
+## Raise ground lying below the water beside it, so a river that turns
+## along a slope keeps its banks. Slopes behind a raised bank rise with it.
+static func raise_banks(g: GenGrid) -> void:
+	var changed := true
+	while changed:
+		changed = false
+		for i in g.size():
+			if g.token[i] == GenGrid.WATER:
+				continue
+			for n in g.neighbors(i):
+				var least := g.level[n] if g.token[n] == GenGrid.WATER else g.level[n] - MAX_STEP
+				if g.level[i] < least:
+					g.level[i] = least
+					changed = true
+
+
 ## Each lake's surface sits at its lowest shore; the lowest-ranked share
 ## `deep` of all lake hexes is Depth 2, the bottom quarter of those Depth 3.
 static func _flood(g: GenGrid, lake: Array, e: PackedFloat32Array, deep: float) -> void:

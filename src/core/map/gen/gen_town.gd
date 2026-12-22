@@ -5,6 +5,8 @@ extends RefCounted
 ## farm buildings, mostly beside roads. Buildings stay off the two rows
 ## at each home edge so 'Mechs never deploy inside one.
 
+const PLACE_TRIES := 8  ## Picks per farm building: some land on a taken hex.
+
 
 static func streets(g: GenGrid, t: MapTheme, rng: RandomNumberGenerator) -> void:
 	if t.street_every <= 0:
@@ -36,7 +38,9 @@ static func buildings(g: GenGrid, t: MapTheme, rng: RandomNumberGenerator) -> vo
 		return
 	var want := int(round(g.size() * t.buildings))
 	var roadside := spots.filter(func(i: int) -> bool: return _beside_road(g, i))
-	for k in want:
+	for attempt in want * PLACE_TRIES:
+		if g.buildings.size() == want:
+			return
 		var pool := roadside if not roadside.is_empty() and rng.randf() < 0.75 else spots
 		if pool.is_empty():
 			return
