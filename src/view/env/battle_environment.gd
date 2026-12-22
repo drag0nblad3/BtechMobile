@@ -26,7 +26,7 @@ static func build(c: Conditions = null) -> Node3D:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.15 if c.night else 0.48 if c.low_visibility else 0.52
+	env.ambient_light_energy = 0.26 if c.night else 0.48 if c.low_visibility else 0.52
 	if c.low_visibility or c.rain or c.snowfall:
 		env.fog_enabled = true
 		env.fog_density = 0.013 if c.low_visibility else 0.0045
@@ -37,7 +37,7 @@ static func build(c: Conditions = null) -> Node3D:
 	root.add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, -35, 0)
-	sun.light_energy = 0.22 if c.night else 0.65 if c.low_visibility else 1.0
+	sun.light_energy = 0.38 if c.night else 0.65 if c.low_visibility else 1.0
 	sun.light_color = Color("#b6ceec") if c.night or c.cold > 0 else Color("#ffba88") if c.heat > 0 else Color("#ffe6c3")
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 65.0

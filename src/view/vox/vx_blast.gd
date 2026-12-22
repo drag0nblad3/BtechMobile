@@ -9,6 +9,7 @@ const SHADER := preload("res://src/view/shaders/vx_blast.gdshader")
 ## Presets: cube counts, cube size, burst speed, seconds.
 const KINDS := {
 	"impact": {"fire": 8, "smoke": 5, "debris": 6, "cube": 0.065, "speed": 1.1, "time": 0.75},
+	"impact_heavy": {"fire": 14, "smoke": 8, "debris": 12, "cube": 0.085, "speed": 1.6, "time": 0.95},
 	"miss": {"fire": 0, "smoke": 5, "debris": 7, "cube": 0.055, "speed": 0.65, "time": 0.6,
 		"smoke_color": Color(0.40, 0.37, 0.31), "debris_color": Color(0.33, 0.29, 0.25)},
 	"jet_launch": {"fire": 1, "smoke": 9, "debris": 3, "cube": 0.065, "speed": 0.9, "time": 0.65,
@@ -23,13 +24,14 @@ const KINDS := {
 		"smoke_color": Color(0.45, 0.68, 0.74), "debris_color": Color(0.55, 0.78, 0.84)},
 	"fall": {"fire": 0, "smoke": 16, "debris": 12, "cube": 0.09, "speed": 1.0, "time": 1.0,
 		"smoke_color": Color(0.34, 0.33, 0.31), "debris_color": Color(0.35, 0.34, 0.32)},
-	"blast": {"fire": 26, "smoke": 14, "debris": 18, "cube": 0.11, "speed": 2.2, "time": 1.6},
-	"mech": {"fire": 56, "smoke": 22, "debris": 30, "cube": 0.13, "speed": 3.0, "time": 2.2},
+	"blast": {"fire": 26, "smoke": 14, "debris": 18, "cube": 0.11, "speed": 2.2, "time": 1.6, "shock": 1.3},
+	"mech": {"fire": 56, "smoke": 22, "debris": 30, "cube": 0.13, "speed": 3.0, "time": 2.2, "shock": 2.1},
 	"dust": {"fire": 0, "smoke": 30, "debris": 24, "cube": 0.14, "speed": 1.6, "time": 2.0,
 		"smoke_color": Color(0.36, 0.33, 0.29), "debris_color": Color(0.42, 0.4, 0.37)},
 }
 
 static var _box: BoxMesh
+static var _ring: TorusMesh
 
 
 ## Spawns a blast of `kind` (see KINDS) at a world position under holder.
@@ -76,7 +78,41 @@ static func spawn(holder: Node, at: Vector3, kind := "blast", seed := 0) -> Mult
 	var tw := inst.create_tween()
 	tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("t", v), 0.0, 1.0, float(p["time"]))
 	tw.tween_callback(inst.queue_free)
+	if p.has("shock"):
+		_shock(inst, float(p["shock"]))
 	return inst
+
+
+## Big explosions also light their surroundings and push out a pressure ring.
+## Children of the blast, so they are freed with it.
+static func _shock(blast: Node3D, reach: float) -> void:
+	var glare := OmniLight3D.new()
+	glare.name = "Glare"
+	glare.light_color = Color("#ffb060")
+	glare.light_energy = 2.5
+	glare.omni_range = reach * 2.0
+	glare.shadow_enabled = false
+	blast.add_child(glare)
+	if _ring == null:
+		_ring = TorusMesh.new()
+		_ring.inner_radius = 0.90
+		_ring.outer_radius = 1.0
+		_ring.rings = 32
+		_ring.ring_segments = 4
+	var ring := MeshInstance3D.new()
+	ring.name = "Shock"
+	ring.mesh = _ring
+	ring.material_override = ShotFx.material()
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.set_instance_shader_parameter("hue", Color("#ffd9a0", 0.8))
+	ring.position.y = -0.3
+	ring.scale = Vector3.ONE * 0.1
+	blast.add_child(ring)
+	var tw := blast.create_tween().set_parallel()
+	tw.tween_property(glare, "light_energy", 0.0, 0.45)
+	tw.tween_property(ring, "scale", Vector3(reach, 0.4, reach), 0.42).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_method(func(v: float) -> void: ring.set_instance_shader_parameter("strength", v), 1.0, 0.0, 0.42)
+	tw.chain().tween_callback(ring.hide)
 
 
 static func _cube() -> BoxMesh:

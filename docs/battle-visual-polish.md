@@ -64,3 +64,21 @@ it remains screenshot-only and never changes combat logic.
 - The capture script stages two existing unit views nearer the camera center,
   then displays an intentionally synthetic PPC visual on the last frame.
   It is a rendering example, not a recorded battle turn.
+
+## Mobile renderer pass (2026-12-22)
+
+Phones run Godot's **Mobile** renderer, so review captures should too
+(`--rendering-method mobile --rendering-driver vulkan`, with
+`mesa-vulkan-drivers` installed). Compatibility captures hide these problems:
+
+- **Instance transparency:** `GeometryInstance3D.transparency` only works in
+  Forward+. Effects fade through `shot.gdshader`'s `strength` or by scale.
+- **sRGB palettes:** recipes store sRGB hex. Custom shaders convert vertex
+  colors unless `OUTPUT_IS_SRGB`; StandardMaterials set `vertex_color_is_srgb`.
+- **Lighting pairs:** on Mesa's software Vulkan driver, StandardMaterials using
+  Burley + GGX or Lambert + no specular lose the sun and draw near-black. Lit
+  materials use Lambert + GGX. Not confirmed on phone hardware.
+
+Weapon fire draws forked PPC arcs, stuttering pulse lasers, flame cones, tracer
+bursts and missile salvos (`ShotFx.rounds`, cosmetic only). Hits of 10+ damage
+get a larger burst; ammo explosions and kills add a brief light and shock ring.

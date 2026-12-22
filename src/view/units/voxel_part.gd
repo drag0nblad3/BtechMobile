@@ -272,6 +272,7 @@ func rebuild() -> void:
 		add_child(_mesh_instance)
 		var material := StandardMaterial3D.new()
 		material.vertex_color_use_as_albedo = true
+		material.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT  # see VxGrid.material
 		material.roughness = 0.68
 		material.metallic = 0.20
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED

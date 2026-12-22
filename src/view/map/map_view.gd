@@ -174,6 +174,7 @@ func _ground_plane() -> MeshInstance3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color("#101b22")
 	mat.roughness = 1.0
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT  # see VxGrid.material
 	plane.material = mat
 	var inst := MeshInstance3D.new()
 	inst.mesh = plane

@@ -14,6 +14,9 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = pow(COLOR.rgb, vec3(2.2)) * brightness;
+	// The Compatibility renderer already works in sRGB; converting there
+	// a second time made the woods almost black.
+	vec3 leaf = OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2));
+	ALBEDO = leaf * brightness;
 	ROUGHNESS = 1.0;
 }

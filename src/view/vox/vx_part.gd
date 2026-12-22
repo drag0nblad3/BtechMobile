@@ -157,6 +157,8 @@ static func shared_material() -> StandardMaterial3D:
 	if _material == null:
 		_material = StandardMaterial3D.new()
 		_material.vertex_color_use_as_albedo = true
+		_material.vertex_color_is_srgb = true  # recipes are written as sRGB hex
+		_material.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT  # see VxGrid.material
 		_material.roughness = 0.75
 		_material.metallic = 0.15
 	return _material

@@ -90,4 +90,5 @@ static func _fog_material() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(0.85, 0.88, 0.9, 0.3)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT  # see VxGrid.material
 	return m
