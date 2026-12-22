@@ -4,6 +4,7 @@ extends RefCounted
 
 const FONT := 24
 const SMALL := 20
+const TOUCH_MIN := 56.0  ## Smallest button side; about 5 mm on a phone.
 
 
 static func label(parent: Control, text: String, size: int = FONT) -> Label:
@@ -20,7 +21,7 @@ static func button(parent: Control, text: String, on_press: Callable,
 		min_size: Vector2 = Vector2(0, 64), tone: String = "secondary") -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = min_size
+	b.custom_minimum_size = min_size.max(Vector2.ONE * TOUCH_MIN)
 	b.add_theme_font_size_override("font_size", FONT)
 	UiSkin.button(b, tone)
 	b.pressed.connect(on_press)
@@ -71,6 +72,7 @@ static func screen_body(parent: Control, title: String, back: Callable,
 	layout.add_theme_constant_override("separation", 8)
 	margin.add_child(layout)
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
 	layout.add_child(head)
 	var back_button := button(head, "BACK", back, Vector2(132, 56), "subtle")
 	back_button.name = "MenuBack"
@@ -110,6 +112,7 @@ static func apply_safe_margins(parent: Control, margin: MarginContainer, inset: 
 			margin.add_theme_constant_override("margin_" + side, maxi(inset, int(safe.get(side, 0)) + 8))
 	update.call()
 	parent.resized.connect(update)
+	SafeArea.watch(margin, update)
 
 
 static func close_overlay(screen: Control) -> void:

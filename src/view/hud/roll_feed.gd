@@ -32,7 +32,7 @@ func add_line(text: String, tone: String) -> void:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_font_size_override("font_size", 18)
 	label.add_theme_color_override("font_color", hue)
 	panel.add_child(label)
 	add_child(panel)

@@ -20,7 +20,7 @@ static func build(title: String, options: Array, selected: Dictionary, level: in
 	box.add_child(head)
 	UiSkin.rule(box, UiSkin.CYAN)
 	if not forecast.is_empty():
-		var summary := UiKit.label(box, forecast, 16)
+		var summary := UiKit.label(box, forecast, 18)
 		summary.autowrap_mode = TextServer.AUTOWRAP_OFF
 		summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		summary.tooltip_text = "Estimated damage, chance of at least one hit, weapon heat and approximate end heat. Before armor and special effects."
@@ -39,9 +39,9 @@ static func _add_row(box: VBoxContainer, o: Dictionary, selected: Dictionary, le
 	row.add_theme_constant_override("separation", 4)
 	box.add_child(row)
 	var b := CheckButton.new()
-	b.custom_minimum_size = Vector2(0, 46)
+	b.custom_minimum_size = Vector2(0, UiKit.TOUCH_MIN)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_font_size_override("font_size", 19)
 	UiSkin.button(b, "selected" if selected.has(o["key"]) else "subtle")
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var extra := String(o.get("extra", "")).strip_edges()
@@ -65,16 +65,16 @@ static func _add_row(box: VBoxContainer, o: Dictionary, selected: Dictionary, le
 		description += ("\n" if not description.is_empty() else "") + reason
 	if o.has("mode"):
 		description += ("\n" if not description.is_empty() else "") + "Mode: " + String(o["mode"])
-	var why := UiKit.label(detail, description, 16)
+	var why := UiKit.label(detail, description, 18)
 	why.name = "WeaponModifiers"
 	if not description.is_empty():
-		var info := UiKit.button(row, "?", func(): detail.visible = not detail.visible, Vector2(44, 46), "subtle")
+		var info := UiKit.button(row, "?", func(): detail.visible = not detail.visible, Vector2(56, 56), "subtle")
 		info.tooltip_text = description
 		info.name = "WeaponDetails"
 	if o.has("mode") and on_mode.is_valid():
 		var short_mode := String(o["mode"]).get_slice(" (", 0).get_slice(":", 0)
-		var mb := UiKit.button(row, short_mode, func(): on_mode.call(o["key"]), Vector2(94, 46), "subtle")
+		var mb := UiKit.button(row, short_mode, func(): on_mode.call(o["key"]), Vector2(100, 56), "subtle")
 		mb.clip_text = true
-		mb.add_theme_font_size_override("font_size", 16)
+		mb.add_theme_font_size_override("font_size", 17)
 		mb.tooltip_text = String(o["mode"]) + " · tap to change"
 	box.add_child(detail)

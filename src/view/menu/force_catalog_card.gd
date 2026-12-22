@@ -12,7 +12,7 @@ static func build(parent: Control, def: UnitDef, variants: Array,
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UiSkin.label(name, "body")
 	UnitFavorites.button(heading, def.id, on_favorite)
-	var summary := UiKit.label(box, description(def) + "  •  " + weapons_line(def), 16)
+	var summary := UiKit.label(box, description(def) + "  •  " + weapons_line(def), 17)
 	summary.autowrap_mode = TextServer.AUTOWRAP_OFF
 	summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	summary.tooltip_text = weapons_line(def)
@@ -24,14 +24,14 @@ static func build(parent: Control, def: UnitDef, variants: Array,
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_constant_override("separation", 0)
 	actions.add_child(text)
-	var cost := UiKit.label(text, "", 17)
+	var cost := UiKit.label(text, "", 18)
 	UiSkin.label(cost, "section")
-	var info := UiKit.label(text, "", 15)
+	var info := UiKit.label(text, "", 17)
 	UiSkin.label(info, "muted")
 	if variants.size() > 1:
 		var cycle := UiKit.button(actions, ("%sCONFIG %d/%d" % ["★ " if not UnitFavorites.first_favorite(variants).is_empty() and not UnitFavorites.has(def.id) else "", variants.find(def) + 1, variants.size()]),
 			on_variant, Vector2(120, 48), "subtle")
-		cycle.add_theme_font_size_override("font_size", 15)
+		cycle.add_theme_font_size_override("font_size", 17)
 	var add := UiKit.button(actions, "ADD", on_add, Vector2(150, 48), "primary")
 	add.add_theme_font_size_override("font_size", 18)
 	return {"def": def, "button": add, "cost": cost, "info": info}

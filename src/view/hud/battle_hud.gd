@@ -38,8 +38,13 @@ signal intel_cycled
 signal hint  ## Ask what the computer would do in your place (Hint).
 
 const FONT_SIZE := 24
-const BUTTON_SIZE := Vector2(140, 60)
+const BUTTON_SIZE := Vector2(140, 68)
+const COMMIT_WIDTH := 200.0  ## Confirm and Fire, under the right thumb.
+const SHORTCUT_SIZE := Vector2(104, 60)
 const MARGIN := 18
+const ROOMY_WIDTH := 1540.0  ## Fits advice, roll feed and side panel in a row.
+const TIP_WIDTH := 484.0
+const TIP_LINES := 9
 
 const PHASE_TAGS := ["INIT", "MOVE", "FIRE", "MELEE", "HEAT", "END"]
 
@@ -85,12 +90,10 @@ var sheet_open := false  ## Side panel shows the record sheet, not attack choice
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	UiSkin.install()
 	var root := MarginContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var safe := SafeArea.insets(get_viewport())
-	for side in ["left", "right", "top", "bottom"]:
-		root.add_theme_constant_override("margin_" + side, MARGIN + safe[side])
 	add_child(root)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -99,10 +102,7 @@ func _ready() -> void:
 	status_panel.add_theme_stylebox_override("panel", UiSkin.panel_style(Color("#112b39"), UiSkin.CYAN, 7, 7))
 	col.add_child(status_panel)
 	var heading := _row(status_panel)
-	var prefix := _label(heading, 17)
-	prefix.text = "COMMAND  /"
-	UiSkin.label(prefix, "section")
-	status = _label(heading, 21)
+	status = _label(heading, 22)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UiSkin.label(status, "heading")
@@ -125,7 +125,7 @@ func _ready() -> void:
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		phase_strip.add_child(cell)
 		_phase_cells.append(cell)
-		var stage := _label(cell, 14)
+		var stage := _label(cell, 16)
 		stage.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		stage.text = tag
 		stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -144,6 +144,7 @@ func _ready() -> void:
 	undo_button.tooltip_text = "Training: take back your last move (no dice rolled since)"
 	_tools_menu = MenuButton.new()
 	_tools_menu.text = "Tools"
+	_tools_menu.flat = false  # MenuButton hides its frame by default.
 	_tools_menu.tooltip_text = "Save, replay and camera options"
 	shortcuts.add_child(_tools_menu)
 	UiSkin.button(_tools_menu, "subtle")
@@ -157,12 +158,9 @@ func _ready() -> void:
 	popup.id_pressed.connect(_on_tool_action)
 	for b in shortcuts.get_children():
 		if b is Button:
-			b.custom_minimum_size = Vector2(100, 46)
-			b.add_theme_font_size_override("font_size", 17)
+			b.custom_minimum_size = SHORTCUT_SIZE
+			b.add_theme_font_size_override("font_size", 20)
 	UiSkin.button(shortcuts.get_child(0) as Button, "primary")
-	info = _label(col, 22)
-	UiSkin.label(info, "section")
-	info.visible = false  # No empty advice row over the battlefield.
 	var middle := _row(col)
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var left := VBoxContainer.new()
@@ -175,14 +173,19 @@ func _ready() -> void:
 	_tip_panel.add_theme_stylebox_override("panel", UiSkin.panel_style(Color("#0a1824cc"), UiSkin.BORDER, 8, 7))
 	left.add_child(_tip_panel)
 	_tip_panel.visible = false
-	tip = _label(_tip_panel, 20)
+	var advice := VBoxContainer.new()
+	advice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip_panel.add_child(advice)
+	info = _label(advice, 20)
+	UiSkin.label(info, "section")
+	tip = _label(advice, 20)
 	UiSkin.label(tip, "muted")
-	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tip.custom_minimum_size.x = 420
-	var spacer := Control.new()
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(spacer)
+	for l: Label in [info, tip]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = TIP_WIDTH
+		l.visible = false
+	# Long advice must never push the action bar off a 720 px screen.
+	tip.max_lines_visible = TIP_LINES
 	log_view = CombatLogView.new()
 	left.add_child(log_view)
 	_build_side_panel(middle)
@@ -197,13 +200,12 @@ func _ready() -> void:
 	_button(move_bar, "Turn ▶", turn_right)
 	more_button = MenuButton.new()
 	more_button.text = "Actions"
+	more_button.flat = false
 	more_button.tooltip_text = "Prone, charge, equipment and mission actions"
 	more_button.custom_minimum_size = BUTTON_SIZE
 	more_button.add_theme_font_size_override("font_size", FONT_SIZE)
 	UiSkin.button(more_button, "subtle")
 	move_bar.add_child(more_button)
-	more_button.get_popup().add_theme_stylebox_override("panel", UiSkin.panel_style())
-	more_button.get_popup().add_theme_font_size_override("font_size", 20)
 	more_button.about_to_popup.connect(_populate_move_menu)
 	more_button.get_popup().id_pressed.connect(_on_move_action)
 	charge_button = _button(action_store, "Charge", charge)
@@ -216,23 +218,36 @@ func _ready() -> void:
 	for b in _move_actions:
 		b.visible = false
 	_button(move_bar, "Hint", hint).tooltip_text = "What would an Elite computer player do here?"
+	_gap(move_bar)
 	_button(move_bar, "Cancel", cancel)
-	UiSkin.button(_button(move_bar, "Confirm", confirm), "primary")
+	var confirm_button := _button(move_bar, "Confirm", confirm)
+	confirm_button.custom_minimum_size.x = COMMIT_WIDTH
+	UiSkin.button(confirm_button, "primary")
 	refresh_move_actions()
 	attack_bar = _bar(col)
 	twist_buttons = [_button(attack_bar, "◀ Twist", twist_left), _button(attack_bar, "Twist ▶", twist_right)]
 	flip_button = _button(attack_bar, "Flip arms", flip_arms)
 	flip_button.visible = false
 	_button(attack_bar, "Hint", hint).tooltip_text = "What would an Elite computer player do here?"
+	_gap(attack_bar)
 	skip_button = _button(attack_bar, "Hold Fire", attack_skip)
 	attack_button = _button(attack_bar, "Fire", attack_confirm)
+	attack_button.custom_minimum_size.x = COMMIT_WIDTH
 	UiSkin.button(attack_button, "danger")
 	show_move_controls(false)
 	show_attack_controls(false)
 	roll_feed = RollFeed.new()
-	roll_feed.offset_right = -(MARGIN + safe["right"])
-	roll_feed.offset_top = 100 + safe["top"]
 	add_child(roll_feed)
+	side_panel.resized.connect(_place_roll_feed)
+	side_panel.visibility_changed.connect(_place_roll_feed)
+	var fit := func() -> void:
+		var safe := SafeArea.insets(get_viewport())
+		for side in ["left", "right", "top", "bottom"]:
+			root.add_theme_constant_override("margin_" + side, MARGIN + int(safe[side]))
+		_place_roll_feed()
+	fit.call()
+	get_viewport().size_changed.connect(fit)
+	SafeArea.watch(root, fit)
 	pause_menu = BattlePauseMenu.new()
 	pause_menu.visible = false
 	add_child(pause_menu)
@@ -242,6 +257,17 @@ func _ready() -> void:
 	perf_readout = BattlePerfReadout.new()
 	add_child(perf_readout)
 	perf_readout.visible = false
+
+
+## Rolls sit under the buttons, beside an open side panel where there is room.
+func _place_roll_feed() -> void:
+	var safe := SafeArea.insets(get_viewport())
+	var right := float(MARGIN + int(safe["right"]))
+	if side_panel.visible and get_viewport().get_visible_rect().size.x >= ROOMY_WIDTH:
+		right += side_panel.size.x + 8.0
+	roll_feed.offset_right = -right
+	roll_feed.offset_left = -right - RollFeed.WIDTH
+	roll_feed.offset_top = 136.0 + float(safe["top"])
 
 
 func _on_tool_action(id: int) -> void:
@@ -399,11 +425,13 @@ func set_status(text: String) -> void:
 func set_info(text: String) -> void:
 	info.text = text
 	info.visible = not text.strip_edges().is_empty()
+	_tip_panel.visible = info.visible or tip.visible
 
 
 func set_tip(text: String) -> void:
 	tip.text = text
-	_tip_panel.visible = not text.strip_edges().is_empty()
+	tip.visible = not text.strip_edges().is_empty()
+	_tip_panel.visible = info.visible or tip.visible
 
 
 func set_mode_label(text: String) -> void:
@@ -461,12 +489,21 @@ func _row(parent: Control) -> HBoxContainer:
 func _bar(parent: Control) -> HBoxContainer:
 	var frame := PanelContainer.new()
 	frame.add_theme_stylebox_override("panel", UiSkin.panel_style(Color("#0c202df0"), UiSkin.BORDER, 8, 8))
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A tap that just misses a button must not order a move to the hex behind.
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	parent.add_child(frame)
 	var bar := _row(frame)
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 12)
 	return bar
+
+
+## Pushes what follows to the far end of a bar.
+func _gap(bar: HBoxContainer) -> void:
+	var gap := Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(gap)
 
 
 func _label(parent: Control, size: int = FONT_SIZE) -> Label:

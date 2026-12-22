@@ -18,3 +18,23 @@ static func insets(viewport: Viewport) -> Dictionary:
 	out["right"] = ceili((screen.x - safe.end.x) * to_hud.x)
 	out["bottom"] = ceili((screen.y - safe.end.y) * to_hud.y)
 	return out
+
+
+## Call `on_change` when the insets move. Flipping a phone from one landscape
+## side to the other swaps the notch side without resizing anything, so no
+## engine signal reports it; a slow timer on `owner` does.
+static func watch(owner: Node, on_change: Callable) -> void:
+	if not OS.has_feature("mobile"):
+		return
+	var last := [insets(owner.get_viewport())]
+	var timer := Timer.new()
+	timer.wait_time = 1.0
+	timer.autostart = true
+	timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	timer.timeout.connect(func() -> void:
+		var now := insets(owner.get_viewport())
+		if now != last[0]:
+			last[0] = now
+			on_change.call())
+	# Internal, so containers and UiKit.clear() never see it as content.
+	owner.add_child(timer, false, Node.INTERNAL_MODE_BACK)
