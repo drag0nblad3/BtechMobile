@@ -63,6 +63,41 @@ static func repair(c: Campaign, m: CampaignMech, def: UnitDef, job: String, rule
 	return why
 
 
+## Every job `m` needs, done and paid for together.
+static func service_cost(m: CampaignMech, def: UnitDef, rules: ChaosRules) -> int:
+	var n := 0
+	for job: String in MechRepair.JOBS:
+		if MechRepair.needs(m, def, job):
+			n += MechRepair.cost(def, job, rules)
+	return n
+
+
+static func service(c: Campaign, mechs: Array[CampaignMech], db: UnitDb, rules: ChaosRules) -> String:
+	var total := 0
+	for m in mechs:
+		total += service_cost(m, db.get_def(m.design), rules)
+	if total == 0:
+		return "Nothing to do."
+	var why := pay(c, total)
+	if why == "":
+		for m in mechs:
+			for job: String in MechRepair.JOBS:
+				if MechRepair.needs(m, db.get_def(m.design), job):
+					MechRepair.apply(m, db.get_def(m.design), job)
+	return why
+
+
+## Crewed 'Mechs that need work (uncrewed salvage can wait).
+static func worn(c: Campaign, db: UnitDb, rules: ChaosRules) -> Array[CampaignMech]:
+	var out: Array[CampaignMech] = []
+	for m in c.mechs:
+		var p := c.pilot(m.pilot_id)
+		var def := db.get_def(m.design)
+		if def != null and p != null and not p.dead and service_cost(m, def, rules) > 0:
+			out.append(m)
+	return out
+
+
 static func heal(c: Campaign, p: CampaignPilot, rules: ChaosRules) -> String:
 	if p.dead or p.wounds <= 0:
 		return "No wounds to heal."
@@ -109,6 +144,14 @@ static func hire(c: Campaign, level: String, rules: ChaosRules) -> String:
 		var s := rules.skill(level)
 		c.add_pilot(String(names[c.pilots.size() % names.size()]), s.x, s.y)
 	return why
+
+
+## Takes the MechWarrior out of `m`, free to be seated in another 'Mech.
+static func unseat(c: Campaign, m: CampaignMech) -> String:
+	if c.contract != null:
+		return "Finish the current contract first."
+	m.pilot_id = ""
+	return ""
 
 
 ## Seats free MechWarrior `p` in 'Mech `m` (free of charge).

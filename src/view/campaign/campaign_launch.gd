@@ -1,21 +1,17 @@
 class_name CampaignLaunch
 extends RefCounted
-## Sets up a contract's battle: up to a lance of the company's ready 'Mechs
-## against official designs sized to the contract's share of their BV, on
+## Sets up a contract's battle: the lance picked from the company's ready 'Mechs (LancePick)
+## against as many official designs, sized to the contract's share of their BV, on
 ## a random generated map, with the contract's standard mission (Forced
 ## Withdrawal on, so crippled 'Mechs count), chosen options and the
 ## company's formation.
-
-const LANCE := 4
-
 
 ## The battle, or null when nothing can fight. Saves the deployment.
 static func build(c: Campaign, db: UnitDb, rng: RandomNumberGenerator,
 		k: Contract = null, chaos: ChaosRules = null) -> GameState:
 	var ids: Array = []
-	for m in c.ready_mechs():
-		if ids.size() < LANCE:
-			ids.append(m.id)
+	for m in LancePick.chosen(c):
+		ids.append(m.id)
 	if ids.is_empty():
 		return null
 	var fb := ForceBuilder.new(db, ForceBuilder.BUDGETS.back())
@@ -23,7 +19,7 @@ static func build(c: Campaign, db: UnitDb, rng: RandomNumberGenerator,
 	for d in CampaignBattle.designs(c, ids):
 		fb.add(0, d)
 	var percent := k.enemy_percent if k != null else 100
-	for id in EnemyForce.pick(fb, fb.bv(0) * percent / 100, rng):
+	for id in EnemyForce.pick(fb, LancePick.bv(c, db) * percent / 100, rng, [], ids.size()):
 		fb.add(1, id)
 	var dice := Dice.new(rng.randi())
 	if k != null:

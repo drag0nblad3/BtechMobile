@@ -49,7 +49,7 @@ static func finish(mc: MapCampaign, db: UnitDb) -> Array[String]:
 				loc["owner"] = side
 				news.append("%s takes %s (%d point%s)." % [Names.side(side), loc["name"], loc["points"], "" if int(loc["points"]) == 1 else "s"])
 		for l in mc.lances:
-			if l.zone == z and l.side == int(loc["owner"]):
+			if l.zone == z and l.side == int(loc["owner"]) and not here[1 - l.side]:  # no repairs under fire
 				MapRepair.benefit(mc, l, String(loc["benefit"]), db)
 	news.append_array(MapFactory.produce(mc, db))
 	for l in mc.lances:

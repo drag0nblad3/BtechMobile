@@ -78,6 +78,15 @@ func _run() -> void:
 	await _frames(1)
 	if not _check(mc.battles.size() == 1, "expected one battle, got %s (seed %d)" % [mc.battles, SEED]):
 		return
+	(screen.find_child("Delegate_0", true, false) as Button).pressed.emit()
+	await _frames(2)
+	var cancel := screen.find_child("CancelAutoplay", true, false) as Button
+	if not _check(cancel != null, "delegating should show the battle's progress"):
+		return
+	cancel.pressed.emit()
+	await _frames(2)
+	if not _check(mc.battles.size() == 1 and screen.find_child("CancelAutoplay", true, false) == null, "cancelling should leave the battle unfought"):
+		return
 	(screen.find_child("Fight_0", true, false) as Button).pressed.emit()
 	BattleLaunch.bot_sides = []
 	await _frames(6)

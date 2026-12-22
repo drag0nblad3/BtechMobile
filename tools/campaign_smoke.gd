@@ -36,6 +36,12 @@ func _run() -> void:
 	if formed:
 		form.pressed.emit()
 		await _frames(1)
+	var first: String = opening.mechs[0].id
+	for want: int in [3, 4]:  # hold a 'Mech back, then put it in again
+		(screen.find_child("Deploy_" + first, true, false) as Button).pressed.emit()
+		await _frames(1)
+		if not _check(LancePick.chosen(screen.company).size() == want, "lance selection: expected %d" % want):
+			return
 	# Offer generation has its own rules tests. Use a payable, conventional
 	# contract here so random options/mission types cannot derail repair QA.
 	var contract := Contract.new()
@@ -67,6 +73,9 @@ func _run() -> void:
 	BattleLaunch.bot_sides = []
 	await _frames(6)
 	if not _check(current_scene.get("in_campaign") == true, "battle is not a campaign battle"):
+		return
+	# Leaving part-way must keep the battle, and the campaign screen must resume it.
+	if not _check(await _leave_and_resume(), "battle not resumed from the campaign screen"):
 		return
 	var ctl: GameController = current_scene.get("controller")
 	if not _check(not formed or not ctl.state.formations.is_empty(), "the chosen formation wasn't set up"):
@@ -102,6 +111,25 @@ func _run() -> void:
 	print("CAMPAIGN SMOKE OK: ", " | ".join(c.last_report), " | SP left after repair: ", c.sp)
 	CampaignStore.delete()
 	quit(0)
+
+
+func _leave_and_resume() -> bool:
+	for i in 600:  # still loading
+		if current_scene.get("recorder") != null and not is_instance_valid(current_scene.get("_loading")):
+			break
+		await process_frame
+	current_scene.call("_exit_to_menu")
+	await _frames(12)
+	var resume := root.find_child("ResumeBattle", true, false) as Button
+	if resume == null or CampaignStore.pending_roster().is_empty():
+		return false
+	resume.pressed.emit()
+	for i in 600:
+		await process_frame
+		if current_scene != null and current_scene.get("in_campaign") == true and current_scene.get("controller") != null:
+			await _frames(6)
+			return true
+	return false
 
 
 func _frames(n: int) -> void:

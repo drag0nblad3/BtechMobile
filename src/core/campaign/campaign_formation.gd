@@ -9,9 +9,9 @@ extends RefCounted
 ## The ready lance as battle units (for the requirements checks).
 static func lance(c: Campaign, db: UnitDb) -> Array[Unit]:
 	var out: Array[Unit] = []
-	for m in c.ready_mechs():
+	for m in LancePick.chosen(c):
 		var def := db.get_def(m.design)
-		if def != null and out.size() < CampaignLaunch.LANCE:
+		if def != null:
 			var u := Unit.new(out.size() + 1, def, 0, Hex.INVALID, 0)
 			u.pilot = Pilot.new(4, 5)
 			out.append(u)

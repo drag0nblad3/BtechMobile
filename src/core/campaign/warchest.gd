@@ -11,6 +11,8 @@ static func cant_take(c: Campaign, k: Contract, rules: ChaosRules) -> String:
 		return "Finish the current contract first."
 	if c.ready_mechs().is_empty():
 		return "No 'Mech is ready to fight."
+	if LancePick.chosen(c).is_empty():
+		return "Every ready 'Mech is held back. Put at least one in the lance."
 	if c.wp < k.cost(rules) and c.on_debt:
 		return "Not enough Warchest Points, and you can't go into debt two contracts in a row."
 	return ""
@@ -22,6 +24,28 @@ static func take(c: Campaign, k: Contract, rules: ChaosRules) -> void:
 	c.wp -= k.cost(rules)
 	c.on_debt = c.wp < 0
 	c.contract = k
+
+
+## The contract's battle never settled (its save is gone): hand the cost
+## back. Only a company out of debt can take a contract on debt, so the
+## debt mark goes with it.
+static func refund(c: Campaign, rules: ChaosRules) -> void:
+	if c.contract == null:
+		return
+	c.wp += c.contract.cost(rules)
+	c.on_debt = false
+	c.contract = null
+
+
+## Nothing left to try: too deep in debt for even the smallest contract, or
+## in debt (so no spending) with no 'Mech able to fight.
+static func broke(c: Campaign, rules: ChaosRules) -> bool:
+	if c.contract != null:
+		return false
+	if c.wp < 0 and c.ready_mechs().is_empty():
+		return true
+	return c.on_debt and ContractBoard.small_job(rules, c.wp) == null \
+			and ContractBoard.affordable_index(c, rules) < 0
 
 
 ## Scores the finished battle against the contract. Returns report lines.

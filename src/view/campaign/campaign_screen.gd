@@ -14,6 +14,7 @@ var _footer: HBoxContainer
 var _selected_contract := 0
 var _expanded_contract := -1
 var _confirm_retire := false
+var _confirm_abandon := false
 var _note := ""  ## Why the last Support Points action didn't happen.
 
 
@@ -21,6 +22,8 @@ func _ready() -> void:
 	company = CampaignStore.load_company()
 	if company != null and db == null:
 		db = UnitDb.load_dir()
+	if company != null and CampaignStore.recover(company, chaos):
+		_note = "The last contract's battle was lost before it finished, so its cost has been refunded."
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	UiSkin.backdrop(self)
 	_list = UiKit.screen_body(self, "CAMPAIGN", UiKit.close_overlay.bind(self))
@@ -53,18 +56,29 @@ func _build() -> void:
 	var wp := UiKit.label(company_card, "Warchest %d WP%s  ·  %d SP  ·  Month %d" % [
 		company.wp, " (debt)" if company.wp < 0 else "", company.sp, company.month], 26)
 	wp.name = "WarchestLabel"
-	UiKit.label(company_card, "%d/%d ready · %d battles fought" % [
-		company.ready_mechs().size(), company.mechs.size(), company.battles], 18)
+	UiKit.label(company_card, "%d/%d ready · %d battles fought · lance BV %d" % [
+		company.ready_mechs().size(), company.mechs.size(), company.battles, LancePick.bv(company, db)], 18).name = "LanceLabel"
 	var formation_card := VBoxContainer.new()
 	formation_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dashboard.add_child(formation_card)
 	AbilityPanel.formation(formation_card, company, db, _act, true)
+	if company.contract != null:
+		_footer.hide()
+		var mission: Dictionary = StandardMissions.info(company.contract.mission_id)
+		BattleInProgress.add(_list, "%s. The company is on this contract; everything else waits until it ends. Starting any other battle abandons it." % mission.get("name", "Contract"),
+				"Abandon contract (its cost is lost)", _confirm_abandon, _abandon)
+		return
+	if not _note.is_empty():
+		var note := UiKit.label(_list, _note, UiKit.SMALL)
+		note.name = "CampaignNote"
+		note.modulate = Color(1.0, 0.7, 0.5)
 	_contracts()
 	if not company.last_report.is_empty():
 		var report := UiKit.panel(_list)
 		UiKit.label(report, "Last battle", 26)
 		UiKit.label(report, "\n".join(company.last_report), UiKit.SMALL)
-	SupportPanel.header(_list, company, chaos, _act, _note)
+	CompanyCards.record(_list, company)
+	SupportPanel.header(_list, company, db, chaos, _act)
 	UiSkin.rule(_list)
 	MarketPanel.market(_list, company, db, chaos, _act, _build)
 	UiSkin.rule(_list)
@@ -98,6 +112,7 @@ func _mech_row(m: CampaignMech) -> void:
 	if tip != "" and GameSettings.explain_level != ExplainLevel.OFF:
 		UiSkin.label(UiKit.label(_list, tip, UiKit.SMALL), "muted")
 	if def != null:
+		LancePanel.add(_list, company, m, _act)
 		var row := SupportPanel.mech_actions(_list, company, m, def, chaos, _act)
 		MarketPanel.sell_button(row, company, m, db, chaos, _act)
 		AbilityPanel.pilot(_list, row, company, p, def, chaos, _act)
@@ -105,12 +120,30 @@ func _mech_row(m: CampaignMech) -> void:
 
 ## Runs a SupportShop action, keeps why it failed, saves and redraws.
 func _act(action: Callable) -> void:
+	_confirm_retire = false
 	_note = String(action.call())
-	CampaignStore.save(company)
+	CampaignStore.update(company)
+	_build()
+
+
+## Same outcome as letting another battle replace this one: the cost is gone.
+func _abandon() -> void:
+	if not _confirm_abandon:
+		_confirm_abandon = true
+	else:
+		_confirm_abandon = false
+		CampaignStore.drop_pending()
+		company = CampaignStore.load_company()
+		_note = "Contract abandoned."
 	_build()
 
 
 func _contracts() -> void:
+	if Warchest.broke(company, chaos):
+		CompanyCards.bankrupt(_list, company)
+		_footer.hide()
+		UiSkin.rule(_list)
+		return
 	UiKit.label(_list, "Contracts", 26).modulate = Color(0.75, 0.85, 1.0)
 	if company.offers.is_empty():
 		var rng := RandomNumberGenerator.new()
@@ -118,15 +151,17 @@ func _contracts() -> void:
 		company.offers = ContractBoard.offer(chaos, rng)
 		for i in company.offers.size():
 			company.offers[i].story = CampaignStory.offer(company, company.offers[i], i)
-		CampaignStore.save(company)
+		CampaignStore.update(company)
 	var replacement := ContractBoard.ensure_opening_choice(company, chaos)
+	if replacement < 0:
+		replacement = ContractBoard.ensure_recovery_choice(company, chaos)
 	if replacement >= 0:
 		company.offers[replacement].story = CampaignStory.offer(company, company.offers[replacement], replacement)
-		CampaignStore.save(company)
+		CampaignStore.update(company)
 	_selected_contract = clampi(_selected_contract, 0, maxi(0, company.offers.size() - 1))
 	# On initial entry prefer a debt-free offer, without overriding an
 	# explicitly expanded contract or a later deliberate debt decision.
-	if company.battles == 0 and _expanded_contract == -1 and not company.offers.is_empty() and company.offers[_selected_contract].cost(chaos) > company.wp:
+	if (company.battles == 0 or company.on_debt) and _expanded_contract == -1 and not company.offers.is_empty() and company.offers[_selected_contract].cost(chaos) > company.wp:
 		var affordable := ContractBoard.affordable_index(company, chaos)
 		if affordable >= 0:
 			_selected_contract = affordable
@@ -170,7 +205,7 @@ func _toggle_option(index: int, id: String) -> void:
 		k.chosen.erase(id)
 	else:
 		k.chosen.append(id)
-	CampaignStore.save(company)
+	CampaignStore.update(company)
 	_build()
 
 

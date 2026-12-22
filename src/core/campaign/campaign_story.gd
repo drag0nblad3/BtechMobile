@@ -26,10 +26,10 @@ static func offer(c: Campaign, k: Contract, index: int) -> Dictionary:
 		"briefing": "%s Intelligence names %s as a possible opponent, not a confirmed roster. %s" % [context, rival, hook]}
 
 
-static func outcome(k: Contract, won: bool, met: int) -> String:
+static func outcome(k: Contract, won: bool, met: int, drawn := false) -> String:
 	if k.story.is_empty():
 		return ""
-	return "%s — %s; %d contract objectives met." % [k.story["title"], "field victory" if won else "field defeat", met]
+	return "%s — %s; %d contract objectives met." % [k.story["title"], "drawn battle" if drawn else "field victory" if won else "field defeat", met]
 
 
 static func dispatch(mc: MapCampaign) -> String:

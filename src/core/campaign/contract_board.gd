@@ -65,6 +65,47 @@ static func ensure_opening_choice(company: Campaign, rules: ChaosRules) -> int:
 	return index
 
 
+## A company coming out of debt can't borrow again, so a board it can't pay
+## for would end the campaign. Swaps the cheapest offer for a small job at
+## the usual price. Returns its index, or -1 if nothing changed.
+static func ensure_recovery_choice(company: Campaign, rules: ChaosRules) -> int:
+	if company.contract != null or not company.on_debt or company.offers.is_empty() \
+			or affordable_index(company, rules) >= 0:
+		return -1
+	var job := small_job(rules, company.wp)
+	if job == null:
+		return -1
+	var index := 0
+	for i in company.offers.size():
+		if company.offers[i].cost(rules) < company.offers[index].cost(rules):
+			index = i
+	job.mission_id = company.offers[index].mission_id
+	job.enemy_percent = company.offers[index].enemy_percent
+	company.offers[index] = job
+	return index
+
+
+## The best-paying contract without options that `wp` covers: one objective
+## about the enemy and one about your own force, or a single objective.
+static func small_job(rules: ChaosRules, wp: int) -> Contract:
+	var best: Contract = null
+	for a: Dictionary in rules.objectives():
+		for b: Dictionary in rules.objectives():
+			var k := Contract.new()
+			if a["check"] in ENEMY_CHECKS and not b["check"] in ENEMY_CHECKS:
+				k.objectives.assign([a["id"], b["id"]])
+			elif a == b:
+				k.objectives.assign([a["id"]])
+			else:
+				continue
+			if k.cost(rules) > wp:
+				continue
+			if best == null or k.objectives.size() > best.objectives.size() \
+					or (k.objectives.size() == best.objectives.size() and k.cost(rules) > best.cost(rules)):
+				best = k
+	return best
+
+
 static func affordable_index(company: Campaign, rules: ChaosRules) -> int:
 	for i in company.offers.size():
 		if company.offers[i].cost(rules) <= company.wp:

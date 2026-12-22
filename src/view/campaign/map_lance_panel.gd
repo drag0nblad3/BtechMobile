@@ -1,7 +1,7 @@
 class_name MapLancePanel
 extends RefCounted
 ## Map campaign rows: your lances with their orders (and the order buttons
-## for the chosen one), and this turn's battles with FIGHT buttons.
+## for the chosen one). Battles are in MapBattlePanel.
 
 
 static func lances(list: VBoxContainer, mc: MapCampaign, chosen: String, on_select: Callable,
@@ -41,20 +41,3 @@ static func line(mc: MapCampaign, l: MapLance) -> String:
 static func where(mc: MapCampaign, z: Vector2i) -> String:
 	var loc := mc.region.location_at(z)
 	return String(loc["name"]) if not loc.is_empty() else "%s (%d,%d)" % [mc.region.terrain_at(z).capitalize(), z.x + 1, z.y + 1]
-
-
-static func battles(list: VBoxContainer, mc: MapCampaign, on_fight: Callable) -> void:
-	UiKit.label(list, "Battles today", 26).modulate = Color(1.0, 0.8, 0.55)
-	for i in mc.battles.size():
-		var b := mc.battles[i]
-		var mine := mc.lance(String(b["attacker"]) if String(b["attacker"]).begins_with("p") else String(b["defender"]))
-		var attacking := String(b["attacker"]).begins_with("p")
-		var row := HBoxContainer.new()
-		list.add_child(row)
-		var text := UiKit.label(row, "%s at %s: %s, you %s  (roll %d%+d, %s column)" % [
-				ScenarioTable.name_of(b["scenario"]), where(mc, b["zone"]),
-				mine.name if mine != null else "your lance", "attack" if attacking else "defend",
-				int(b["roll"]), int(b["mod"]), String(b["column"])], UiKit.SMALL)
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var idx := i
-		UiKit.button(row, "FIGHT", func(): on_fight.call(idx), Vector2(150, 60), "primary").name = "Fight_%d" % i

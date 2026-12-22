@@ -70,7 +70,13 @@ static func finish(state: GameState, winner: int, frames: Array, path: String = 
 	if mc == null or p.is_empty() or int(p["index"]) >= mc.battles.size():
 		return ""
 	var kills := CampaignBattle.kill_credit_from_frames(frames)
-	var report := MapBattle.finish(mc, mc.battles[int(p["index"])], state, p["rosters"], winner, kills)
+	return settle(mc, int(p["index"]), state, p["rosters"], winner, kills, path)
+
+
+## Writes meeting `index` back into `mc` and saves it.
+static func settle(mc: MapCampaign, index: int, state: GameState, rosters: Array, winner: int,
+		kills: Dictionary, path: String = PATH) -> String:
+	var report := MapBattle.finish(mc, mc.battles[index], state, rosters, winner, kills)
 	if mc.battles.is_empty():
 		report.append_array(MapTurn.finish(mc, UnitDb.load_dir()))
 	save(mc, {}, path)

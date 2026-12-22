@@ -63,10 +63,12 @@ static func kill_credit_from_frames(frames: Array) -> Dictionary:
 ## Writes a finished battle back into the company and settles its
 ## contract (Warchest). Returns the after-action report.
 static func finish(c: Campaign, state: GameState, roster: Dictionary, won: bool,
-		kills: Dictionary = {}, chaos: ChaosRules = null, side: int = 0) -> Array[String]:
+		kills: Dictionary = {}, chaos: ChaosRules = null, side: int = 0,
+		drawn := false) -> Array[String]:
 	var report: Array[String] = []
 	c.battles += 1
-	report.append("Battle %d: %s." % [c.battles, "victory" if won else "defeat"])
+	report.append("Battle %d: %s." % [c.battles, "draw" if drawn else "victory" if won else "defeat"])
+	var headline := report[0]
 	for p in c.pilots:
 		p.fought_last = false
 	for uid: int in roster:
@@ -80,13 +82,15 @@ static func finish(c: Campaign, state: GameState, roster: Dictionary, won: bool,
 			report.append(_pilot_result(u, p, int(kills.get(uid, 0))))
 	if chaos != null and c.contract != null:
 		var track := c.contract
+		var before := c.wp + track.cost(chaos)
 		report.append_array(Warchest.settle(c, chaos, state, side))
-		var narrative := CampaignStory.outcome(track, won, c.last_met)
+		headline += " %d of %d objectives met, %+d WP after costs." % [c.last_met, track.objectives.size(), c.wp - before]
+		var narrative := CampaignStory.outcome(track, won, c.last_met, drawn)
 		if narrative != "":
 			report.append(narrative)
 		report.append_array(Salvage.claim(c, state, side))
 	SupportShop.new_month(c)
-	c.log.append(report[0])
+	c.log.append(headline)
 	c.last_report = report.duplicate()
 	return report
 
