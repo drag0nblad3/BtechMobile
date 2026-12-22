@@ -50,7 +50,7 @@ static func add_psr(th: ToHit, state: GameState, u: Unit) -> void:
 	if state == null:
 		return
 	var tile := state.map.get_tile(u.coord)
-	if tile != null and tile.surface == ICE:
+	if tile != null and tile.surface == ICE and not u.on_bridge:
 		EnvSpecialist.add_psr(th, u, EnvSpecialist.ICE, "on ice", ICE_MOD, "Treacherous footing: +1 to any piloting roll made on ice.")
 
 
@@ -61,7 +61,7 @@ static func snow_cooling(state: GameState, u: Unit) -> int:
 		return 0
 	if u.prone:
 		return SNOW_PRONE
-	return SNOW_PER_LEG * maxi(0, 2 - u.legs_destroyed())
+	return SNOW_PER_LEG * maxi(0, Location.legs(u.def).size() - u.legs_destroyed())
 
 
 ## Mud rolls for a running move: one per mud hex the 'Mech turns in.

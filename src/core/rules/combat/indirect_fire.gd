@@ -91,7 +91,8 @@ static func record(state: GameState, decl: Array[Dictionary]) -> void:
 		var th: ToHit = d["to_hit"]
 		add_spotting_mod(th, state, state.unit_by_id(int(d["attacker_id"])))
 		if th.spotter_id >= 0 and not _has(th, "spotter firing") and not _has(th, "TAG") \
-				and _spotter_fires(state, state.unit_by_id(th.spotter_id)):
+				and _spotter_fires(state, state.unit_by_id(th.spotter_id)) \
+				and not Spa.has(state.unit_by_id(th.spotter_id), Spa.FORWARD_OBSERVER):
 			th.add("spotter firing", 1, "Your spotter is also shooting this phase, so it's busier: +1.")
 
 

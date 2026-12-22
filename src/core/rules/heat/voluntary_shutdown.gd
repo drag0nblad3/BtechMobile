@@ -25,8 +25,10 @@ static func problem(u: Unit, want: String) -> String:
 	return "unknown request"
 
 
-## Heat Phase, after heat is added: carries out a pending request.
-static func apply(dice: Dice, emit: Callable, u: Unit) -> void:
+## Heat Phase, after heat is added: carries out a pending request. True if
+## the 'Mech restarted: that roll settles this phase, with no second one to
+## stay on. Extreme temperatures shift the number (ExtremeTemp).
+static func apply(dice: Dice, emit: Callable, u: Unit, c: Conditions = null) -> bool:
 	var want := u.power_request
 	u.power_request = ""
 	if want == OFF and not u.shutdown:
@@ -35,6 +37,8 @@ static func apply(dice: Dice, emit: Callable, u: Unit) -> void:
 		emit.call(GameEvent.SHUTDOWN, {"unit_id": u.id, "shutdown": true, "voluntary": true})
 	elif want == ON and u.shutdown and u.voluntary_shutdown:
 		var need := HeatScale.shutdown_avoid(u.heat)
+		if c != null:
+			need = ExtremeTemp.avoid(need, c)
 		var ok := need == 0
 		if not ok and need < 99 and u.heat < HeatPhase.NO_RESTART_HEAT and u.pilot.conscious:
 			var roll := dice.roll_2d6()
@@ -44,3 +48,5 @@ static func apply(dice: Dice, emit: Callable, u: Unit) -> void:
 			u.shutdown = false
 			u.voluntary_shutdown = false
 			emit.call(GameEvent.SHUTDOWN, {"unit_id": u.id, "shutdown": false, "voluntary": true})
+			return true
+	return false

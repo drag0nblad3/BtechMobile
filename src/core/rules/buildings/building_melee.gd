@@ -59,13 +59,16 @@ static func _problem(state: GameState, a: Unit, c: Vector2i) -> String:
 		return "Physical attacks need an adjacent building"
 	if a.prone:
 		return "Can't make physical attacks while prone"
+	if a.flat_out:
+		return SpeedDemon.NO_ATTACK
+	if a.marksman_used:
+		return "It took a Marksman shot this turn"
 	return ""
 
 
 ## Does the building in `c` fill the level `up` above the attacker's feet?
 static func _reaches(state: GameState, a: Unit, c: Vector2i, up: int) -> bool:
-	var own := state.map.get_tile(a.coord)
-	var feet := own.level + (own.building.height if a.on_roof and own.building else 0)
+	var feet := Roofs.floor_of(state.map, a)
 	var tile := state.map.get_tile(c)
 	var lvl := feet + up
 	return tile.level < lvl and tile.level + tile.building.height >= lvl
@@ -85,6 +88,10 @@ static func _punch(state: GameState, a: Unit, c: Vector2i, arm: int, why: String
 		var arc_id := FiringArc.fire_arc(a.coord, a.torso_facing(), c)
 		if a.is_location_out(arm) or not a.has_working_actuator(arm, "shoulder"):
 			why = "%s can't punch" % Location.name_of(arm)
+		elif a.arms_flipped:
+			why = "Its arms are flipped backwards this turn"
+		elif a.carry_arm == arm:
+			why = "That arm is carrying the objective"
 		elif arc_id != FiringArc.FRONT and arc_id != (FiringArc.LEFT if arm == Location.LA else FiringArc.RIGHT):
 			why = "The building isn't in front of that arm"
 		elif PhysicalMods.limb_fired(a, arm):
@@ -128,6 +135,10 @@ static func _swing(state: GameState, a: Unit, c: Vector2i, kind: String, arm: in
 			why = MeleeWeapons.grip_problem(a)
 		elif arm >= 0 and not a.has_working_actuator(arm, "shoulder"):
 			why = "A broken shoulder can't swing a %s" % kind
+		elif a.arms_flipped:
+			why = "Its arms are flipped backwards this turn"
+		elif arm >= 0 and a.def.has_actuator(arm, "hand") and not a.has_working_actuator(arm, "hand"):
+			why = "A broken hand can't hold the %s" % kind
 		elif arc_id != FiringArc.FRONT and (arm < 0 or arc_id != (FiringArc.LEFT if arm == Location.LA else FiringArc.RIGHT)):
 			why = "The building isn't in front of you"
 		elif PhysicalMods.limb_fired(a, Location.LA if arm < 0 else arm) or (arm < 0 and PhysicalMods.limb_fired(a, Location.RA)):

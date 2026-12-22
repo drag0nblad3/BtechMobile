@@ -38,6 +38,7 @@ static func can_drop_after(opts: MoveOptions, k: Vector3i) -> bool:
 	return opts.can_reach(k) and int(opts.cost[k]) + DROP_MP <= opts.budget
 
 
-static func drop(emit: Callable, unit: Unit) -> void:
+static func drop(state: GameState, emit: Callable, unit: Unit) -> void:
 	unit.prone = true
 	emit.call(GameEvent.WENT_PRONE, {"unit_id": unit.id})
+	HullBreach.check_exposed(state, emit, unit)

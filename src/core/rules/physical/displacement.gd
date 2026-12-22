@@ -108,3 +108,4 @@ static func move_to(state: GameState, emit: Callable, u: Unit, to: Vector2i) -> 
 	u.on_roof = false  # TODO(rules): shoved onto a roof at the same level
 	emit.call(GameEvent.DISPLACED, {"unit_id": u.id, "from": from,
 			"path": [MoveOptions.key(to, u.facing)]})
+	HullBreach.check_exposed(state, emit, u)

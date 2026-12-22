@@ -32,8 +32,8 @@ static func run(state: GameState, dice: Dice, emit: Callable) -> void:
 				"sinks": sinks, "outside": outside, "heat": u.heat, "stealth": Stealth.heat(u),
 				"weather": ExtremeTemp.heat_added(c) - ExtremeTemp.extra_sinks(c),
 				"effects": HeatScale.effects_text(u.heat, c)})
-		VoluntaryShutdown.apply(dice, emit, u)
-		if not u.voluntary_shutdown:
+		var restarted := VoluntaryShutdown.apply(dice, emit, u, c)
+		if not u.voluntary_shutdown and not restarted:
 			HeatShutdown.check(dice, emit, u, c)
 		_ammo_check(state, dice, emit, u)
 		InfernoAmmo.check(state, dice, emit, u)
@@ -50,6 +50,8 @@ static func run(state: GameState, dice: Dice, emit: Callable) -> void:
 static func water_cooling(tile: MapTile, u: Unit = null) -> int:
 	if tile == null or not tile.is_water() or tile.depth < 1:
 		return 0
+	if u != null and (u.on_bridge or u.on_roof):
+		return 0  # high and dry
 	if u == null:
 		return 2 if tile.depth == 1 else 6
 	var all := tile.depth >= 2 or u.prone

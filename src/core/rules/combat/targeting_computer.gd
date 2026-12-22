@@ -29,7 +29,7 @@ static func eligible(d: WeaponDef) -> bool:
 
 ## Has a working targeting computer.
 static func working(u: Unit) -> bool:
-	return u.def.tc_loc >= 0 and not u.tc_lost and not u.is_location_destroyed(u.def.tc_loc)
+	return u.def.tc_loc >= 0 and not u.tc_lost and not u.is_location_out(u.def.tc_loc)
 
 
 static func applies(u: Unit, w: MountedWeapon) -> bool:

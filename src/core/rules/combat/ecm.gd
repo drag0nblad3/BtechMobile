@@ -28,7 +28,7 @@ static func working(u: Unit) -> bool:
 ## The suite itself is intact and powered.
 static func suite_ok(u: Unit) -> bool:
 	return u.def.ecm_loc >= 0 and not u.ecm_lost and not u.destroyed and not u.shutdown \
-			and not u.is_location_destroyed(u.def.ecm_loc)
+			and not u.is_location_out(u.def.ecm_loc)
 
 
 ## Is `u` working as if inside hostile ECM (enemy ECM, its own stealth, an ECM pod)?
